@@ -2,26 +2,26 @@ extends Node3D
 
 const GRID := 11.8
 const BLOCK_STEP := GRID * 3.0
-const ROAD := preload("res://assets/roads/road-segment-straight.glb")
-const CROSS := preload("res://assets/roads/road-intersection-4way.glb")
-const CITY_HALL := preload("res://assets/buildings/city-hall-light.glb")
-const SHOP := preload("res://assets/buildings/corner-shop-light.glb")
-const PLAZA := preload("res://assets/props/city-plaza-light.glb")
-const PARK := preload("res://assets/props/city-park.glb")
-const STREET_LIGHT := preload("res://assets/props/street-light.glb")
-const TRAFFIC_LIGHT := preload("res://assets/props/traffic-light.glb")
-const BUS := preload("res://assets/vehicles/city-bus.glb")
-const HATCHBACK := preload("res://assets/vehicles/hatchback.glb")
-const BUS_STOP := preload("res://assets/props/bus-stop-shelter.glb")
-const BENCH := preload("res://assets/props/concrete-block-bench.glb")
-const PLANTER := preload("res://assets/props/concrete-street-planter.glb")
-const SIDEWALK := preload("res://assets/roads/sidewalk-with-curb.glb")
-const T_JUNCTION := preload("res://assets/roads/road-t-junction.glb")
-const PLANE_TREE := preload("res://assets/nature/plane-tree-lod2.glb")
-const LINDEN_TREE := preload("res://assets/nature/linden-street-tree.glb")
-const MAPLE_TREE := preload("res://assets/nature/maple-street-tree.glb")
-const GRASS_VARIATION := preload("res://assets/nature/grass-clump-variation-set.glb")
-const ORNAMENTAL_GRASS := preload("res://assets/nature/ornamental-grass-clump.glb")
+const ROAD := "res://assets/roads/road-segment-straight.glb"
+const CROSS := "res://assets/roads/road-intersection-4way.glb"
+const CITY_HALL := "res://assets/buildings/city-hall-light.glb"
+const SHOP := "res://assets/buildings/corner-shop-light.glb"
+const PLAZA := "res://assets/props/city-plaza-light.glb"
+const PARK := "res://assets/props/city-park.glb"
+const STREET_LIGHT := "res://assets/props/street-light.glb"
+const TRAFFIC_LIGHT := "res://assets/props/traffic-light.glb"
+const BUS := "res://assets/vehicles/city-bus.glb"
+const HATCHBACK := "res://assets/vehicles/hatchback.glb"
+const BUS_STOP := "res://assets/props/bus-stop-shelter.glb"
+const BENCH := "res://assets/props/concrete-block-bench.glb"
+const PLANTER := "res://assets/props/concrete-street-planter.glb"
+const SIDEWALK := "res://assets/roads/sidewalk-with-curb.glb"
+const T_JUNCTION := "res://assets/roads/road-t-junction.glb"
+const PLANE_TREE := "res://assets/nature/plane-tree-lod2.glb"
+const LINDEN_TREE := "res://assets/nature/linden-street-tree.glb"
+const MAPLE_TREE := "res://assets/nature/maple-street-tree.glb"
+const GRASS_VARIATION := "res://assets/nature/grass-clump-variation-set.glb"
+const ORNAMENTAL_GRASS := "res://assets/nature/ornamental-grass-clump.glb"
 
 func _ready() -> void:
 	_setup_environment()
@@ -131,8 +131,17 @@ func _build_asphalt_parking_pad() -> void:
 	pad.material_override = material
 	add_child(pad)
 
-func _add_asset(packed: PackedScene, world_position: Vector3, yaw: float = 0.0) -> void:
-	var instance := packed.instantiate()
+func _add_asset(asset_path: String, world_position: Vector3, yaw: float = 0.0) -> void:
+	var gltf := GLTFDocument.new()
+	var state := GLTFState.new()
+	var error := gltf.append_from_file(asset_path, state)
+	if error != OK:
+		push_error("URBANYX: failed to load GLB: %s (error %s)" % [asset_path, error])
+		return
+	var instance := gltf.generate_scene(state)
+	if instance == null:
+		push_error("URBANYX: failed to generate scene from GLB: %s" % asset_path)
+		return
 	instance.position = world_position
 	instance.rotation.y = yaw
 	add_child(instance)
