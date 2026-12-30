@@ -18,6 +18,7 @@ public partial class TopBar : CanvasLayer
     // ── Stat labels ────────────────────────────────────────────────────────
     private Label _balanceLabel   = null!;
     private Label _popLabel       = null!;
+    private Label _levelLabel     = null!;
     private Label _powerLabel     = null!;
     private Label _zonesLabel     = null!;
     private Label _happinessLabel = null!;
@@ -158,6 +159,7 @@ public partial class TopBar : CanvasLayer
 
         _balanceLabel   = MakeLabel("💰 $0  +$0/tk");
         _popLabel       = MakeLabel("👥 0  →Town  [░░░░░░░░]  0%");
+        _levelLabel     = MakeLabel("⭐ Nv. 1 · 0 XP");
         _powerLabel     = MakeLabel("⚡ —");
         _zonesLabel     = MakeLabel("R:0  C:0  I:0");
         _happinessLabel = MakeLabel("😊 100%");
@@ -175,6 +177,12 @@ public partial class TopBar : CanvasLayer
         // Population + milestone bar
         _popLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         hbox.AddChild(_popLabel);
+
+        AddSep(hbox);
+
+        _levelLabel.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
+        _levelLabel.TooltipText = "Experiência e nível da campanha";
+        hbox.AddChild(_levelLabel);
 
         AddSep(hbox);
 
@@ -301,6 +309,17 @@ public partial class TopBar : CanvasLayer
         btn.AddThemeColorOverride("font_color", new Color(0.9f, 0.9f, 0.9f));
         btn.Pressed += () => onPressed();
         return btn;
+    }
+
+    /// <summary>Updates the campaign level and total XP indicator.</summary>
+    public void UpdateProgression(int level, int experiencePoints, int nextLevelXp)
+    {
+        _levelLabel.Text = nextLevelXp > 0
+            ? $"⭐ Nv. {level} · {experiencePoints}/{nextLevelXp} XP"
+            : $"⭐ Nv. {level} · MAX";
+        _levelLabel.TooltipText = nextLevelXp > 0
+            ? $"Nível {level}. Próximo nível em {nextLevelXp - experiencePoints} XP."
+            : "Nível máximo da campanha alcançado.";
     }
 
     /// <summary>Update all labels from the latest SharedState.</summary>
