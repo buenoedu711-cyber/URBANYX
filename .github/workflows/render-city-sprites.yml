@@ -24,8 +24,9 @@ jobs:
         run: |
           # Refresh package indexes with bounded retries: Ubuntu 26.04 mirrors can return stale-index 404s.
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update
-          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y --no-install-recommends blender libegl1 libgl1
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y --no-install-recommends blender python3-numpy libegl1 libgl1
           blender --version
+          blender --background --python-expr "import numpy; print('NumPy available:', numpy.__version__)"
       - name: Render building models as transparent 2D sprites
         run: |
           set -o pipefail
