@@ -25,7 +25,8 @@ public partial class Toolbar : CanvasLayer
     private string _taxLevel      = "normal";
     private float  _selectedSpeed = 2.0f;
     private int    _activeTab     = 0;   // 0=Zones 1=Services 2=Utilities 3=Overlays
-    private int    _lastKnownPop  = 0;
+    private int    _lastKnownPop  = -1;
+    private bool   _cityHallFounded = true;
     private int    _activeOverlayMode = 0;
     private System.Collections.Generic.List<string>? _disabledZones = null;
 
@@ -357,24 +358,28 @@ public partial class Toolbar : CanvasLayer
         }
     }
 
-    public void UpdateMilestoneLocks(int population)
+    public void UpdateMilestoneLocks(int population, bool cityHallFounded = true)
     {
-        if (population == _lastKnownPop) return;
+        if (population == _lastKnownPop && cityHallFounded == _cityHallFounded) return;
         _lastKnownPop = population;
+        _cityHallFounded = cityHallFounded;
 
         foreach (var (label, zone, color, tooltip, milestoneMin, tab) in ZoneButtons)
         {
             if (!_buttons.TryGetValue(zone, out var btn)) continue;
             if (milestoneMin <= 0) continue;
 
-            var unlocked = population >= milestoneMin;
+            var milestoneUnlocked = milestoneMin <= 0 || population >= milestoneMin;
+            var campaignUnlocked = cityHallFounded || zone == "CityHall" || zone == "Erase" || zone == "Upgrade";
+            var unlocked = milestoneUnlocked && campaignUnlocked;
             btn.Disabled = !unlocked;
 
             var lockLabel = milestoneMin >= 5000 ? "Requires City (5,000 pop)" : "Requires Town (500 pop)";
             if (!unlocked)
             {
                 btn.Modulate = new Color(0.5f, 0.5f, 0.5f, 0.7f);
-                btn.TooltipText = tooltip + $"\n🔒 {lockLabel}";
+                var reason = !campaignUnlocked ? "🔒 Construa a Prefeitura primeiro" : $"🔒 {lockLabel}";
+                btn.TooltipText = tooltip + $"\n{reason}";
             }
             else
             {
