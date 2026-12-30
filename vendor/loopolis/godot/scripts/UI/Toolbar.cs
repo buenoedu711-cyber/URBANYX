@@ -49,6 +49,7 @@ public partial class Toolbar : CanvasLayer
     private static readonly (string Label, string Zone, Color Color, string Tooltip, int MilestoneMin, int Tab)[] ZoneButtons =
     {
         // Tab 0 — Zones
+        ("🏛 Prefeitura", "CityHall", new Color(0.82f, 0.68f, 0.30f), "City Hall — URBANYX founding building. Place this first to unlock all construction. Cost: $1,200", 0, 0),
         ("🏠 Residential (R)", "Residential", new Color(0.2f,  0.7f,  0.2f),  "Residential — Place: $50 · Maint: $0.50/tick",          0, 0),
         ("🏪 Commercial (C)",  "Commercial",  new Color(0.2f,  0.4f,  0.9f),  "Commercial — Place: $100 · Maint: $0.50/tick",          0, 0),
         ("🏭 Industrial (I)",  "Industrial",  new Color(0.9f,  0.8f,  0.1f),  "Industrial — Place: $75 · Maint: $0.25/tick",           0, 0),
