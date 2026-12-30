@@ -15,6 +15,7 @@ var placement_mode := ""
 const GRID_SIZE := 12.0
 var placement_marker: MeshInstance3D
 var occupied_cells: Dictionary = {}
+var road_rotation := 0.0
 
 func _ready() -> void:
 	_setup_environment()
@@ -88,6 +89,14 @@ func _create_mobile_hud() -> void:
 	var build_button := _make_button("CONSTRUIR", Color("#e4a83d"))
 	build_button.pressed.connect(_toggle_build_menu)
 	row.add_child(build_button)
+	var zoom_out_button := _make_button("−", Color("#9bb7b0"))
+	zoom_out_button.custom_minimum_size = Vector2(54, 54)
+	zoom_out_button.pressed.connect(func(): _zoom_camera(5.0))
+	row.add_child(zoom_out_button)
+	var zoom_in_button := _make_button("+", Color("#9bb7b0"))
+	zoom_in_button.custom_minimum_size = Vector2(54, 54)
+	zoom_in_button.pressed.connect(func(): _zoom_camera(-5.0))
+	row.add_child(zoom_in_button)
 
 	build_menu = PanelContainer.new()
 	build_menu.anchor_left = 0.02
@@ -109,6 +118,9 @@ func _create_mobile_hud() -> void:
 	var road_button := _make_button("Estrada  •  $100", Color("#668a9a"))
 	road_button.pressed.connect(func(): _start_placement("road"))
 	menu_column.add_child(road_button)
+	var rotate_button := _make_button("Girar estrada", Color("#8caaa1"))
+	rotate_button.pressed.connect(_rotate_road)
+	menu_column.add_child(rotate_button)
 	build_menu.visible = false
 	placement_marker = MeshInstance3D.new()
 	var marker_mesh := BoxMesh.new()
@@ -167,6 +179,14 @@ func _make_button(caption: String, color: Color) -> Button:
 func _toggle_build_menu() -> void:
 	build_menu.visible = not build_menu.visible
 
+func _zoom_camera(amount: float) -> void:
+	var camera := $CameraRig/Camera3D as Camera3D
+	camera.fov = clampf(camera.fov + amount, 28.0, 70.0)
+
+func _rotate_road() -> void:
+	road_rotation = fposmod(road_rotation + 90.0, 360.0)
+	message_label.text = "Estrada girada: %d°." % int(road_rotation)
+
 func _build_city_hall(world_position: Vector3) -> void:
 	if city_hall_built:
 		message_label.text = "A prefeitura já foi construída."
@@ -209,6 +229,8 @@ func _add_asset(asset_path: String, world_position: Vector3) -> bool:
 	if instance == null:
 		return false
 	instance.position = world_position
+	if asset_path == ROAD:
+		instance.rotation_degrees.y = road_rotation
 	add_child(instance)
 	return true
 
