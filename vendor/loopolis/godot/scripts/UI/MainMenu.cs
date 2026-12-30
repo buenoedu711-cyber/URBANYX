@@ -197,15 +197,18 @@ public partial class MainMenu : Control
         // Load personal bests once for all cards
         var leaderboard = LoadLeaderboard();
 
-        // Sandbox card first
-        cardVbox.AddChild(BuildSandboxCard());
-
-        // Scenario cards
-        foreach (var scenario in ScenarioLibrary.All)
+        // Put the URBANYX founding campaign first, followed by the tutorial.
+        // Keep every original Loopolis scenario and the free sandbox available.
+        var orderedScenarios = ScenarioLibrary.All
+            .OrderBy(s => s.Id == "urbanyx" ? 0 : s.Id == "tutorial" ? 1 : 2);
+        foreach (var scenario in orderedScenarios)
         {
             leaderboard.TryGetValue(scenario.Id, out var best);
             cardVbox.AddChild(BuildScenarioCard(scenario, best));
         }
+
+        // Free construction remains available after the guided campaigns.
+        cardVbox.AddChild(BuildSandboxCard());
 
         return root;
     }
