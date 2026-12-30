@@ -19,6 +19,11 @@ All models below are individual free downloads from Grab3D and are marked CC0 1.
 | Mixed-Use Building Light | https://grab3d.com/models/buildings/mixed-use-building/ | CC0 1.0 | Light GLB, 21,119 triangles, 1K textures |
 | Shopping Street Light | https://grab3d.com/models/buildings/shopping-street/ | CC0 1.0 | Light GLB, 19,873 triangles, 1K textures |
 | High-Rise Apartment Light | https://grab3d.com/models/buildings/high-rise-apartment/ | CC0 1.0 | Light GLB, 23,019 triangles, 1K textures |
+| Bus Stop Shelter | https://mint.gg/free-3d-models/bus-stop-shelter | CC0 1.0 | Realistic GLB, 18,890 triangles, embedded PBR textures |
+| Concrete Block Bench | https://mint.gg/free-3d-models/concrete-block-bench | CC0 1.0 | Realistic GLB, 19,856 triangles, embedded PBR textures |
+| Concrete Street Planter | https://mint.gg/free-3d-models/concrete-street-planter | CC0 1.0 | Realistic GLB, 19,708 triangles, embedded PBR textures |
+| Metal Street Tree Guard | https://mint.gg/free-3d-models/metal-street-tree-guard | CC0 1.0 | Realistic GLB, 19,734 triangles, embedded PBR textures |
+| Zebra Crossing Road Section | https://mint.gg/free-3d-models/zebra-crossing-road-section | CC0 1.0 | Realistic GLB, 19,688 triangles, embedded PBR textures |
 
 Download endpoints:
 - https://grab3d.com/dl/corner-shop/corner-shop-light.glb
@@ -31,6 +36,11 @@ Download endpoints:
 - https://grab3d.com/dl/traffic-light/traffic-light.glb
 - https://grab3d.com/dl/city-bus/city-bus.glb
 - https://grab3d.com/dl/hatchback/hatchback.glb
+- https://mint.gg/free-3d-models/download/bus-stop-shelter.glb
+- https://mint.gg/free-3d-models/download/concrete-block-bench.glb
+- https://mint.gg/free-3d-models/download/concrete-street-planter.glb
+- https://mint.gg/free-3d-models/download/metal-street-tree-guard.glb
+- https://mint.gg/free-3d-models/download/zebra-crossing-road-section.glb
 - https://grab3d.com/dl/brownstone-house/brownstone-house.glb
 - https://grab3d.com/dl/city-block-filler/city-block-filler-light.glb
 - https://grab3d.com/dl/mixed-use-building/mixed-use-building-light.glb
