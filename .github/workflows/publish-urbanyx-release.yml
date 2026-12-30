@@ -1,0 +1,33 @@
+name: Publish URBANYX APK as public GitHub release
+
+on:
+  workflow_run:
+    workflows: ["Build URBANYX 3D Android APK"]
+    types: [completed]
+    branches: [loopolis-full-migration]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: URBANYX-3D-Android-APK
+          path: release-assets
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Publish public release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: urbanyx-test-${{ github.event.workflow_run.head_sha }}
+          name: URBANYX Android Test ${{ github.event.workflow_run.head_sha }}
+          prerelease: true
+          make_latest: false
+          files: release-assets/URBANYX-3D-debug.apk
