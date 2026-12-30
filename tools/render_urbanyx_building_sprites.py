@@ -223,3 +223,5 @@ vegetation_rendered = render_auxiliary_group(
 )
 if vegetation_rendered != len(manifest.get("vegetation_models", {})):
     raise SystemExit("Not all mapped vegetation assets could be rendered")
+
+# Re-render the complete asset set after the renderer integration commit.
