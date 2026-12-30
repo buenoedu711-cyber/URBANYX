@@ -801,6 +801,7 @@ public partial class TileTooltip : CanvasLayer
             .Replace("Jobs:", "Empregos:")
             .Replace("Growth:", "Crescimento:")
             .Replace("Power", "Energia")
+            .Replace("Energia Line", "Rede elétrica")
             .Replace("Pollution reducing growth", "Poluição reduz o crescimento")
             .Replace("Commercial demand boost", "Bônus de demanda comercial")
             .Replace("High happiness", "Felicidade alta")
@@ -896,7 +897,7 @@ public partial class TileTooltip : CanvasLayer
         panel.AddThemeStyleboxOverride("panel", style);
 
         var label = new Label();
-        label.Text = text;
+        label.Text = LocalizeTooltipText(text);
         label.AddThemeFontSizeOverride("font_size", fontSize);
         label.AddThemeColorOverride("font_color", textColor);
         label.MouseFilter = Control.MouseFilterEnum.Ignore;
