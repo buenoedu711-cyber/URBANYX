@@ -91,4 +91,5 @@ jobs:
             exit 0
           fi
           git commit -m "Add free CC0 city buildings roads and plaza"
+          git pull --rebase origin main
           git push
