@@ -127,7 +127,7 @@ if rendered < 1:
 
 # Render native Brazilian vegetation assets separately from building sprites.
 # The 2D city renderer layers these transparent sprites over forest tiles.
-def render_auxiliary_group(group_name, output_name_map=None):
+def render_auxiliary_group(group_name, output_name_map=None, top_down=False):
     output_name_map = output_name_map or {}
     entries = manifest.get(group_name, {})
     target_dir = os.path.join(output_dir, group_name.replace("_models", ""))
@@ -183,10 +183,17 @@ def render_auxiliary_group(group_name, output_name_map=None):
             camera_data = bpy.data.cameras.new("URBANYX auxiliary orthographic camera")
             camera = bpy.data.objects.new("URBANYX auxiliary orthographic camera", camera_data)
             scene.collection.objects.link(camera)
-            camera.location = center + Vector((1.8, -2.6, 2.4)).normalized() * max_extent * 3.5
-            look_at(camera, center)
+            if top_down:
+                # The gameplay map is an orthogonal 2D grid. Look straight down
+                # the GLB's Y-up axis so road connectors and terrain edges stay aligned.
+                camera.location = center + Vector((0, -1, 0)) * max_extent * 3.5
+                camera.rotation_euler = (math.radians(90), 0, 0)
+                camera.data.ortho_scale = max_extent * 1.85
+            else:
+                camera.location = center + Vector((1.8, -2.6, 2.4)).normalized() * max_extent * 3.5
+                look_at(camera, center)
+                camera.data.ortho_scale = max_extent * 1.85
             camera.data.type = "ORTHO"
-            camera.data.ortho_scale = max_extent * 1.85
             scene.camera = camera
 
             light_data = bpy.data.lights.new("Auxiliary soft key", "AREA")
@@ -228,7 +235,7 @@ if vegetation_rendered != len(manifest.get("vegetation_models", {})):
 # These are staged as assets only; runtime binding follows after footprint validation.
 for group_name in ("road_models", "terrain_models", "vehicle_models"):
     expected = len(manifest.get(group_name, {}))
-    actual = render_auxiliary_group(group_name)
+    actual = render_auxiliary_group(group_name, top_down=True)
     if actual != expected:
         raise SystemExit(f"Incomplete {group_name}: rendered {actual}/{expected}")
 
