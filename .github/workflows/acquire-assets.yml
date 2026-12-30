@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/acquire-assets.yml"
+  pull_request:
+    paths:
+      - ".github/workflows/acquire-assets.yml"
   workflow_dispatch:
 
 permissions:
