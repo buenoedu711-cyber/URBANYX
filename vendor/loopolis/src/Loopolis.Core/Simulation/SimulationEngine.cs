@@ -178,6 +178,18 @@ public class SimulationEngine
         return !ActiveScenario.DisabledZones.Contains(zone);
     }
 
+    /// <summary>
+    /// URBANYX campaign progression gate: the City Hall must be founded before
+    /// roads, utilities, zones, services, or any other construction can begin.
+    /// Other Loopolis scenarios retain their original unrestricted placement rules.
+    /// </summary>
+    public bool CanPlaceScenarioZone(ZoneType zone)
+    {
+        if (ActiveScenario?.Id != "urbanyx") return true;
+        if (zone == ZoneType.CityHall) return true;
+        return Grid.AllTiles().Any(tile => tile.Zone == ZoneType.CityHall);
+    }
+
     // ── Tile placement helpers ──────────────────────────────────────────────────
 
     /// <summary>
