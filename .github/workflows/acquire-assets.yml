@@ -75,17 +75,17 @@ jobs:
           mkdir -p assets/materials/asphalt001
           curl --fail --location --retry 3 --retry-delay 2 "https://ambientcg.com/get?file=Asphalt001_1K-JPG.zip" --output /tmp/asphalt001.zip
           python3 - <<'PY'
-import zipfile
-from pathlib import Path
-p = Path("/tmp/asphalt001.zip")
-data = p.read_bytes()
-if len(data) < 1000 or data[:2] != b"PK": raise SystemExit("Invalid ambientCG ZIP")
-with zipfile.ZipFile(p) as z: z.extractall("assets/materials/asphalt001")
-files = list(Path("assets/materials/asphalt001").glob("*"))
-if not files: raise SystemExit("No Asphalt001 textures extracted")
-print("Validated Asphalt001 texture package:", [(x.name, x.stat().st_size) for x in files])
-PY
-          fetch_glb "https://grab3d.com/dl/brownstone-house/brownstone-house.glb" "assets/buildings/brownstone-house.glb"
+          import zipfile
+          from pathlib import Path
+          p = Path("/tmp/asphalt001.zip")
+          data = p.read_bytes()
+          if len(data) < 1000 or data[:2] != b"PK": raise SystemExit("Invalid ambientCG ZIP")
+          with zipfile.ZipFile(p) as z: z.extractall("assets/materials/asphalt001")
+          files = list(Path("assets/materials/asphalt001").glob("*"))
+          if not files: raise SystemExit("No Asphalt001 textures extracted")
+          print("Validated Asphalt001 texture package:", [(x.name, x.stat().st_size) for x in files])
+          PY
+                    fetch_glb "https://grab3d.com/dl/brownstone-house/brownstone-house.glb" "assets/buildings/brownstone-house.glb"
           fetch_glb "https://grab3d.com/dl/city-block-filler/city-block-filler-light.glb" "assets/buildings/city-block-filler-light.glb"
           fetch_glb "https://grab3d.com/dl/mixed-use-building/mixed-use-building-light.glb" "assets/buildings/mixed-use-building-light.glb"
           fetch_glb "https://grab3d.com/dl/shopping-street/shopping-street-light.glb" "assets/buildings/shopping-street-light.glb"
