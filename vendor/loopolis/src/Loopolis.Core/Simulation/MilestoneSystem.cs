@@ -143,22 +143,22 @@ public class MilestoneSystem
 
     /// <summary>
     /// Returns whether a zone type is available to place given the current milestone state.
-    /// Town-milestone-gated types (NuclearPlant) require population ≥ 500.
-    /// City-milestone-gated types (PoliceHQ, FireHQ, Hospital) require population ≥ 5,000.
+    /// Advanced types unlock through campaign levels; population thresholds remain as a backward-compatible
+    /// fallback for existing callers and saves. Town = Level 2 / 500 population; City = Level 3 / 5,000.
     /// Returns (true, null) if placement is allowed, or (false, errorMessage) if blocked.
     /// </summary>
     public (bool allowed, string? error) CanPlace(ZoneType zone, int currentPopulation)
     {
         if (zone == ZoneType.NuclearPlant)
         {
-            if (Level >= 2) return (true, null);
+            if (Level >= 2 || currentPopulation >= 500) return (true, null);
             return (false, "NuclearPlant requires Level 2 — Town milestone (500 population)");
         }
 
         var isCityGated = zone is ZoneType.PoliceHQ or ZoneType.FireHQ or ZoneType.Hospital;
         if (!isCityGated) return (true, null);
 
-        if (Level >= 3) return (true, null);
+        if (Level >= 3 || currentPopulation >= 5_000) return (true, null);
 
         var zoneName = zone.ToString();
         return (false, $"{zoneName} requires Level 3 — City milestone (5,000 population)");
