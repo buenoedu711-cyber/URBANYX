@@ -53,7 +53,7 @@ public partial class ScenarioResultPanel : CanvasLayer
         vbox.AddThemeConstantOverride("separation", 14);
         card.AddChild(vbox);
 
-        // Title label (e.g. "SCENARIO COMPLETE" or "SCENARIO FAILED")
+        // Title label (e.g. "CENÁRIO CONCLUÍDO" or "CENÁRIO NÃO CONCLUÍDO")
         _titleLabel = new Label();
         _titleLabel.Text = "SCENARIO COMPLETE";
         _titleLabel.HorizontalAlignment = HorizontalAlignment.Center;
@@ -87,7 +87,7 @@ public partial class ScenarioResultPanel : CanvasLayer
         btnRow.Alignment = BoxContainer.AlignmentMode.Center;
         vbox.AddChild(btnRow);
 
-        var playAgainBtn = MakeButton("Play Again", new Color(0.20f, 0.45f, 0.20f));
+        var playAgainBtn = MakeButton("Jogar novamente", new Color(0.20f, 0.45f, 0.20f));
         playAgainBtn.Pressed += () =>
         {
             _backdrop.Visible = false;
@@ -95,7 +95,7 @@ public partial class ScenarioResultPanel : CanvasLayer
         };
         btnRow.AddChild(playAgainBtn);
 
-        var mainMenuBtn = MakeButton("Main Menu", new Color(0.15f, 0.15f, 0.22f));
+        var mainMenuBtn = MakeButton("Menu principal", new Color(0.15f, 0.15f, 0.22f));
         mainMenuBtn.Pressed += () =>
         {
             _backdrop.Visible = false;
@@ -115,14 +115,14 @@ public partial class ScenarioResultPanel : CanvasLayer
         _titleLabel.AddThemeColorOverride("font_color", new Color(0.3f, 1f, 0.55f)); // green
 
         var (emoji, medalColor) = GetMedalStyle(medal);
-        _medalLabel.Text = $"{emoji}  {medal}";
+        _medalLabel.Text = $"{emoji}  {GetMedalName(medal)}";
         _medalLabel.AddThemeColorOverride("font_color", medalColor);
 
         _statsLabel.Text =
-            $"{World.CityName} achieved {medal}!\n" +
-            $"Scenario: {scenarioName}\n" +
-            $"Population: {population:N0} / {targetPop:N0}\n" +
-            $"Completed in {ticksUsed:N0} ticks";
+            $"{World.CityName} conquistou a medalha {GetMedalName(medal)}!\n" +
+            $"Cenário: {scenarioName}\n" +
+            $"População: {population:N0} / {targetPop:N0}\n" +
+            $"Concluído em {ticksUsed:N0} ciclos";
 
         _backdrop.Visible = true;
     }
@@ -141,9 +141,9 @@ public partial class ScenarioResultPanel : CanvasLayer
         _medalLabel.AddThemeColorOverride("font_color", new Color(0.7f, 0.7f, 0.7f));
 
         _statsLabel.Text =
-            $"{World.CityName} ran out of time.\n" +
+            $"{World.CityName} não alcançou o objetivo dentro do tempo.\n" +
             $"Scenario: {scenarioName}\n" +
-            $"Population: {population:N0} / {targetPop:N0}";
+            $"População: {population:N0} / {targetPop:N0}";
 
         _backdrop.Visible = true;
     }
