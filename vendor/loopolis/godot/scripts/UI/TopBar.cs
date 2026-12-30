@@ -360,7 +360,7 @@ public partial class TopBar : CanvasLayer
     {
         // Window title: city name + live population
         var cityName = World.CityName;
-        DisplayServer.WindowSetTitle($"URBANYX — {cityName}  ({state.Population:N0} pop)");
+        DisplayServer.WindowSetTitle($"URBANYX — {cityName}  ({state.Population:N0} habitantes)");
 
         // Balance + net income
         var netSign = state.NetPerTick >= 0 ? "+" : "";
@@ -427,7 +427,7 @@ public partial class TopBar : CanvasLayer
                              new Color(1f, 0.3f, 0.3f));
 
         // Tick
-        _tickLabel.Text = $"T:{state.Tick}";
+        _tickLabel.Text = $"Ciclo:{state.Tick}";
 
         // Policy cost indicator — shown when at least one policy is active
         if (state.PolicyTotalCostPerTick > 0)
