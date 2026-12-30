@@ -14,6 +14,11 @@ All models below are individual free downloads from Grab3D and are marked CC0 1.
 | Traffic Light | https://grab3d.com/models/city/traffic-light/ | CC0 1.0 | GLB, 8,380 triangles, 2K textures |
 | City Bus | https://grab3d.com/models/vehicles/city-bus/ | CC0 1.0 | GLB, 29,866 triangles, 2K textures |
 | Hatchback | https://grab3d.com/models/vehicles/hatchback/ | CC0 1.0 | GLB, 33,636 triangles, 2K textures |
+| Brownstone House | https://grab3d.com/models/buildings/brownstone-house/ | CC0 1.0 | GLB, 21,508 triangles, 2K textures |
+| City Block Light | https://grab3d.com/models/buildings/city-block-filler/ | CC0 1.0 | Light GLB, 10,800 triangles, 1K textures |
+| Mixed-Use Building Light | https://grab3d.com/models/buildings/mixed-use-building/ | CC0 1.0 | Light GLB, 21,119 triangles, 1K textures |
+| Shopping Street Light | https://grab3d.com/models/buildings/shopping-street/ | CC0 1.0 | Light GLB, 19,873 triangles, 1K textures |
+| High-Rise Apartment Light | https://grab3d.com/models/buildings/high-rise-apartment/ | CC0 1.0 | Light GLB, 23,019 triangles, 1K textures |
 
 Download endpoints:
 - https://grab3d.com/dl/corner-shop/corner-shop-light.glb
@@ -26,5 +31,10 @@ Download endpoints:
 - https://grab3d.com/dl/traffic-light/traffic-light.glb
 - https://grab3d.com/dl/city-bus/city-bus.glb
 - https://grab3d.com/dl/hatchback/hatchback.glb
+- https://grab3d.com/dl/brownstone-house/brownstone-house.glb
+- https://grab3d.com/dl/city-block-filler/city-block-filler-light.glb
+- https://grab3d.com/dl/mixed-use-building/mixed-use-building-light.glb
+- https://grab3d.com/dl/shopping-street/shopping-street-light.glb
+- https://grab3d.com/dl/high-rise-apartment/high-rise-apartment-light.glb
 
 Validation performed by GitHub Actions: each downloaded file is checked for a GLB magic header and a minimum size. This does not replace Godot import validation, visual review, or Android performance testing.
