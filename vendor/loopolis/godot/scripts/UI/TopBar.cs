@@ -372,7 +372,7 @@ public partial class TopBar : CanvasLayer
 
         // Population + milestone mini bar
         // Include city name as prefix when the player chose a custom name
-        var popPrefix = cityName != "My City" ? $"{cityName}: " : "";
+        var popPrefix = cityName != "Minha cidade" ? $"{cityName}: " : "";
         if (_compactLayout)
         {
             _popLabel.Text = $"👥 {state.Population:N0}";
