@@ -109,7 +109,7 @@ public partial class MainMenu : Control
             ApplyCityName();
             // Default the city name to "My First City" if the player left it blank
             if (string.IsNullOrWhiteSpace(_cityNameEdit.Text))
-                World.CityName = "My First City";
+                World.CityName = "Minha primeira cidade";
             World.PendingScenarioId = "tutorial";
             GetTree().ChangeSceneToFile("res://scenes/World.tscn");
         };
@@ -590,7 +590,7 @@ public partial class MainMenu : Control
     private void ApplyCityName()
     {
         var text = _cityNameEdit.Text.Trim();
-        World.CityName = string.IsNullOrEmpty(text) ? "My City" : text;
+        World.CityName = string.IsNullOrEmpty(text) ? "Minha cidade" : text;
     }
 
     // ── Server mode ────────────────────────────────────────────────────────
