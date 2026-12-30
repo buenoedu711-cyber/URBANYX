@@ -97,6 +97,7 @@ public partial class Camera : Camera2D
                 Position -= centerDelta / Zoom.X;
                 if (_lastTouchDistance > 1f && distance > 1f)
                     ZoomTowardCursor(center, distance / _lastTouchDistance);
+                ClampPosition();
 
                 _lastTouchCenter = center;
                 _lastTouchDistance = distance;
@@ -150,7 +151,8 @@ public partial class Camera : Camera2D
         var zoomX = viewportSize.X * 0.80f / mapPixelW;
         var zoomY = viewportSize.Y * 0.80f / mapPixelH;
         var initial = Math.Min(zoomX, zoomY);
-        initial = Math.Max(initial, 1.5f);   // never start more zoomed-out than 1.5× (48px tiles)
+        // Keep the entire starting map visible on mobile, including large URBANYX maps.
+        // The previous 1.5x floor overrode the fit calculation and cropped most of a 64x64 map.
         initial = Mathf.Clamp(initial, ZoomMin, ZoomMax);
 
         Zoom     = new Vector2(initial, initial);
