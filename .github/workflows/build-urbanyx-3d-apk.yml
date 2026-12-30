@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android-3d:
@@ -97,5 +97,14 @@ jobs:
           path: build/URBANYX-3D-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish public APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: urbanyx-test-${{ github.sha }}
+          name: URBANYX Android Test ${{ github.sha }}
+          prerelease: true
+          make_latest: false
+          files: build/URBANYX-3D-debug.apk
 
 # Android export reads ETC2/ASTC import setting from the root project.godot.
