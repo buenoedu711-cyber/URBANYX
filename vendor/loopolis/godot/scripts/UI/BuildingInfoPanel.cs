@@ -36,6 +36,7 @@ public partial class BuildingInfoPanel : CanvasLayer
 
     // ── UI nodes ─────────────────────────────────────────────────────────────────
     private PanelContainer _panel = null!;
+    private ScrollContainer _scroll = null!;
     private VBoxContainer  _vbox  = null!;
 
     // ── State ─────────────────────────────────────────────────────────────────────
@@ -120,9 +121,17 @@ public partial class BuildingInfoPanel : CanvasLayer
         _panel.AddThemeStyleboxOverride("panel", MakePanelStyle());
         AddChild(_panel);
 
+        // Keep every detail reachable on short landscape screens instead of
+        // allowing the content to extend beyond the viewport.
+        _scroll = new ScrollContainer();
+        _scroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        _panel.AddChild(_scroll);
+
         _vbox = new VBoxContainer();
         _vbox.AddThemeConstantOverride("separation", 2);
-        _panel.AddChild(_vbox);
+        _vbox.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _scroll.AddChild(_vbox);
     }
 
     // ── Public API ────────────────────────────────────────────────────────────────
@@ -350,8 +359,12 @@ public partial class BuildingInfoPanel : CanvasLayer
     {
         // worldPos is already in screen space (callers pass the transformed position).
         // Keep the detail card inside narrow mobile landscape viewports.
-        var responsiveWidth = Mathf.Max(240f, Mathf.Min(PanelWidth, screenSize.X - 20f));
-        _panel.CustomMinimumSize = new Vector2(responsiveWidth, 0f);
+        var responsiveWidth = Mathf.Max(180f, Mathf.Min(PanelWidth, screenSize.X - 20f));
+        var responsiveHeight = Mathf.Min(PanelHeight, Mathf.Max(140f, screenSize.Y - 20f));
+        _panel.CustomMinimumSize = new Vector2(responsiveWidth, responsiveHeight);
+        _scroll.CustomMinimumSize = new Vector2(
+            Mathf.Max(160f, responsiveWidth - 20f),
+            Mathf.Max(120f, responsiveHeight - 16f));
         var x = worldPos.X + TileOffset;
         var y = worldPos.Y;
 
@@ -363,7 +376,7 @@ public partial class BuildingInfoPanel : CanvasLayer
         x = Mathf.Clamp(x, 10f, Mathf.Max(10f, screenSize.X - responsiveWidth - 10f));
 
         // Clamp vertically
-        y = Mathf.Clamp(y, 10f, screenSize.Y - PanelHeight - 10f);
+        y = Mathf.Clamp(y, 10f, Mathf.Max(10f, screenSize.Y - responsiveHeight - 10f));
 
         _panel.Position = new Vector2(x, y);
     }
