@@ -20,6 +20,7 @@ public partial class EventResponsePanel : CanvasLayer
 
     // ── UI nodes (built in _Ready) ─────────────────────────────────────────────
     private PanelContainer _root      = null!;
+    private ScrollContainer _scroll    = null!;
     private Label          _titleLbl  = null!;
     private Label          _descLbl   = null!;
     private Button         _intervene = null!;
@@ -80,9 +81,11 @@ public partial class EventResponsePanel : CanvasLayer
         if (_root == null) return;
         var vpSize = GetViewport()?.GetVisibleRect().Size ?? new Vector2(1152f, 648f);
         var responsiveWidth = Mathf.Max(260f, Mathf.Min(PanelW, vpSize.X - 24f));
-        _root.CustomMinimumSize = new Vector2(responsiveWidth, PanelH);
-        _intervene.CustomMinimumSize = new Vector2(Mathf.Max(112f, (responsiveWidth - 48f) * 0.52f), 40f);
-        _dismiss.CustomMinimumSize = new Vector2(Mathf.Max(104f, (responsiveWidth - 48f) * 0.48f), 40f);
+        var responsiveHeight = Mathf.Max(112f, Mathf.Min(PanelH, vpSize.Y - TopOffset - 12f));
+        _root.CustomMinimumSize = new Vector2(responsiveWidth, responsiveHeight);
+        _scroll.CustomMinimumSize = new Vector2(responsiveWidth - 24f, responsiveHeight - 16f);
+        _intervene.CustomMinimumSize = new Vector2(Mathf.Max(112f, (responsiveWidth - 48f) * 0.52f), 44f);
+        _dismiss.CustomMinimumSize = new Vector2(Mathf.Max(104f, (responsiveWidth - 48f) * 0.48f), 44f);
         _root.SetPosition(new Vector2((vpSize.X - responsiveWidth) * 0.5f, TopOffset));
     }
 
@@ -111,10 +114,18 @@ public partial class EventResponsePanel : CanvasLayer
         style.ContentMarginBottom = 8f;
         _root.AddThemeStyleboxOverride("panel", style);
 
+        // Scrollable content keeps event descriptions and both touch actions reachable
+        // when translated text wraps on short landscape screens.
+        _scroll = new ScrollContainer();
+        _scroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        _root.AddChild(_scroll);
+
         // Vertical layout: title + desc + buttons
         var vbox = new VBoxContainer();
+        vbox.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         vbox.AddThemeConstantOverride("separation", 6);
-        _root.AddChild(vbox);
+        _scroll.AddChild(vbox);
 
         // Title label (amber, bold)
         _titleLbl = new Label();
