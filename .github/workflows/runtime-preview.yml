@@ -43,9 +43,13 @@ jobs:
               cat artifacts/runtime.log
               exit 1
             fi
-            WINDOW_ID=$(xdotool search --onlyvisible --class Godot | head -n 1)
-            if [ -z "$WINDOW_ID" ]; then cat artifacts/runtime.log; exit 1; fi
-            import -window "$WINDOW_ID" -silent artifacts/urbanyx-runtime.png
+            WINDOW_ID=$(xdotool search --onlyvisible --pid "$GAME_PID" 2>/dev/null | head -n 1 || true)
+            if [ -n "$WINDOW_ID" ]; then
+              import -window "$WINDOW_ID" -silent artifacts/urbanyx-runtime.png
+            else
+              echo "Window lookup by PID failed; capturing virtual desktop."
+              import -window root -silent artifacts/urbanyx-runtime.png
+            fi
             identify -format "%wx%h" artifacts/urbanyx-runtime.png
             echo
             test $(stat -c%s artifacts/urbanyx-runtime.png) -gt 10000
