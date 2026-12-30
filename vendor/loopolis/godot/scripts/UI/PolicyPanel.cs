@@ -75,8 +75,11 @@ public partial class PolicyPanel : CanvasLayer
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _backdrop.AddChild(center);
 
+        var viewportSize = GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f);
+        var cardWidth = Mathf.Min(440f, Mathf.Max(280f, viewportSize.X - 24f));
+        var cardHeight = Mathf.Max(180f, viewportSize.Y - 24f);
         var card = new PanelContainer();
-        card.CustomMinimumSize = new Vector2(440f, 370f);
+        card.CustomMinimumSize = new Vector2(cardWidth, cardHeight);
         var cardStyle = new StyleBoxFlat();
         cardStyle.BgColor       = new Color(0.08f, 0.08f, 0.12f, 0.93f);
         cardStyle.BorderColor   = AmberColor;
@@ -86,17 +89,23 @@ public partial class PolicyPanel : CanvasLayer
         cardStyle.BorderWidthRight  = 1;
         cardStyle.CornerRadiusTopLeft = cardStyle.CornerRadiusTopRight =
             cardStyle.CornerRadiusBottomLeft = cardStyle.CornerRadiusBottomRight = 8;
-        cardStyle.ContentMarginLeft   = 22;
-        cardStyle.ContentMarginRight  = 22;
+        cardStyle.ContentMarginLeft   = 14;
+        cardStyle.ContentMarginRight  = 14;
         cardStyle.ContentMarginTop    = 18;
         cardStyle.ContentMarginBottom = 16;
         card.AddThemeStyleboxOverride("panel", cardStyle);
         center.AddChild(card);
 
         // ── Card content ──────────────────────────────────────────────────────
+        var scroll = new ScrollContainer();
+        scroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        card.AddChild(scroll);
+
         var vbox = new VBoxContainer();
+        vbox.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         vbox.AddThemeConstantOverride("separation", 0);
-        card.AddChild(vbox);
+        scroll.AddChild(vbox);
 
         // Title
         var title = new Label();
