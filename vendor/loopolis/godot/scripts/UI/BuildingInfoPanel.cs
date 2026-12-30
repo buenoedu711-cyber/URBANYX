@@ -53,24 +53,24 @@ public partial class BuildingInfoPanel : CanvasLayer
     // ── Friendly name lookup (same set as TileTooltip) ───────────────────────────
     private static string GetFriendlyName(string typeId) => typeId switch
     {
-        "res_house_1x1"       => "Cottage",
-        "res_townhouse_2x2"   => "Townhouse",
-        "res_villa_2x3"       => "Forest Villa",
+        "res_house_1x1"       => "Casa simples",
+        "res_townhouse_2x2"   => "Sobrado",
+        "res_villa_2x3"       => "Vila na floresta",
         "res_villa_3x2"       => "Forest Villa",
-        "res_villa_hillside_3x3" => "Hillside Villa",
-        "res_apartment_4x4"   => "Apartment Block",
-        "res_highrise_6x6"    => "Highrise",
-        "com_shop_1x1"        => "Corner Shop",
-        "com_strip_1x3"       => "Strip Mall",
+        "res_villa_hillside_3x3" => "Vila na encosta",
+        "res_apartment_4x4"   => "Conjunto de apartamentos",
+        "res_highrise_6x6"    => "Arranha-céu",
+        "com_shop_1x1"        => "Loja de esquina",
+        "com_strip_1x3"       => "Centro comercial",
         "com_strip_3x1"       => "Strip Mall",
-        "com_shopping_3x3"    => "Shopping Centre",
-        "com_office_4x4"      => "Office Tower",
-        "ind_factory_1x1"     => "Factory",
-        "ind_warehouse_2x2"   => "Warehouse",
-        "ind_mill_2x2"        => "Timber Mill",
-        "ind_quarry_2x2"      => "Quarry",
-        "ind_complex_4x4"     => "Industrial Complex",
-        "ind_park_4x2"        => "Industrial Park",
+        "com_shopping_3x3"    => "Shopping",
+        "com_office_4x4"      => "Edifício comercial",
+        "ind_factory_1x1"     => "Fábrica",
+        "ind_warehouse_2x2"   => "Armazém",
+        "ind_mill_2x2"        => "Serraria",
+        "ind_quarry_2x2"      => "Pedreira",
+        "ind_complex_4x4"     => "Complexo industrial",
+        "ind_park_4x2"        => "Parque industrial",
         "ind_park_2x4"        => "Industrial Park",
         _                     => FormatTypeId(typeId),
     };
@@ -85,11 +85,11 @@ public partial class BuildingInfoPanel : CanvasLayer
 
     private static string MilestoneLabel(GameState ms) => ms switch
     {
-        GameState.Town       => "Town",
-        GameState.City       => "City",
-        GameState.Metropolis => "Metropolis",
-        GameState.Loopolis   => "Loopolis",
-        _                    => "Always",
+        GameState.Town       => "Vila",
+        GameState.City       => "Cidade",
+        GameState.Metropolis => "Metrópole",
+        GameState.Loopolis   => "URBANYX",
+        _                    => "Sempre",
     };
 
     // ── Manual upgrade table (mirrors ManualUpgradeSystem + TileTooltip) ─────────
