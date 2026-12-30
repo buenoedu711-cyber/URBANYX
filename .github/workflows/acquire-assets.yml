@@ -66,6 +66,8 @@ jobs:
           fetch_glb "https://mint.gg/free-3d-models/download/concrete-street-planter.glb" "assets/props/concrete-street-planter.glb"
           fetch_glb "https://mint.gg/free-3d-models/download/metal-street-tree-guard.glb" "assets/props/metal-street-tree-guard.glb"
           fetch_glb "https://mint.gg/free-3d-models/download/zebra-crossing-road-section.glb" "assets/roads/zebra-crossing-road-section.glb"
+          fetch_glb "https://tevy.dev/models/plane-tree/v1/lod1.glb" "assets/nature/plane-tree-lod1.glb"
+          fetch_glb "https://tevy.dev/models/plane-tree/v1/lod2.glb" "assets/nature/plane-tree-lod2.glb"
           fetch_glb "https://grab3d.com/dl/brownstone-house/brownstone-house.glb" "assets/buildings/brownstone-house.glb"
           fetch_glb "https://grab3d.com/dl/city-block-filler/city-block-filler-light.glb" "assets/buildings/city-block-filler-light.glb"
           fetch_glb "https://grab3d.com/dl/mixed-use-building/mixed-use-building-light.glb" "assets/buildings/mixed-use-building-light.glb"
@@ -102,6 +104,8 @@ jobs:
           | Concrete Street Planter | https://mint.gg/free-3d-models/concrete-street-planter | CC0 1.0 | Realistic GLB, 19,708 triangles, embedded PBR textures |
           | Metal Street Tree Guard | https://mint.gg/free-3d-models/metal-street-tree-guard | CC0 1.0 | Realistic GLB, 19,734 triangles, embedded PBR textures |
           | Zebra Crossing Road Section | https://mint.gg/free-3d-models/zebra-crossing-road-section | CC0 1.0 | Realistic GLB, 19,688 triangles, embedded PBR textures |
+          | Plane Tree LOD1 | https://tevy.dev/models/plane-tree | CC0 1.0 | Broadleaf street tree, 20,272 triangles, 1.6 MB, mid-distance LOD |
+          | Plane Tree LOD2 | https://tevy.dev/models/plane-tree | CC0 1.0 | Broadleaf street tree, 4,736 triangles, 550 KB, mobile/far-distance LOD |
 
           Download endpoints:
           - https://grab3d.com/dl/corner-shop/corner-shop-light.glb
@@ -119,6 +123,8 @@ jobs:
           - https://mint.gg/free-3d-models/download/concrete-street-planter.glb
           - https://mint.gg/free-3d-models/download/metal-street-tree-guard.glb
           - https://mint.gg/free-3d-models/download/zebra-crossing-road-section.glb
+          - https://tevy.dev/models/plane-tree/v1/lod1.glb
+          - https://tevy.dev/models/plane-tree/v1/lod2.glb
           - https://grab3d.com/dl/brownstone-house/brownstone-house.glb
           - https://grab3d.com/dl/city-block-filler/city-block-filler-light.glb
           - https://grab3d.com/dl/mixed-use-building/mixed-use-building-light.glb
@@ -134,7 +140,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/buildings/corner-shop-light.glb assets/buildings/city-hall-light.glb assets/props/city-plaza-light.glb assets/roads/road-segment-straight.glb assets/roads/road-intersection-4way.glb assets/props/city-park.glb assets/props/street-light.glb assets/props/traffic-light.glb assets/vehicles/city-bus.glb assets/vehicles/hatchback.glb assets/buildings/brownstone-house.glb assets/buildings/city-block-filler-light.glb assets/buildings/mixed-use-building-light.glb assets/buildings/shopping-street-light.glb assets/buildings/high-rise-apartment-light.glb assets/props/bus-stop-shelter.glb assets/props/concrete-block-bench.glb assets/props/concrete-street-planter.glb assets/props/metal-street-tree-guard.glb assets/roads/zebra-crossing-road-section.glb assets/ASSET_SOURCES.md
+          git add assets/buildings/corner-shop-light.glb assets/buildings/city-hall-light.glb assets/props/city-plaza-light.glb assets/roads/road-segment-straight.glb assets/roads/road-intersection-4way.glb assets/props/city-park.glb assets/props/street-light.glb assets/props/traffic-light.glb assets/vehicles/city-bus.glb assets/vehicles/hatchback.glb assets/buildings/brownstone-house.glb assets/buildings/city-block-filler-light.glb assets/buildings/mixed-use-building-light.glb assets/buildings/shopping-street-light.glb assets/buildings/high-rise-apartment-light.glb assets/props/bus-stop-shelter.glb assets/props/concrete-block-bench.glb assets/props/concrete-street-planter.glb assets/props/metal-street-tree-guard.glb assets/roads/zebra-crossing-road-section.glb assets/nature/plane-tree-lod1.glb assets/nature/plane-tree-lod2.glb assets/ASSET_SOURCES.md
           if git diff --cached --quiet; then
             echo "No asset changes to commit."
             exit 0
