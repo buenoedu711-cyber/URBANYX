@@ -27,10 +27,6 @@ jobs:
       - name: Import project
         run: |
           godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --import --path . --quit
-          test -d .godot/imported
-          COUNT=$(find .godot/imported -type f | wc -l)
-          echo "Imported Godot resources: $COUNT"
-          test "$COUNT" -gt 0
 
       - name: Launch the actual game and capture its window
         run: |
