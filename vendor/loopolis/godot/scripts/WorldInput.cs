@@ -128,6 +128,16 @@ public partial class World : Node2D
 		{
 			if (touch.Pressed)
 			{
+				if (_activeTouchCount == 0) _multiTouchGesture = false;
+				_activeTouchCount++;
+				if (_activeTouchCount > 1)
+				{
+					_multiTouchGesture = true;
+					CancelRectPainting();
+					GetViewport().SetInputAsHandled();
+					return;
+				}
+
 				var tile = GetTileAtScreenPosition(touch.Position);
 				if (UpgradeToolActive)
 				{
@@ -150,15 +160,21 @@ public partial class World : Node2D
 				_renderer.SetRectPreview(start, end, GetZonePreviewColor());
 				GetViewport().SetInputAsHandled();
 			}
-			else if (_isRectPainting)
+			else
 			{
-				_rectEnd = GetTileAtScreenPosition(touch.Position);
-				CommitTouchPlacement();
+				if (touch.Canceled) CancelRectPainting();
+				else if (!_multiTouchGesture && _isRectPainting)
+				{
+					_rectEnd = GetTileAtScreenPosition(touch.Position);
+					CommitTouchPlacement();
+				}
+				_activeTouchCount = Math.Max(0, _activeTouchCount - 1);
+				if (_activeTouchCount == 0) _multiTouchGesture = false;
 				GetViewport().SetInputAsHandled();
 			}
 		}
 
-		if (@event is InputEventScreenDrag touchDrag && _isRectPainting)
+		if (@event is InputEventScreenDrag touchDrag && !_multiTouchGesture && _isRectPainting)
 		{
 			_rectEnd = GetTileAtScreenPosition(touchDrag.Position);
 			var (start, end) = ConstrainToLineIfRoad(_rectStart, _rectEnd);
