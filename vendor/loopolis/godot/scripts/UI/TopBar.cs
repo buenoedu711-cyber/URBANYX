@@ -399,7 +399,7 @@ public partial class TopBar : CanvasLayer
         }
         else if (state.Power.IsBrownout)
         {
-            _powerLabel.Text = "⚡ BROWNOUT";
+            _powerLabel.Text = "⚡ SEM ENERGIA";
             _powerLabel.AddThemeColorOverride("font_color", new Color(1f, 0.5f, 0.1f));
         }
         else
@@ -463,7 +463,7 @@ public partial class TopBar : CanvasLayer
                 "Civic"      => "[C]",
                 _            => "[?]",
             };
-            _charterLabel.Text = $"Charter: {charterPrefix} {state.ActiveCharter}";
+            _charterLabel.Text = $"Diretriz: {GetCharterName(state.ActiveCharter, charterPrefix)}";
         }
         else
         {
@@ -478,17 +478,17 @@ public partial class TopBar : CanvasLayer
         {
             // Left: name + goal
             var targetPop = state.ScenarioTargetPopulation;
-            _scenarioStripLeft.Text = $"📍 {state.ActiveScenarioName}  →  {targetPop:N0} pop";
+            _scenarioStripLeft.Text = $"📍 {GetScenarioDisplayName(state.ActiveScenarioName)}  →  {targetPop:N0} habitantes";
 
             // Center: tick / limit
             if (state.ScenarioTickLimit > 0)
             {
                 var remaining = state.ScenarioTickLimit - state.Tick;
-                _scenarioStripCenter.Text = $"T: {state.Tick:N0} / {state.ScenarioTickLimit:N0}  ({remaining:N0} left)";
+                _scenarioStripCenter.Text = $"Ciclo: {state.Tick:N0} / {state.ScenarioTickLimit:N0}  ({remaining:N0} restantes)";
             }
             else
             {
-                _scenarioStripCenter.Text = $"T: {state.Tick:N0}";
+                _scenarioStripCenter.Text = $"Ciclo: {state.Tick:N0}";
             }
 
             // Right: medal pace or completion status
@@ -600,6 +600,38 @@ public partial class TopBar : CanvasLayer
         var filled = Math.Clamp(percent, 0, 100) * 8 / 100;
         return new string('█', filled) + new string('░', 8 - filled);
     }
+
+    private static string GetScenarioDisplayName(string name) => name switch
+    {
+        "URBANYX — New Foundations" => "URBANYX — Novos Começos",
+        "Tutorial — Your First City" => "Tutorial — Sua primeira cidade",
+        "Fresh Start" => "Novo começo",
+        "River Valley" => "Vale do rio",
+        "The Hill Town" => "Cidade nas colinas",
+        "City Challenge" => "Desafio da cidade",
+        "Metropolis Run" => "Corrida da metrópole",
+        "Coastal Town" => "Cidade litorânea",
+        "The Polluted Legacy" => "Legado poluído",
+        "Forest Reserve" => "Reserva florestal",
+        "Boom Town" => "Cidade em expansão",
+        "Founder's Challenge" => "Desafio dos fundadores",
+        "The Island Chain" => "Arquipélago",
+        "The Narrow Valley" => "Vale estreito",
+        "The Delta" => "Delta do rio",
+        "Green City" => "Cidade verde",
+        "Service First" => "Serviços em primeiro lugar",
+        _ => name,
+    };
+
+    private static string GetCharterName(string charter, string prefix) => charter switch
+    {
+        "Stone Age" => "Idade da Pedra",
+        "Bronze Age" => "Idade do Bronze",
+        "Industrial Age" => "Era Industrial",
+        "Modern Age" => "Era Moderna",
+        "Green Age" => "Era Verde",
+        _ => $"{prefix} {charter}".Trim(),
+    };
 
     private static Color GetMilestoneColor(string name) => name switch
     {
