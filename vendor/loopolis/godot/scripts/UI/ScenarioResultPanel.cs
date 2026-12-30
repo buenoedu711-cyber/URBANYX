@@ -155,6 +155,13 @@ public partial class ScenarioResultPanel : CanvasLayer
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    private static string GetMedalName(string medal) => medal switch
+    {
+        "Gold" => "Ouro",
+        "Silver" => "Prata",
+        _ => "Bronze",
+    };
+
     private static (string emoji, Color color) GetMedalStyle(string medal) => medal switch
     {
         "Gold"   => ("🥇", new Color(1.0f, 0.85f, 0.10f)),
