@@ -145,7 +145,7 @@ public partial class Toolbar : CanvasLayer
             tabBtn.FocusMode = Control.FocusModeEnum.None;
             tabBtn.Text = TabLabels[i];
             tabBtn.TooltipText = TabTooltips[i];
-            tabBtn.CustomMinimumSize = new Vector2(74, 40);
+            tabBtn.CustomMinimumSize = new Vector2(74, 44);
             tabBtn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             tabBtn.AddThemeFontSizeOverride("font_size", 13);
             tabBtn.Pressed += () => SwitchTab(capturedTab);
@@ -233,7 +233,7 @@ public partial class Toolbar : CanvasLayer
         foreach (var (tlabel, level, color) in TaxButtonDefs)
         {
             var taxBtn = MakeSidebarButton(tlabel, color, "");
-            taxBtn.CustomMinimumSize = new Vector2(44, 38);
+            taxBtn.CustomMinimumSize = new Vector2(44, 44);
             var capturedLevel = level;
             taxBtn.Pressed += () => SelectTaxLevel(capturedLevel);
             taxRow.AddChild(taxBtn);
@@ -249,8 +249,10 @@ public partial class Toolbar : CanvasLayer
         var speedLabel = MakeSmallLabel("Speed:");
         outerVBox.AddChild(speedLabel);
 
-        var speedRow = new HBoxContainer();
-        speedRow.AddThemeConstantOverride("separation", 2);
+        var speedRow = new GridContainer();
+        speedRow.Columns = 2;
+        speedRow.AddThemeConstantOverride("h_separation", 3);
+        speedRow.AddThemeConstantOverride("v_separation", 3);
         outerVBox.AddChild(speedRow);
 
         var speedOptions = new (string Label, float Tps)[]
@@ -262,7 +264,7 @@ public partial class Toolbar : CanvasLayer
             var btn = new Button();
             btn.FocusMode = Control.FocusModeEnum.None;
             btn.Text = slabel;
-            btn.CustomMinimumSize = new Vector2(32, 36);
+            btn.CustomMinimumSize = new Vector2(52, 44);
             btn.AddThemeFontSizeOverride("font_size", 11);
             var style = MakeSpeedButtonStyle(false);
             btn.AddThemeStyleboxOverride("normal", style);
@@ -728,7 +730,7 @@ public partial class Toolbar : CanvasLayer
         btn.FocusMode = Control.FocusModeEnum.None;
         btn.Text = label;
         btn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        btn.CustomMinimumSize = new Vector2(0, 32);
+        btn.CustomMinimumSize = new Vector2(0, 44);
         btn.AddThemeFontSizeOverride("font_size", 13);
         return btn;
     }
