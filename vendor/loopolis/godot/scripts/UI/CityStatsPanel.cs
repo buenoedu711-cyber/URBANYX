@@ -72,8 +72,10 @@ public partial class CityStatsPanel : CanvasLayer
         var viewportWidth = GetViewport()?.GetVisibleRect().Size.X ?? 1280f;
         var cardWidth = Mathf.Clamp(viewportWidth - 24f, 280f, CardW);
         var sparkWidth = Mathf.Min(SparkW, cardWidth - 48f);
+        var viewportHeight = GetViewport()?.GetVisibleRect().Size.Y ?? 720f;
+        var cardHeight = Mathf.Max(180f, viewportHeight - 60f);
         var card = new PanelContainer();
-        card.CustomMinimumSize = new Vector2(cardWidth, 0f);
+        card.CustomMinimumSize = new Vector2(cardWidth, cardHeight);
 
         // Anchor to top-right so we can offset from the right edge
         card.AnchorRight  = 1f;
@@ -101,9 +103,15 @@ public partial class CityStatsPanel : CanvasLayer
         _backdrop.AddChild(card);
 
         // ── Card content (VBox) ───────────────────────────────────────────────
+        var scroll = new ScrollContainer();
+        scroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        card.AddChild(scroll);
+
         var vbox = new VBoxContainer();
+        vbox.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         vbox.AddThemeConstantOverride("separation", 0);
-        card.AddChild(vbox);
+        scroll.AddChild(vbox);
 
         // Title row
         var titleRow = new HBoxContainer();
