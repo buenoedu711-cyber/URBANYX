@@ -224,4 +224,12 @@ vegetation_rendered = render_auxiliary_group(
 if vegetation_rendered != len(manifest.get("vegetation_models", {})):
     raise SystemExit("Not all mapped vegetation assets could be rendered")
 
+# Prepare road, terrain and vehicle sprite atlases for visual review.
+# These are staged as assets only; runtime binding follows after footprint validation.
+for group_name in ("road_models", "terrain_models", "vehicle_models"):
+    expected = len(manifest.get(group_name, {}))
+    actual = render_auxiliary_group(group_name)
+    if actual != expected:
+        raise SystemExit(f"Incomplete {group_name}: rendered {actual}/{expected}")
+
 # Re-render the complete asset set after the renderer integration commit.
