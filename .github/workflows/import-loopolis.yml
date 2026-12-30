@@ -1,6 +1,12 @@
 name: Import complete Loopolis base
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'IMPORT_LOOPOLIS_TRIGGER.md'
+      - 'IMPORT_LOOPOLIS_RETRY.md'
+      - '.github/workflows/import-loopolis.yml'
   push:
     branches: [loopolis-full-migration]
     paths: ['IMPORT_LOOPOLIS_TRIGGER.md']
@@ -8,15 +14,18 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
   import-and-verify:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'loopolis-full-migration'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout URBANYX migration branch
         uses: actions/checkout@v4
         with:
-          ref: loopolis-full-migration
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || 'loopolis-full-migration' }}
           fetch-depth: 0
 
       - name: Checkout complete upstream Loopolis
@@ -26,46 +35,53 @@ jobs:
           ref: main
           path: upstream-loopolis
 
-      - name: Import every upstream project file without deleting URBANYX history
+      - name: Verify upstream checkout and import complete repository
         shell: bash
         run: |
+          test -f upstream-loopolis/LICENSE || { echo "Upstream checkout missing LICENSE"; exit 1; }
           mkdir -p vendor/loopolis
           rsync -a --delete --exclude='.git' upstream-loopolis/ vendor/loopolis/
+          test -f vendor/loopolis/LICENSE
           cat > LOOPOLIS_MIGRATION.md <<'EOF'
           # URBANYX — full Loopolis foundation
 
-          This migration vendors the complete upstream Loopolis repository under
-          `vendor/loopolis/`, preserving its source, Godot project, simulation
-          runner, design documents, agent instructions, tests, workflows and MIT
-          license. The original URBANYX project remains in the repository history
-          and on the main branch.
+          Complete upstream repository imported under `vendor/loopolis/`.
+          The original URBANYX project remains in the repository history and on main.
 
           Upstream: https://github.com/codewithagents/loopolis-city-builder
           Imported from: main
           License: MIT (see vendor/loopolis/LICENSE)
 
-          The Godot project is under `vendor/loopolis/godot/`. Android export,
-          .NET runtime compatibility, and device performance are verification
-          gates; no APK is claimed by this import.
+          Android export, .NET runtime compatibility, and device performance remain
+          verification gates. This import does not claim an Android APK.
           EOF
 
-      - name: Inspect imported projects and available tests
+      - name: Inspect imported project manifests
         shell: bash
         run: |
           echo '--- Imported top-level files ---'
           find vendor/loopolis -maxdepth 2 -type f | sort | head -250
-          echo '--- Project and test manifests ---'
-          find vendor/loopolis -type f \( -name '*.csproj' -o -name '*.sln' -o -name '*.slnx' -o -name '*Tests*.csproj' \) -print
-          echo '--- Godot project settings ---'
-          sed -n '1,180p' vendor/loopolis/godot/project.godot
-          echo '--- C# project ---'
-          cat vendor/loopolis/godot/Loopolis.Godot.csproj
+          echo '--- Project manifests ---'
+          find vendor/loopolis -type f \\( -name '*.csproj' -o -name '*.sln' -o -name '*.slnx' -o -name 'project.godot' \\) -print
+          echo '--- Import size ---'
+          du -sh vendor/loopolis
 
       - name: Commit full upstream import
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add vendor/loopolis LOOPOLIS_MIGRATION.md
           git commit -m "Import complete Loopolis foundation for URBANYX" || echo "No changes to commit"
-          git push origin loopolis-full-migration
+          git push origin HEAD:loopolis-full-migration
+
+      - name: Publish import as workflow artifact for PR validation
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: urbanyx-loopolis-full-import
+          path: |
+            vendor/loopolis/
+            LOOPOLIS_MIGRATION.md
+          if-no-files-found: error
