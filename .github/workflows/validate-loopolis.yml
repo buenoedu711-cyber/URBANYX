@@ -1,0 +1,48 @@
+name: Validate imported Loopolis foundation
+
+on:
+  push:
+    branches: [loopolis-full-migration]
+    paths:
+      - 'vendor/loopolis/**'
+      - '.github/workflows/validate-loopolis.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet-validation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vendor/loopolis
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify URBANYX mobile interface localization
+        run: |
+          grep -q 'Text = "URBANYX"' godot/scripts/UI/MainMenu.cs
+          grep -q 'Construa sua cidade' godot/scripts/UI/MainMenu.cs
+          grep -q '🏘 Zonas' godot/scripts/UI/Toolbar.cs
+          grep -q 'Nova cidade' godot/scripts/UI/TopBar.cs
+          grep -q 'Felicidade' godot/scripts/UI/BuildingInfoPanel.cs
+          grep -q 'InputEventScreenTouch' godot/scripts/WorldInput.cs
+          grep -q 'InputEventScreenDrag' godot/scripts/WorldInput.cs
+          grep -q '_multiTouchGesture' godot/scripts/WorldInput.cs
+          grep -q 'touch.Canceled' godot/scripts/WorldInput.cs
+          grep -q 'pointing/emulate_mouse_from_touch=false' godot/project.godot
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore complete solution
+        run: dotnet restore Loopolis.slnx
+      - name: Build complete solution
+        run: dotnet build Loopolis.slnx --no-restore --configuration Release
+      - name: Run complete NUnit test suite
+        run: dotnet test Loopolis.slnx --no-build --configuration Release --logger "console;verbosity=minimal"
+      - name: Smoke-test default simulation
+        run: |
+          dotnet run --project src/Loopolis.Runner --configuration Release --no-build -- 500 default > /tmp/loopolis-default.json
+          python3 -c "import json; d=json.load(open('/tmp/loopolis-default.json')); print(json.dumps({k:d.get(k) for k in ('Scenario','Survived','GameState','FinalPopulation','FinalBalance')}, indent=2)); assert d.get('Survived') is True"
+      - name: Smoke-test Godot C# project
+        run: dotnet build godot/Loopolis.Godot.csproj --configuration Release
