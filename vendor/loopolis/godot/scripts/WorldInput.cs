@@ -616,7 +616,7 @@ public partial class World : Node2D
 			else
 			{
 				// Scenario zone restriction check (standalone mode)
-				if (System.Enum.TryParse<ZoneType>(selectedZone, out var checkZone) && !_engine.IsZoneAllowed(checkZone))
+				if (System.Enum.TryParse<ZoneType>(selectedZone, out var checkZone) && !_engine!.IsZoneAllowed(checkZone))
 				{
 					_toastSystem.AddToast($"⛔ {selectedZone} zones are disabled in this scenario", new Color(1f, 0.5f, 0.2f), 3f);
 					GodotLog.Warn($"[zone] {selectedZone} disabled by scenario at ({tileX},{tileY})");
@@ -624,7 +624,7 @@ public partial class World : Node2D
 				}
 
 				// Milestone progression is authoritative in Core; the toolbar mirrors these locks.
-				var (milestoneAllowed, milestoneError) = _engine.MilestoneSystem.CanPlace(checkZone, _population?.Population ?? 0);
+				var (milestoneAllowed, milestoneError) = _engine!.MilestoneSystem.CanPlace(checkZone, _population?.Population ?? 0);
 				if (!milestoneAllowed)
 				{
 					_toastSystem.AddToast($"🔒 {milestoneError}", new Color(0.95f, 0.75f, 0.25f), 3f);
