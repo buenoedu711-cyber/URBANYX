@@ -41,10 +41,25 @@ public class SaveSystemRoundTripTests
     // ── Version number ───────────────────────────────────────────────────────────
 
     [Test]
-    public void CurrentVersion_Is5()
+    public void CurrentVersion_Is6()
     {
-        Assert.That(SaveSystem.CurrentVersion, Is.EqualTo(5),
-            "Version should be bumped to 5 after adding persistent campaign XP.");
+        Assert.That(SaveSystem.CurrentVersion, Is.EqualTo(6),
+            "Version should be bumped to 6 after adding saved scenario and city identity.");
+    }
+
+    [Test]
+    public void SaveGame_ScenarioAndCityIdentity_RoundTrip()
+    {
+        var grid = new CityGrid(10, 10);
+        var engine = MakeEngine(grid);
+        var save = SaveSystem.Capture(engine, grid, terrainSeed: 17, taxLevel: "normal",
+            tick: 42, scenarioId: "urbanyx", cityName: "Minha Cidade");
+        var loaded = SaveSystem.Deserialize(SaveSystem.Serialize(save))!;
+
+        Assert.That(loaded.ScenarioId, Is.EqualTo("urbanyx"));
+        Assert.That(loaded.CityName, Is.EqualTo("Minha Cidade"));
+        Assert.That(loaded.TerrainSeed, Is.EqualTo(17));
+        Assert.That(loaded.Tick, Is.EqualTo(42));
     }
 
     // ── PolicySystem round-trip ──────────────────────────────────────────────────
