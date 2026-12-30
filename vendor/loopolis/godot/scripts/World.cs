@@ -1269,6 +1269,7 @@ public partial class World : Node2D
 		_lastState = state;
 		_hud.UpdateStats(state);
 		_topBar.UpdateStats(state);
+		_topBar.UpdateProgression(_engine.MilestoneSystem.Level, _engine.MilestoneSystem.ExperiencePoints, _engine.MilestoneSystem.ExperienceForNextLevel);
 		_advisorBar.UpdateFromEngine(_engine);
 
 		// Refresh stats panel (standalone mode) — only if open to avoid overhead
