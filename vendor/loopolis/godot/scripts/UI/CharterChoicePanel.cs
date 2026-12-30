@@ -55,23 +55,23 @@ public partial class CharterChoicePanel : CanvasLayer
     {
         (
             Key:    "Merchant",
-            Title:  "Merchant Charter",
-            Body:   "Your city's identity is built on commerce. Markets thrive here.",
-            Effect: "Commercial growth +30% · Land value +6%",
+            Title:  "Diretriz Comercial",
+            Body:   "A identidade da sua cidade é baseada no comércio. Os mercados prosperam aqui.",
+            Effect: "Crescimento comercial +30% · Valor dos terrenos +6%",
             Border: new Color(1.00f, 0.72f, 0.18f) // amber
         ),
         (
             Key:    "Industrial",
-            Title:  "Industrial Charter",
-            Body:   "The forge and the factory define your skyline. Workers flock here for steady jobs.",
-            Effect: "Industrial growth +35% · +10 jobs per factory",
+            Title:  "Diretriz Industrial",
+            Body:   "As fábricas definem o horizonte da cidade. Trabalhadores vêm em busca de empregos estáveis.",
+            Effect: "Crescimento industrial +35% · +10 empregos por fábrica",
             Border: new Color(0.42f, 0.62f, 0.82f) // steel-blue
         ),
         (
             Key:    "Civic",
-            Title:  "Civic Charter",
-            Body:   "Your citizens demand well-run streets and good schools. This city is livable.",
-            Effect: "Service radius +3 · Parks give 2x happiness",
+            Title:  "Diretriz Cívica",
+            Body:   "Os moradores exigem ruas bem cuidadas e boas escolas. Esta cidade oferece qualidade de vida.",
+            Effect: "Raio dos serviços +3 · Parques oferecem o dobro de felicidade",
             Border: new Color(0.32f, 0.82f, 0.42f) // green
         ),
     };
@@ -81,23 +81,23 @@ public partial class CharterChoicePanel : CanvasLayer
     {
         (
             Key:    "InnovationHub",
-            Title:  "Innovation Hub",
-            Body:   "Your city embraces density. Smart zoning fills every building to capacity.",
-            Effect: "Residential capacity +20% · Tax revenue +8%",
+            Title:  "Centro de Inovação",
+            Body:   "Sua cidade aposta na densidade. O zoneamento inteligente ocupa os edifícios até sua capacidade.",
+            Effect: "Capacidade residencial +20% · Arrecadação de impostos +8%",
             Border: new Color(0.55f, 0.30f, 0.90f) // purple
         ),
         (
             Key:    "GreenCanopy",
-            Title:  "Green Canopy",
-            Body:   "Green infrastructure networks define your skyline. Parks and clean tech heal your city.",
-            Effect: "Pollution impact ×0.5 · Park radius +2 tiles",
+            Title:  "Cobertura Verde",
+            Body:   "A infraestrutura verde define o horizonte. Parques e tecnologias limpas recuperam sua cidade.",
+            Effect: "Impacto da poluição ×0,5 · Raio dos parques +2 terrenos",
             Border: new Color(0.25f, 0.72f, 0.35f) // forest green
         ),
         (
             Key:    "TradeCorridors",
-            Title:  "Trade Corridors",
-            Body:   "Markets and trade routes flow through your city. The commercial sector never sleeps.",
-            Effect: "Commercial growth +25% · Land value +8%",
+            Title:  "Corredores Comerciais",
+            Body:   "Mercados e rotas comerciais atravessam sua cidade. O comércio nunca para.",
+            Effect: "Crescimento comercial +25% · Valor dos terrenos +8%",
             Border: new Color(0.85f, 0.65f, 0.10f) // deep gold
         ),
     };
@@ -107,23 +107,23 @@ public partial class CharterChoicePanel : CanvasLayer
     {
         (
             Key:    "NexusCity",
-            Title:  "Nexus City",
-            Body:   "Every district is connected. A web of services and infrastructure that no other city can match.",
-            Effect: "Service radius +5 · Residential capacity +30% · Tax revenue +8%",
+            Title:  "Cidade Conectada",
+            Body:   "Todos os bairros estão conectados por uma rede de serviços e infraestrutura incomparável.",
+            Effect: "Raio dos serviços +5 · Capacidade residencial +30% · Arrecadação +8%",
             Border: new Color(0.20f, 0.70f, 1.00f) // electric blue
         ),
         (
             Key:    "GreenUtopia",
-            Title:  "Green Utopia",
-            Body:   "Industrial age is over. Your city runs on clean energy, parks, and clear skies.",
-            Effect: "Pollution impact ×0.1 · Park happiness ×3.0 · Park radius +3 tiles",
+            Title:  "Utopia Verde",
+            Body:   "A era industrial ficou para trás. Sua cidade funciona com energia limpa, parques e céu aberto.",
+            Effect: "Impacto da poluição ×0,1 · Felicidade dos parques ×3 · Raio dos parques +3 terrenos",
             Border: new Color(0.10f, 0.90f, 0.45f) // vivid green
         ),
         (
             Key:    "EmpireOfSteel",
-            Title:  "Empire of Steel",
-            Body:   "Your factories define the continent's economy. What your city makes, the world buys.",
-            Effect: "Industrial growth ×1.60 · +25 jobs per factory tile · Commercial growth ×1.30",
+            Title:  "Império de Aço",
+            Body:   "Suas fábricas movimentam a economia do continente. O mundo compra o que sua cidade produz.",
+            Effect: "Crescimento industrial ×1,60 · +25 empregos por terreno industrial · Crescimento comercial ×1,30",
             Border: new Color(0.80f, 0.25f, 0.15f) // forge red
         ),
     };
@@ -145,8 +145,8 @@ public partial class CharterChoicePanel : CanvasLayer
         Visible = false;
         // Build with Town era data by default — ShowCityCharters() rebuilds for City era
         BuildPanel(
-            title:    "Your Town Has a Character",
-            subtitle: "Choose a charter that defines your city forever.",
+            title:    "Sua Vila Tem uma Identidade",
+            subtitle: "Escolha uma diretriz que definirá o futuro da sua cidade.",
             cards:    TownCharterCards);
     }
 
@@ -172,8 +172,8 @@ public partial class CharterChoicePanel : CanvasLayer
         IsForCityEra       = true;
         IsForMetropolisEra = false;
         RebuildPanelContent(
-            title:    "Your City Has an Identity",
-            subtitle: "Choose a charter that shapes your city's future.",
+            title:    "Sua Cidade Tem uma Identidade",
+            subtitle: "Escolha uma diretriz para moldar o futuro da sua cidade.",
             cards:    CityCharterCards);
         Visible = true;
     }
@@ -185,8 +185,8 @@ public partial class CharterChoicePanel : CanvasLayer
         IsForCityEra       = false;
         IsForMetropolisEra = true;
         RebuildPanelContent(
-            title:    "Your Metropolis Has a Legacy",
-            subtitle: "Choose the charter that will define your city for history.",
+            title:    "Sua Metrópole Deixará um Legado",
+            subtitle: "Escolha a diretriz que marcará sua cidade na história.",
             cards:    MetropolisCharterCards);
         Visible = true;
     }
@@ -275,7 +275,7 @@ public partial class CharterChoicePanel : CanvasLayer
 
         // Footer hint
         var footerLbl = new Label();
-        footerLbl.Text = "This choice is permanent and cannot be changed later.";
+        footerLbl.Text = "Esta escolha é permanente e não poderá ser alterada depois.";
         footerLbl.HorizontalAlignment = HorizontalAlignment.Center;
         footerLbl.AddThemeColorOverride("font_color", new Color(0.50f, 0.52f, 0.58f));
         footerLbl.AddThemeFontSizeOverride("font_size", 12);
