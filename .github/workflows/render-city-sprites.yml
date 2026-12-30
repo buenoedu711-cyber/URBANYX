@@ -15,6 +15,7 @@ permissions:
 jobs:
   render-sprites:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +34,7 @@ jobs:
           blender --version
           echo "Workspace: $GITHUB_WORKSPACE"
           find vendor/loopolis/godot/assets/low_poly_city_kit/models -type f -name '*.glb' | head -5
-          blender --background --python tools/render_urbanyx_building_sprites.py -- "$GITHUB_WORKSPACE" 2>&1 | tee /tmp/urbanyx-sprite-render.log
+          timeout 480s blender --background --python tools/render_urbanyx_building_sprites.py -- "$GITHUB_WORKSPACE" 2>&1 | tee /tmp/urbanyx-sprite-render.log
           count=$(find vendor/loopolis/godot/assets/low_poly_city_kit/sprites -maxdepth 1 -name '*.png' | wc -l)
           echo "Rendered $count building sprites"
           test "$count" -ge 18
@@ -56,4 +57,4 @@ jobs:
             git push
           fi
 
-# Re-run sprite rendering after Blender engine compatibility fix.
+# Bounded headless Workbench rendering avoids indefinite EEVEE stalls in CI.
