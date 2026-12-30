@@ -1,4 +1,5 @@
 using Loopolis.Core.Simulation;
+using Loopolis.Core.Grid;
 
 namespace Loopolis.Core.Tests.Simulation;
 
@@ -151,4 +152,34 @@ public class MilestoneSystemTests
         Assert.That(_milestones.CurrentState, Is.EqualTo(GameState.Town),
             "RecoverFromAbandonment should be a no-op when state is not Abandoned");
     }
+
+    [Test]
+    public void NuclearPlant_UnlocksAtTownPopulation()
+    {
+        var locked = _milestones.CanPlace(ZoneType.NuclearPlant, 499);
+        var unlocked = _milestones.CanPlace(ZoneType.NuclearPlant, 500);
+
+        Assert.That(locked.allowed, Is.False);
+        Assert.That(locked.error, Does.Contain("Town"));
+        Assert.That(unlocked.allowed, Is.True);
+        Assert.That(unlocked.error, Is.Null);
+    }
+
+    [Test]
+    public void CityHeadquartersAndHospital_UnlockAtCityPopulation()
+    {
+        foreach (var zone in new[] { ZoneType.PoliceHQ, ZoneType.FireHQ, ZoneType.Hospital })
+        {
+            Assert.That(_milestones.CanPlace(zone, 4_999).allowed, Is.False, $"{zone} should remain locked below City");
+            Assert.That(_milestones.CanPlace(zone, 5_000).allowed, Is.True, $"{zone} should unlock at City");
+        }
+    }
+
+    [Test]
+    public void BasicConstruction_RemainsAvailableBeforeAdvancedMilestones()
+    {
+        foreach (var zone in new[] { ZoneType.Road, ZoneType.Residential, ZoneType.Commercial, ZoneType.Industrial })
+            Assert.That(_milestones.CanPlace(zone, 0).allowed, Is.True, $"{zone} should be available at the start");
+    }
+
 }
