@@ -12,6 +12,9 @@ const STREET_LIGHT := preload("res://assets/props/street-light.glb")
 const TRAFFIC_LIGHT := preload("res://assets/props/traffic-light.glb")
 const BUS := preload("res://assets/vehicles/city-bus.glb")
 const HATCHBACK := preload("res://assets/vehicles/hatchback.glb")
+const BUS_STOP := preload("res://assets/props/bus-stop-shelter.glb")
+const BENCH := preload("res://assets/props/concrete-block-bench.glb")
+const PLANTER := preload("res://assets/props/concrete-street-planter.glb")
 
 func _ready() -> void:
 	_setup_environment()
@@ -76,6 +79,10 @@ func _place_city_assets() -> void:
 
 	_add_asset(BUS, Vector3(-GRID, 0.05, 0.0), PI * 0.5)
 	_add_asset(HATCHBACK, Vector3(GRID, 0.05, 0.0), -PI * 0.5)
+	# New PBR street furniture from CC0 downloads.
+	_add_asset(BUS_STOP, Vector3(-GRID, 0.0, 7.0), PI * 0.5)
+	_add_asset(BENCH, Vector3(BLOCK_STEP * 0.5 + 5.0, 0.0, -BLOCK_STEP * 0.5 + 6.0), -PI * 0.25)
+	_add_asset(PLANTER, Vector3(-BLOCK_STEP * 0.5 + 6.0, 0.0, BLOCK_STEP * 0.5 + 6.0))
 
 func _add_asset(packed: PackedScene, world_position: Vector3, yaw: float = 0.0) -> void:
 	var instance := packed.instantiate()
