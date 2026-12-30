@@ -36,7 +36,6 @@ public partial class Toolbar : CanvasLayer
     private Button? _pauseButton;
     private Label?  _buildModeLabel;
     private PanelContainer? _sidebarPanel;
-    private bool _compactSidebar;
 
     // 4 tab containers (one per tab)
     private readonly Container[] _tabContainers = new Container[4];
@@ -309,16 +308,16 @@ public partial class Toolbar : CanvasLayer
         if (_sidebarPanel == null || !GodotObject.IsInstanceValid(_sidebarPanel)) return;
 
         var width = GetWindow().Size.X;
-        _compactSidebar = width < 900;
+        var compactSidebar = width < 900;
         var sidebarWidth = width < 700 ? 152f : width < 1100 ? 168f : width < 1500 ? 176f : 190f;
         _sidebarPanel.CustomMinimumSize = new Vector2(sidebarWidth, 0);
 
-        var tabFontSize = _compactSidebar ? 11 : 12;
+        var tabFontSize = compactSidebar ? 11 : 12;
         foreach (var tab in _tabHeaders)
             if (tab != null)
                 tab.AddThemeFontSizeOverride("font_size", tabFontSize);
 
-        var toolFontSize = _compactSidebar ? 11 : 12;
+        var toolFontSize = compactSidebar ? 11 : 12;
         foreach (var button in _buttons.Values)
             button.AddThemeFontSizeOverride("font_size", toolFontSize);
         foreach (var button in _taxButtons.Values)
