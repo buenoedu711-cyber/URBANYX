@@ -25,10 +25,14 @@ jobs:
           sudo apt-get install -y blender
       - name: Render building models as transparent 2D sprites
         run: |
-          blender --background --python tools/render_urbanyx_building_sprites.py -- "$GITHUB_WORKSPACE"
+          set -o pipefail
+          blender --version
+          echo "Workspace: $GITHUB_WORKSPACE"
+          find vendor/loopolis/godot/assets/low_poly_city_kit/models -type f -name '*.glb' | head -5
+          blender --background --python tools/render_urbanyx_building_sprites.py -- "$GITHUB_WORKSPACE" 2>&1 | tee /tmp/urbanyx-sprite-render.log
           count=$(find vendor/loopolis/godot/assets/low_poly_city_kit/sprites -maxdepth 1 -name '*.png' | wc -l)
-          test "$count" -ge 18
           echo "Rendered $count building sprites"
+          test "$count" -ge 18
       - name: Commit rendered sprites
         run: |
           git config user.name "github-actions[bot]"
