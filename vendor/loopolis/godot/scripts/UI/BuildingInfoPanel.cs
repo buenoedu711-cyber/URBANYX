@@ -348,13 +348,19 @@ public partial class BuildingInfoPanel : CanvasLayer
     /// </summary>
     private void PositionPanel(Vector2 worldPos, Vector2 screenSize)
     {
-        // worldPos is already in screen space (callers pass the transformed position)
+        // worldPos is already in screen space (callers pass the transformed position).
+        // Keep the detail card inside narrow mobile landscape viewports.
+        var responsiveWidth = Mathf.Max(240f, Mathf.Min(PanelWidth, screenSize.X - 20f));
+        _panel.CustomMinimumSize = new Vector2(responsiveWidth, 0f);
         var x = worldPos.X + TileOffset;
         var y = worldPos.Y;
 
         // Flip left if right edge would clip
-        if (x + PanelWidth > screenSize.X - 10f)
-            x = worldPos.X - PanelWidth - TileOffset;
+        if (x + responsiveWidth > screenSize.X - 10f)
+            x = worldPos.X - responsiveWidth - TileOffset;
+
+        // On very narrow screens neither side may fit; clamp to the visible area.
+        x = Mathf.Clamp(x, 10f, Mathf.Max(10f, screenSize.X - responsiveWidth - 10f));
 
         // Clamp vertically
         y = Mathf.Clamp(y, 10f, screenSize.Y - PanelHeight - 10f);
