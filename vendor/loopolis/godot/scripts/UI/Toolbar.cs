@@ -51,29 +51,29 @@ public partial class Toolbar : CanvasLayer
     private static readonly (string Label, string Zone, Color Color, string Tooltip, int MilestoneMin, int Tab)[] ZoneButtons =
     {
         // Tab 0 — Zones
-        ("🏛 Prefeitura", "CityHall", new Color(0.82f, 0.68f, 0.30f), "City Hall — URBANYX founding building. Place this first to unlock all construction. Cost: $1,200", 0, 0),
-        ("🏠 Moradia (R)", "Residential", new Color(0.2f,  0.7f,  0.2f),  "Residential — Place: $50 · Maint: $0.50/tick",          0, 0),
-        ("🏪 Comércio (C)",  "Commercial",  new Color(0.2f,  0.4f,  0.9f),  "Commercial — Place: $100 · Maint: $0.50/tick",          0, 0),
-        ("🏭 Indústria (I)",  "Industrial",  new Color(0.9f,  0.8f,  0.1f),  "Industrial — Place: $75 · Maint: $0.25/tick",           0, 0),
-        ("🛣 Rua (W)",        "Road",        new Color(0.5f,  0.5f,  0.5f),  "Road — Place: $25 · Maint: $1.00/tick",                 0, 0),
-        ("⬛ Avenida (A)",      "Avenue",      new Color(0.62f, 0.62f, 0.62f), "Avenue — Place: $60 · Maint: $2.00/tick\nHigher capacity road — Requires Town (500 pop)", 500, 0),
-        ("🌳 Parque (P)",        "Park",        new Color(0.30f, 0.72f, 0.25f), "Place parks to boost nearby residential happiness (+0.08 per tile, max +0.20)", 0, 0),
-        ("✂ Apagar (E)",       "Erase",       new Color(0.6f,  0.15f, 0.15f), "Erase — no cost",                                       0, 0),
-        ("💰 Melhorar (G)",    "Upgrade",     new Color(0.20f, 0.16f, 0.05f), "Upgrade Tool — click a building to force a tier-up\nSpends money to skip organic growth", 0, 0),
+        ("🏛 Prefeitura", "CityHall", new Color(0.82f, 0.68f, 0.30f), "Prefeitura — edifício fundador do URBANYX. Construa primeiro para liberar as demais obras. Custo: $1.200", 0, 0),
+        ("🏠 Moradia (R)", "Residential", new Color(0.2f,  0.7f,  0.2f),  "Moradia — Construção: $50 · Manutenção: $0,50/ciclo",          0, 0),
+        ("🏪 Comércio (C)",  "Commercial",  new Color(0.2f,  0.4f,  0.9f),  "Comércio — Construção: $100 · Manutenção: $0,50/ciclo",          0, 0),
+        ("🏭 Indústria (I)",  "Industrial",  new Color(0.9f,  0.8f,  0.1f),  "Indústria — Construção: $75 · Manutenção: $0,25/ciclo",           0, 0),
+        ("🛣 Rua (W)",        "Road",        new Color(0.5f,  0.5f,  0.5f),  "Rua — Construção: $25 · Manutenção: $1,00/ciclo",                 0, 0),
+        ("⬛ Avenida (A)",      "Avenue",      new Color(0.62f, 0.62f, 0.62f), "Avenida — Construção: $60 · Manutenção: $2,00/ciclo\nVia de maior capacidade — requer Vila (500 habitantes)", 500, 0),
+        ("🌳 Parque (P)",        "Park",        new Color(0.30f, 0.72f, 0.25f), "Construa parques para aumentar a felicidade das moradias próximas (+0,08 por terreno, máximo +0,20).", 0, 0),
+        ("✂ Apagar (E)",       "Erase",       new Color(0.6f,  0.15f, 0.15f), "Apagar — sem custo",                                       0, 0),
+        ("💰 Melhorar (G)",    "Upgrade",     new Color(0.20f, 0.16f, 0.05f), "Ferramenta Melhorar — toque em um edifício para avançar de nível.\nGasta dinheiro para acelerar seu crescimento.", 0, 0),
 
         // Tab 1 — Services
-        ("Bombeiros", "FireStation",   new Color(1.0f,  0.4f,  0.1f),  "Fire Station — Place: $300 · Maint: $3.00/tick\nCoverage radius: 4 tiles",                  0,    1),
-        ("Bombeiros HQ", "FireHQ",        new Color(0.718f,0.110f,0.110f),"Fire HQ — Place: $2,000 · Maint: $25.00/tick\nCoverage radius: 10 tiles — Requires City (5,000 pop)", 5000, 1),
-        ("Polícia",  "PoliceStation", new Color(0.2f,  0.4f,  1.0f),  "Police Station — Place: $300 · Maint: $3.00/tick\nCoverage radius: 4 tiles",                 0,    1),
-        ("Polícia HQ",  "PoliceHQ",      new Color(0.102f,0.137f,0.494f),"Police HQ — Place: $2,000 · Maint: $25.00/tick\nCoverage radius: 10 tiles — Requires City (5,000 pop)", 5000, 1),
-        ("Escola",  "School",        new Color(0.7f,  0.3f,  0.9f),  "School — Place: $400 · Maint: $5.00/tick\nCoverage radius: 5 tiles",                        0,    1),
-        ("Hospital","Hospital",      new Color(0.647f,0.839f,0.647f),"Hospital — Place: $3,000 · Maint: $35.00/tick\nCoverage radius: 8 tiles — Requires City (5,000 pop)", 5000, 1),
+        ("Bombeiros", "FireStation",   new Color(1.0f,  0.4f,  0.1f),  "Bombeiros — Construção: $300 · Manutenção: $3,00/ciclo\nRaio de cobertura: 4 terrenos",                  0,    1),
+        ("Bombeiros HQ", "FireHQ",        new Color(0.718f,0.110f,0.110f),"Quartel de bombeiros — Construção: $2.000 · Manutenção: $25,00/ciclo\nRaio de cobertura: 10 terrenos — requer Cidade (5 mil habitantes)", 5000, 1),
+        ("Polícia",  "PoliceStation", new Color(0.2f,  0.4f,  1.0f),  "Polícia — Construção: $300 · Manutenção: $3,00/ciclo\nRaio de cobertura: 4 terrenos",                 0,    1),
+        ("Polícia HQ",  "PoliceHQ",      new Color(0.102f,0.137f,0.494f),"Central de polícia — Construção: $2.000 · Manutenção: $25,00/ciclo\nRaio de cobertura: 10 terrenos — requer Cidade (5 mil habitantes)", 5000, 1),
+        ("Escola",  "School",        new Color(0.7f,  0.3f,  0.9f),  "Escola — Construção: $400 · Manutenção: $5,00/ciclo\nRaio de cobertura: 5 terrenos",                        0,    1),
+        ("Hospital","Hospital",      new Color(0.647f,0.839f,0.647f),"Hospital — Construção: $3.000 · Manutenção: $35,00/ciclo\nRaio de cobertura: 8 terrenos — requer Cidade (5 mil habitantes)", 5000, 1),
 
         // Tab 2 — Utilities
-        ("Carvão",    "CoalPlant",    new Color(0.259f,0.259f,0.259f),"Coal Plant — Place: $500 · Maint: $8.00/tick\n500 MW output — emits pollution",           0, 2),
-        ("Nuclear", "NuclearPlant", new Color(0.976f,0.659f,0.145f),"Nuclear Plant — Place: $8,000 · Maint: $50.00/tick\n3,000 MW · clean — Requires Town (500 pop)", 500, 2),
-        ("Rede", "PowerLine",    new Color(0.2f,  0.8f,  0.9f),  "Power Line — Place: $10 · Maint: $0.10/tick",          0, 2),
-        ("Transf.",  "Transformer",  new Color(0.8f,  0.7f,  0.2f),  "Transformer — Place: $200 · Maint: $1.00/tick",        0, 2),
+        ("Carvão",    "CoalPlant",    new Color(0.259f,0.259f,0.259f),"Usina a carvão — Construção: $500 · Manutenção: $8,00/ciclo\nGera 500 MW e emite poluentes.",           0, 2),
+        ("Nuclear", "NuclearPlant", new Color(0.976f,0.659f,0.145f),"Usina nuclear — Construção: $8.000 · Manutenção: $50,00/ciclo\nGera 3.000 MW sem poluição — requer Vila (500 habitantes)", 500, 2),
+        ("Rede", "PowerLine",    new Color(0.2f,  0.8f,  0.9f),  "Rede elétrica — Construção: $10 · Manutenção: $0,10/ciclo",          0, 2),
+        ("Transf.",  "Transformer",  new Color(0.8f,  0.7f,  0.2f),  "Transformador — Construção: $200 · Manutenção: $1,00/ciclo",        0, 2),
     };
 
     private static readonly (string Label, string Level, Color Color)[] TaxButtonDefs =
@@ -123,7 +123,7 @@ public partial class Toolbar : CanvasLayer
 
         // BUILD MODE label — shown when a tool is active
         _buildModeLabel = new Label();
-        _buildModeLabel.Text = "⏸ BUILD MODE\n[Esc to resume]";
+        _buildModeLabel.Text = "⏸ MODO CONSTRUÇÃO\n[Toque em Pausar para continuar]";
         _buildModeLabel.Visible = false;
         _buildModeLabel.HorizontalAlignment = HorizontalAlignment.Center;
         _buildModeLabel.AddThemeColorOverride("font_color", new Color(1f, 0.85f, 0.1f));
@@ -357,7 +357,7 @@ public partial class Toolbar : CanvasLayer
     public void SetPaused(bool paused)
     {
         if (_pauseButton != null)
-            _pauseButton.Text = paused ? "▶ Resume" : "⏸ Pause";
+            _pauseButton.Text = paused ? "▶ Continuar" : "⏸ Pausar";
     }
 
     public void SetSpeed(float tps) => SelectSpeed(tps);
@@ -413,7 +413,7 @@ public partial class Toolbar : CanvasLayer
             var unlocked = milestoneUnlocked && campaignUnlocked;
             btn.Disabled = !unlocked;
 
-            var lockLabel = milestoneMin >= 5000 ? "Requires City (5,000 pop)" : "Requires Town (500 pop)";
+            var lockLabel = milestoneMin >= 5000 ? "Requer Cidade (5 mil habitantes)" : "Requer Vila (500 habitantes)";
             if (!unlocked)
             {
                 btn.Modulate = new Color(0.5f, 0.5f, 0.5f, 0.7f);
