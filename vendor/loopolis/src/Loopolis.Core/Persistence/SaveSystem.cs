@@ -18,7 +18,7 @@ public static class SaveSystem
     };
 
     /// <summary>Build a SaveGame snapshot from the current engine + grid state.</summary>
-    public static SaveGame Capture(SimulationEngine engine, CityGrid grid, int terrainSeed, string taxLevel, int tick)
+    public static SaveGame Capture(SimulationEngine engine, CityGrid grid, int terrainSeed, string taxLevel, int tick, string? scenarioId = null, string? cityName = null)
     {
         var tiles = grid.AllTiles()
             .Where(t => t.Zone != ZoneType.Empty || t.IsBorderConnection)
@@ -82,7 +82,9 @@ public static class SaveSystem
             MetropolisCharterPending: engine.Charters.MetropolisCharterPending,
             MilestonesReached:       milestonesReached,
             ServiceFatigue:          serviceFatigue,
-            ExperiencePoints:         engine.MilestoneSystem.ExperiencePoints
+            ExperiencePoints:         engine.MilestoneSystem.ExperiencePoints,
+            ScenarioId:                scenarioId,
+            CityName:                  cityName
         );
     }
 
