@@ -58,6 +58,18 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Install Godot 4.8 .NET editor
+        run: |
+          curl -L --fail --retry 3 -o /tmp/godot_mono.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_mono_linux.x86_64.zip
+          mkdir -p /tmp/godot
+          unzip -q /tmp/godot_mono.zip -d /tmp/godot
+          GODOT_BIN="$(find /tmp/godot -maxdepth 1 -type f -name 'Godot*' | head -n 1)"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+      - name: Import URBANYX project with Godot 4.8
+        run: |
+          "$GODOT_BIN" --headless --editor --path godot --quit
       - name: Restore complete solution
         run: dotnet restore Loopolis.slnx
       - name: Build complete solution
