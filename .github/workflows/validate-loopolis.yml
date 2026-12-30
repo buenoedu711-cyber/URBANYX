@@ -219,15 +219,18 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y xvfb imagemagick
+          sudo apt-get install -y xvfb imagemagick xdotool
           xvfb-run -a bash -euo pipefail -c '
             timeout 30s "$GODOT_BIN" --audio-driver Dummy --path godot --quit-after 120 > /tmp/urbanyx-gui.log 2>&1 &
             GAME_PID=$!
             sleep 4
-            import -window root /tmp/urbanyx-main-menu.png
+            WINDOW_ID="$(xdotool search --onlyvisible --class Godot | head -n 1)"
+            test -n "$WINDOW_ID"
+            import -window "$WINDOW_ID" /tmp/urbanyx-main-menu.png
             wait "$GAME_PID"
           '
           test -s /tmp/urbanyx-main-menu.png
+          test "$(stat -c%s /tmp/urbanyx-main-menu.png)" -gt 10000
           if grep -E '^(ERROR|SCRIPT ERROR):|Cannot instantiate C# script' /tmp/urbanyx-gui.log; then
             echo "Godot graphical runtime reported scene or script errors."
             cat /tmp/urbanyx-gui.log
