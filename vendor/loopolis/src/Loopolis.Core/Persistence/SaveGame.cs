@@ -78,7 +78,9 @@ public record SaveGame(
     /// Null in older saves — all tiles default to 1.0 (full capacity).
     /// </summary>
     [property: JsonPropertyName("serviceFatigue")] SavedFatigueEntry[]? ServiceFatigue = null,
-    [property: JsonPropertyName("experiencePoints")] int? ExperiencePoints = null
+    [property: JsonPropertyName("experiencePoints")] int? ExperiencePoints = null,
+    [property: JsonPropertyName("scenarioId")] string? ScenarioId = null,
+    [property: JsonPropertyName("cityName")] string? CityName = null
 );
 
 /// <summary>
