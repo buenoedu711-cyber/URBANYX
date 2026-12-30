@@ -123,3 +123,103 @@ for item in failed:
     print("URBANYX_SPRITE_ERROR", item)
 if rendered < 1:
     raise SystemExit("No building sprites were rendered")
+
+
+# Render native Brazilian vegetation assets separately from building sprites.
+# The 2D city renderer layers these transparent sprites over forest tiles.
+def render_auxiliary_group(group_name, output_name_map=None):
+    output_name_map = output_name_map or {}
+    entries = manifest.get(group_name, {})
+    target_dir = os.path.join(output_dir, group_name.replace("_models", ""))
+    os.makedirs(target_dir, exist_ok=True)
+    success = 0
+    for asset_id, relative_path in entries.items():
+        output_id = output_name_map.get(asset_id, asset_id)
+        source = os.path.join(asset_root, "models", relative_path)
+        destination = os.path.join(target_dir, output_id + ".png")
+        if not os.path.isfile(source):
+            print("URBANYX_AUX_FAILED", group_name, asset_id, "missing", relative_path, flush=True)
+            continue
+        try:
+            clear_scene()
+            bpy.ops.import_scene.gltf(filepath=source)
+            meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+            if not meshes:
+                raise RuntimeError("GLB contains no mesh objects")
+            points = []
+            for obj in meshes:
+                points.extend([obj.matrix_world @ Vector(corner) for corner in obj.bound_box])
+            minimum = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
+            maximum = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
+            center = (minimum + maximum) * 0.5
+            extent = maximum - minimum
+            max_extent = max(extent.x, extent.y, extent.z, 0.5)
+
+            scene = bpy.context.scene
+            scene.render.engine = "BLENDER_WORKBENCH"
+            scene.display.shading.light = "STUDIO"
+            scene.display.shading.color_type = "MATERIAL"
+            scene.display.shading.show_shadows = True
+            scene.display.shading.show_cavity = True
+            scene.display.shading.cavity_type = "WORLD"
+            scene.display.shading.background_type = "WORLD"
+            scene.render.resolution_x = 512
+            scene.render.resolution_y = 512
+            scene.render.resolution_percentage = 100
+            scene.render.image_settings.file_format = "PNG"
+            scene.render.image_settings.color_mode = "RGBA"
+            scene.render.film_transparent = True
+            scene.view_settings.view_transform = "Standard"
+            scene.view_settings.look = "Medium High Contrast"
+            scene.view_settings.exposure = 0
+            scene.view_settings.gamma = 1
+
+            world = bpy.data.worlds.new("URBANYX auxiliary transparent studio")
+            scene.world = world
+            world.use_nodes = True
+            world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.65, 0.70, 0.78, 1)
+            world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.45
+
+            camera_data = bpy.data.cameras.new("URBANYX auxiliary orthographic camera")
+            camera = bpy.data.objects.new("URBANYX auxiliary orthographic camera", camera_data)
+            scene.collection.objects.link(camera)
+            camera.location = center + Vector((1.8, -2.6, 2.4)).normalized() * max_extent * 3.5
+            look_at(camera, center)
+            camera.data.type = "ORTHO"
+            camera.data.ortho_scale = max_extent * 1.85
+            scene.camera = camera
+
+            light_data = bpy.data.lights.new("Auxiliary soft key", "AREA")
+            light = bpy.data.objects.new("Auxiliary soft key", light_data)
+            scene.collection.objects.link(light)
+            light.location = center + Vector((-3, -4, 7)) * max_extent
+            light.data.energy = 1800
+            light.data.shape = "DISK"
+            light.data.size = max_extent * 4
+            look_at(light, center)
+
+            fill_data = bpy.data.lights.new("Auxiliary soft fill", "AREA")
+            fill = bpy.data.objects.new("Auxiliary soft fill", fill_data)
+            scene.collection.objects.link(fill)
+            fill.location = center + Vector((4, 2, 3)) * max_extent
+            fill.data.energy = 650
+            fill.data.size = max_extent * 3
+            look_at(fill, center)
+
+            scene.render.filepath = destination
+            bpy.ops.render.render(write_still=True)
+            if not os.path.isfile(destination) or os.path.getsize(destination) < 1000:
+                raise RuntimeError("render output missing or unexpectedly small")
+            success += 1
+            print("URBANYX_AUX_OK", group_name, asset_id, os.path.getsize(destination), flush=True)
+        except Exception as exc:
+            print("URBANYX_AUX_FAILED", group_name, asset_id, repr(exc), flush=True)
+    print("URBANYX_AUX_RENDERED", group_name, success, flush=True)
+    return success
+
+vegetation_rendered = render_auxiliary_group(
+    "vegetation_models",
+    {"ipê_amarelo": "ipe_amarelo"}
+)
+if vegetation_rendered != len(manifest.get("vegetation_models", {})):
+    raise SystemExit("Not all mapped vegetation assets could be rendered")
