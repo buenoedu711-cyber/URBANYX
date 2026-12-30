@@ -42,7 +42,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: urbanyx-building-sprites
-          path: vendor/loopolis/godot/assets/low_poly_city_kit/sprites/*.png
+          path: vendor/loopolis/godot/assets/low_poly_city_kit/sprites/
           if-no-files-found: error
           retention-days: 7
       - name: Commit rendered sprites
