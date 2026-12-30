@@ -421,7 +421,7 @@ public partial class World : Node2D
 		if (state.ResolvedPetitionThisTick != null)
 		{
 			foreach (var district in state.ResolvedPetitionThisTick)
-				_toastSystem.AddHint($"✓ Petition from {district} resolvida!");
+				_toastSystem.AddHint($"✓ Solicitação do bairro {district} resolvida!");
 		}
 	}
 }
