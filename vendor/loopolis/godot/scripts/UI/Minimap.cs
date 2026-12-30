@@ -68,9 +68,10 @@ public partial class Minimap : CanvasLayer
         _panel.GrowVertical   = Control.GrowDirection.Begin;
         _panel.CustomMinimumSize = new Vector2(PanelWidth, PanelHeight);
         _panel.MouseFilter = Control.MouseFilterEnum.Stop;
-        _panel.OffsetLeft   = -(PanelWidth  + PanelMargin);
+        var sidebarWidth = GetSidebarWidth(viewport.X);
+        _panel.OffsetLeft   = -(PanelWidth + sidebarWidth + PanelMargin);
         _panel.OffsetTop    = -(PanelHeight + PanelMargin);
-        _panel.OffsetRight  = -PanelMargin;
+        _panel.OffsetRight  = -(sidebarWidth + PanelMargin);
         _panel.OffsetBottom = -PanelMargin;
 
         var panelStyle = new StyleBoxFlat();
@@ -191,20 +192,25 @@ public partial class Minimap : CanvasLayer
     {
         if (_panel == null || !GodotObject.IsInstanceValid(_panel)) return;
         var viewport = GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f);
+        var sidebarWidth = GetSidebarWidth(viewport.X);
         var nextMapSize = viewport.X < 700f || viewport.Y < 420f ? 88
             : viewport.X < 1000f ? 104 : 128;
         if (nextMapSize == _mapDisplaySize) return;
 
         _mapDisplaySize = nextMapSize;
         _panel.CustomMinimumSize = new Vector2(PanelWidth, PanelHeight);
-        _panel.OffsetLeft = -(PanelWidth + PanelMargin);
+        _panel.OffsetLeft = -(PanelWidth + sidebarWidth + PanelMargin);
         _panel.OffsetTop = -(PanelHeight + PanelMargin);
-        _panel.OffsetRight = -PanelMargin;
+        _panel.OffsetRight = -(sidebarWidth + PanelMargin);
         _panel.OffsetBottom = -PanelMargin;
         _mapDraw.CustomMinimumSize = new Vector2(_mapDisplaySize, _mapDisplaySize);
         RecalcTileDisplaySize();
         _mapDraw.QueueRedraw();
     }
+
+    private static float GetSidebarWidth(float viewportWidth) =>
+        viewportWidth < 700f ? 128f : viewportWidth < 900f ? 136f
+        : viewportWidth < 1100f ? 160f : viewportWidth < 1500f ? 176f : 190f;
 
     private void ToggleMapVisibility()
     {
