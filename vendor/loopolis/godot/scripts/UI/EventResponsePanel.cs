@@ -79,7 +79,11 @@ public partial class EventResponsePanel : CanvasLayer
     {
         if (_root == null) return;
         var vpSize = GetViewport()?.GetVisibleRect().Size ?? new Vector2(1152f, 648f);
-        _root.SetPosition(new Vector2((vpSize.X - PanelW) * 0.5f, TopOffset));
+        var responsiveWidth = Mathf.Max(260f, Mathf.Min(PanelW, vpSize.X - 24f));
+        _root.CustomMinimumSize = new Vector2(responsiveWidth, PanelH);
+        _intervene.CustomMinimumSize = new Vector2(Mathf.Max(112f, (responsiveWidth - 48f) * 0.52f), 40f);
+        _dismiss.CustomMinimumSize = new Vector2(Mathf.Max(104f, (responsiveWidth - 48f) * 0.48f), 40f);
+        _root.SetPosition(new Vector2((vpSize.X - responsiveWidth) * 0.5f, TopOffset));
     }
 
     private void BuildPanel()
@@ -115,7 +119,7 @@ public partial class EventResponsePanel : CanvasLayer
         // Title label (amber, bold)
         _titleLbl = new Label();
         _titleLbl.Text            = "";
-        _titleLbl.AutowrapMode    = TextServer.AutowrapMode.Off;
+        _titleLbl.AutowrapMode    = TextServer.AutowrapMode.Word;
         _titleLbl.AddThemeColorOverride("font_color", new Color(1f, 0.72f, 0.18f));
         _titleLbl.AddThemeFontSizeOverride("font_size", 15);
         vbox.AddChild(_titleLbl);
@@ -141,7 +145,7 @@ public partial class EventResponsePanel : CanvasLayer
         // Intervene button (orange)
         _intervene = new Button();
         _intervene.Text         = "Intervene";
-        _intervene.CustomMinimumSize = new Vector2(160f, 30f);
+        _intervene.CustomMinimumSize = new Vector2(160f, 40f);
         var btnStyle = new StyleBoxFlat();
         btnStyle.BgColor            = new Color(0.80f, 0.40f, 0.06f, 1f);
         btnStyle.BorderColor        = new Color(1f, 0.60f, 0.15f, 1f);
@@ -164,7 +168,7 @@ public partial class EventResponsePanel : CanvasLayer
         // Dismiss button (grey)
         _dismiss = new Button();
         _dismiss.Text = "Let it play out";
-        _dismiss.CustomMinimumSize = new Vector2(140f, 30f);
+        _dismiss.CustomMinimumSize = new Vector2(140f, 40f);
         var dismissStyle = new StyleBoxFlat();
         dismissStyle.BgColor  = new Color(0.22f, 0.20f, 0.18f, 1f);
         dismissStyle.BorderColor = new Color(0.40f, 0.38f, 0.34f, 1f);
