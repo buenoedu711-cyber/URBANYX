@@ -173,7 +173,7 @@ public partial class MainMenu : Control
 
         var backBtn = new Button();
         backBtn.Text = "← Voltar";
-        backBtn.CustomMinimumSize = new Vector2(90, 36);
+        backBtn.CustomMinimumSize = new Vector2(100, 44);
         backBtn.AddThemeFontSizeOverride("font_size", 14);
         ApplyButtonStyle(backBtn, new Color(0.12f, 0.12f, 0.18f));
         backBtn.Pressed += () =>
@@ -282,7 +282,7 @@ public partial class MainMenu : Control
         // Click to start sandbox
         var btn = new Button();
         btn.Text = "Jogar";
-        btn.CustomMinimumSize = new Vector2(72, 32);
+        btn.CustomMinimumSize = new Vector2(104, 44);
         btn.AddThemeFontSizeOverride("font_size", 14);
         ApplyButtonStyle(btn, new Color(0.15f, 0.30f, 0.15f));
         btn.Pressed += () =>
@@ -547,7 +547,7 @@ public partial class MainMenu : Control
         var edit = new LineEdit();
         edit.PlaceholderText = "Minha cidade";
         edit.MaxLength = 24;
-        edit.CustomMinimumSize = new Vector2(200, 0);
+        edit.CustomMinimumSize = new Vector2(200, 44);
 
         var style = new StyleBoxFlat();
         style.BgColor = new Color(0.10f, 0.10f, 0.16f);
