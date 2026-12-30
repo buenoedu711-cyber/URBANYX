@@ -113,7 +113,7 @@ public partial class PolicyPanel : CanvasLayer
         vbox.AddChild(titleRow);
 
         var title = new Label();
-        title.Text = "City Policies";
+        title.Text = "Políticas da cidade";
         title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         title.VerticalAlignment = VerticalAlignment.Center;
         title.AddThemeColorOverride("font_color", AmberColor);
@@ -129,7 +129,7 @@ public partial class PolicyPanel : CanvasLayer
 
         // Subtitle (live cost — updated in Update())
         _subtitleLabel = new Label();
-        _subtitleLabel.Text = "Active policies cost $0/tick";
+        _subtitleLabel.Text = "Políticas ativas custam $0 por ciclo";
         _subtitleLabel.HorizontalAlignment = HorizontalAlignment.Center;
         _subtitleLabel.AddThemeColorOverride("font_color", GreyText);
         _subtitleLabel.AddThemeFontSizeOverride("font_size", 12);
@@ -168,7 +168,7 @@ public partial class PolicyPanel : CanvasLayer
         hintRow.AddChild(hintSpacer);
 
         var hintLabel = new Label();
-        hintLabel.Text = "Press O to close";
+        hintLabel.Text = "Toque em ✕ para fechar";
         hintLabel.AddThemeColorOverride("font_color", GreyText);
         hintLabel.AddThemeFontSizeOverride("font_size", 10);
         hintRow.AddChild(hintLabel);
@@ -218,8 +218,8 @@ public partial class PolicyPanel : CanvasLayer
         }
 
         _subtitleLabel.Text = totalCost > 0
-            ? $"Active policies cost ${totalCost}/tick"
-            : "No active policies";
+            ? $"Políticas ativas custam ${totalCost} por ciclo"
+            : "Nenhuma política ativa";
     }
 
     // ── Row builder ───────────────────────────────────────────────────────────
@@ -276,7 +276,7 @@ public partial class PolicyPanel : CanvasLayer
         // Toggle button
         var toggleBtn = new Button();
         toggleBtn.FocusMode = Control.FocusModeEnum.None;
-        toggleBtn.Text = "Enable";
+        toggleBtn.Text = "Ativar";
         toggleBtn.CustomMinimumSize = new Vector2(88f, 32f);
         toggleBtn.AddThemeFontSizeOverride("font_size", 13);
 
@@ -304,19 +304,19 @@ public partial class PolicyPanel : CanvasLayer
 
         if (locked)
         {
-            row.ToggleBtn.Text = "Locked";
+            row.ToggleBtn.Text = "Bloqueada";
             ApplyButtonStyle(row.ToggleBtn, LockedBg, LockedBorder);
             row.ToggleBtn.AddThemeColorOverride("font_color", GreyText);
         }
         else if (active)
         {
-            row.ToggleBtn.Text = "Active";
+            row.ToggleBtn.Text = "Ativa";
             ApplyButtonStyle(row.ToggleBtn, ActiveBg, ActiveBorder);
             row.ToggleBtn.AddThemeColorOverride("font_color", new Color(0.6f, 1f, 0.6f));
         }
         else
         {
-            row.ToggleBtn.Text = "Enable";
+            row.ToggleBtn.Text = "Ativar";
             ApplyButtonStyle(row.ToggleBtn, InactiveBg, InactiveBorder);
             row.ToggleBtn.AddThemeColorOverride("font_color", WhiteText);
         }
