@@ -226,8 +226,11 @@ public partial class PolicyPanel : CanvasLayer
 
     private void BuildPolicyRow(VBoxContainer parent, PolicyDefinition def, int index)
     {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 8);
+        var viewportWidth = GetViewport()?.GetVisibleRect().Size.X ?? 1280f;
+        var compactLayout = viewportWidth < 520f;
+        // Stack policy details and actions on narrow phones to avoid horizontal clipping.
+        var row = compactLayout ? new VBoxContainer() : new HBoxContainer();
+        row.AddThemeConstantOverride("separation", compactLayout ? 6 : 8);
         parent.AddChild(row);
 
         // ── Left: name + description ──────────────────────────────────────────
@@ -247,7 +250,7 @@ public partial class PolicyPanel : CanvasLayer
         descLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         descLabel.AddThemeColorOverride("font_color", GreyText);
         descLabel.AddThemeFontSizeOverride("font_size", 11);
-        descLabel.CustomMinimumSize = new Vector2(220f, 0f);
+        descLabel.CustomMinimumSize = new Vector2(compactLayout ? 0f : 220f, 0f);
         leftVbox.AddChild(descLabel);
 
         // ── Right: cost + lock + toggle ───────────────────────────────────────
@@ -277,7 +280,7 @@ public partial class PolicyPanel : CanvasLayer
         var toggleBtn = new Button();
         toggleBtn.FocusMode = Control.FocusModeEnum.None;
         toggleBtn.Text = "Ativar";
-        toggleBtn.CustomMinimumSize = new Vector2(88f, 32f);
+        toggleBtn.CustomMinimumSize = new Vector2(104f, 44f);
         toggleBtn.AddThemeFontSizeOverride("font_size", 13);
 
         var capturedType = def.Type;
