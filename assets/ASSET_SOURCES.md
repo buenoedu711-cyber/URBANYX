@@ -24,6 +24,8 @@ All models below are individual free downloads from Grab3D and are marked CC0 1.
 | Concrete Street Planter | https://mint.gg/free-3d-models/concrete-street-planter | CC0 1.0 | Realistic GLB, 19,708 triangles, embedded PBR textures |
 | Metal Street Tree Guard | https://mint.gg/free-3d-models/metal-street-tree-guard | CC0 1.0 | Realistic GLB, 19,734 triangles, embedded PBR textures |
 | Zebra Crossing Road Section | https://mint.gg/free-3d-models/zebra-crossing-road-section | CC0 1.0 | Realistic GLB, 19,688 triangles, embedded PBR textures |
+| Plane Tree LOD1 | https://tevy.dev/models/plane-tree | CC0 1.0 | Broadleaf street tree, 20,272 triangles, 1.6 MB, mid-distance LOD |
+| Plane Tree LOD2 | https://tevy.dev/models/plane-tree | CC0 1.0 | Broadleaf street tree, 4,736 triangles, 550 KB, mobile/far-distance LOD |
 
 Download endpoints:
 - https://grab3d.com/dl/corner-shop/corner-shop-light.glb
@@ -41,6 +43,8 @@ Download endpoints:
 - https://mint.gg/free-3d-models/download/concrete-street-planter.glb
 - https://mint.gg/free-3d-models/download/metal-street-tree-guard.glb
 - https://mint.gg/free-3d-models/download/zebra-crossing-road-section.glb
+- https://tevy.dev/models/plane-tree/v1/lod1.glb
+- https://tevy.dev/models/plane-tree/v1/lod2.glb
 - https://grab3d.com/dl/brownstone-house/brownstone-house.glb
 - https://grab3d.com/dl/city-block-filler/city-block-filler-light.glb
 - https://grab3d.com/dl/mixed-use-building/mixed-use-building-light.glb
