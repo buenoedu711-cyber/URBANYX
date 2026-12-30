@@ -9,7 +9,7 @@ namespace Loopolis.Core.Persistence;
 
 public static class SaveSystem
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -81,7 +81,8 @@ public static class SaveSystem
             CityCharterPending:      engine.Charters.CityCharterPending,
             MetropolisCharterPending: engine.Charters.MetropolisCharterPending,
             MilestonesReached:       milestonesReached,
-            ServiceFatigue:          serviceFatigue
+            ServiceFatigue:          serviceFatigue,
+            ExperiencePoints:         engine.MilestoneSystem.ExperiencePoints
         );
     }
 
@@ -211,7 +212,7 @@ public static class SaveSystem
     /// </summary>
     public static void RestoreMilestones(MilestoneSystem milestones, SaveGame save)
     {
-        milestones.RestoreFromSave(save.GameState, save.MilestonesReached);
+        milestones.RestoreFromSave(save.GameState, save.MilestonesReached, save.ExperiencePoints);
     }
 
     /// <summary>
