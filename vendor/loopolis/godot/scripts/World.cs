@@ -399,7 +399,7 @@ public partial class World : Node2D
 		_tutorialStepFlashTimer = 0f;
 		_tutorialPanel?.HideTutorial();
 
-		SetupDefaultNewGame(mapSize, mapHeight);
+		SetupDefaultNewGame(mapSize, mapHeight, scenario?.Id == "urbanyx");
 
 		_renderer.Refresh(_grid);
 		_minimap.UpdateFromGrid(_grid);
@@ -424,10 +424,15 @@ public partial class World : Node2D
 	/// at the centre of the south edge, and three starter road tiles extending north
 	/// from it.  No power plant, no pre-placed zones.
 	/// </summary>
-	private void SetupDefaultNewGame(int mapW = StandaloneMapSize, int mapH = StandaloneMapSize)
+	private void SetupDefaultNewGame(int mapW = StandaloneMapSize, int mapH = StandaloneMapSize, bool emptyStart = false)
 	{
 		// Procedural terrain — hills, water, forests based on random seed
 		GenerateTerrain(_grid, _terrainSeed);
+
+		// URBANYX deliberately starts with no roads, border connection, zones or buildings.
+		// The player begins with untouched land and must establish the first infrastructure.
+		if (emptyStart)
+			return;
 
 		// Ensure south-centre has land for border road + starter roads
 		var bx = mapW / 2;
