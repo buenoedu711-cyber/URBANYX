@@ -1341,7 +1341,7 @@ public partial class World : Node2D
 		// Milestone toast
 		if (!string.IsNullOrEmpty(milestone) && milestone != _lastLoggedMilestone)
 		{
-			_toastSystem.AddMilestone($"🏆 {milestone} alcançado!");
+			_toastSystem.AddMilestone($"🏆 {GetMilestoneDisplayName(milestone)} alcançada!");
 			_audio.PlayMilestone();
 		}
 
@@ -1352,6 +1352,15 @@ public partial class World : Node2D
 		// Tutorial hints
 		UpdateTutorialHint(state);
 	}
+
+	private static string GetMilestoneDisplayName(string name) => name switch
+	{
+		"Town" => "Vila",
+		"City" => "Cidade",
+		"Metropolis" => "Metrópole",
+		"Loopolis" => "URBANYX",
+		_ => name,
+	};
 
 	private void UpdateTutorialHint(SharedState state)
 	{
