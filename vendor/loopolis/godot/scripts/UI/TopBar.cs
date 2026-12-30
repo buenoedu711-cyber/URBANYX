@@ -42,6 +42,8 @@ public partial class TopBar : CanvasLayer
 
     // ── Hamburger dropdown ─────────────────────────────────────────────────
     private PanelContainer _dropdownPanel = null!;
+    private HBoxContainer _statsRow = null!;
+    private bool _compactLayout;
 
     public override void _Ready()
     {
@@ -135,6 +137,7 @@ public partial class TopBar : CanvasLayer
         hbox.AddThemeConstantOverride("separation", 0);
         hbox.SizeFlagsVertical = Control.SizeFlags.Fill;
         panel.AddChild(hbox);
+        _statsRow = hbox;
 
         // ── Hamburger button (left-most) ───────────────────────────────────
         var hamburgerBtn = new Button();
@@ -271,6 +274,34 @@ public partial class TopBar : CanvasLayer
             _dropdownPanel.Visible = false;
             EmitSignal(SignalName.MainMenuRequested);
         }));
+
+        GetWindow().SizeChanged += ApplyResponsiveLayout;
+        ApplyResponsiveLayout();
+    }
+
+    private void ApplyResponsiveLayout()
+    {
+        if (_statsRow == null || !GodotObject.IsInstanceValid(_statsRow)) return;
+        _compactLayout = GetWindow().Size.X < 1100;
+
+        // On phone-sized landscape screens keep the four essential indicators.
+        // Secondary city diagnostics remain available through the original Stats panel.
+        _zonesLabel.Visible = !_compactLayout;
+        _happinessLabel.Visible = !_compactLayout;
+        _tickLabel.Visible = !_compactLayout;
+        _policyLabel.Visible = !_compactLayout && _policyLabel.Text.Length > 0;
+        _petitionLabel.Visible = !_compactLayout && _petitionLabel.Text.Length > 0;
+        _charterLabel.Visible = !_compactLayout && _charterLabel.Text.Length > 0;
+
+        foreach (var child in _statsRow.GetChildren())
+            if (child is VSeparator separator)
+                separator.Visible = !_compactLayout;
+
+        var fontSize = _compactLayout ? 12 : 14;
+        _balanceLabel.AddThemeFontSizeOverride("font_size", fontSize);
+        _popLabel.AddThemeFontSizeOverride("font_size", fontSize);
+        _levelLabel.AddThemeFontSizeOverride("font_size", fontSize);
+        _powerLabel.AddThemeFontSizeOverride("font_size", fontSize);
     }
 
     private void ToggleDropdown()
@@ -314,9 +345,11 @@ public partial class TopBar : CanvasLayer
     /// <summary>Updates the campaign level and total XP indicator.</summary>
     public void UpdateProgression(int level, int experiencePoints, int nextLevelXp)
     {
-        _levelLabel.Text = nextLevelXp > 0
-            ? $"⭐ Nv. {level} · {experiencePoints}/{nextLevelXp} XP"
-            : $"⭐ Nv. {level} · MAX";
+        _levelLabel.Text = _compactLayout
+            ? $"⭐ Nv.{level}"
+            : nextLevelXp > 0
+                ? $"⭐ Nv. {level} · {experiencePoints}/{nextLevelXp} XP"
+                : $"⭐ Nv. {level} · MAX";
         _levelLabel.TooltipText = nextLevelXp > 0
             ? $"Nível {level}. Próximo nível em {nextLevelXp - experiencePoints} XP."
             : "Nível máximo da campanha alcançado.";
@@ -327,18 +360,25 @@ public partial class TopBar : CanvasLayer
     {
         // Window title: city name + live population
         var cityName = World.CityName;
-        DisplayServer.WindowSetTitle($"Loopolis — {cityName}  ({state.Population:N0} pop)");
+        DisplayServer.WindowSetTitle($"URBANYX — {cityName}  ({state.Population:N0} pop)");
 
         // Balance + net income
         var netSign = state.NetPerTick >= 0 ? "+" : "";
-        _balanceLabel.Text = $"💰 ${state.Balance:N0}  {netSign}${state.NetPerTick:F1}/tk";
+        _balanceLabel.Text = _compactLayout
+            ? $"💰 ${state.Balance:N0}  {netSign}${state.NetPerTick:F0}"
+            : $"💰 ${state.Balance:N0}  {netSign}${state.NetPerTick:F1}/tk";
         _balanceLabel.AddThemeColorOverride("font_color",
             state.NetPerTick >= 0 ? new Color(0.3f, 1f, 0.3f) : new Color(1f, 0.35f, 0.35f));
 
         // Population + milestone mini bar
         // Include city name as prefix when the player chose a custom name
         var popPrefix = cityName != "My City" ? $"{cityName}: " : "";
-        if (!string.IsNullOrEmpty(state.NextMilestoneName) && state.NextMilestoneTarget > 0)
+        if (_compactLayout)
+        {
+            _popLabel.Text = $"👥 {state.Population:N0}";
+            _popLabel.AddThemeColorOverride("font_color", new Color(0.9f, 0.9f, 0.9f));
+        }
+        else if (!string.IsNullOrEmpty(state.NextMilestoneName) && state.NextMilestoneTarget > 0)
         {
             var pct  = Math.Clamp((int)((double)state.Population / state.NextMilestoneTarget * 100), 0, 100);
             var bar  = MakeBar8(pct);
@@ -524,6 +564,8 @@ public partial class TopBar : CanvasLayer
         {
             _pauseBanner.Visible = false;
         }
+
+        ApplyResponsiveLayout();
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────
