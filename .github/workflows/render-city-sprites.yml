@@ -1,0 +1,42 @@
+name: Render URBANYX 3D building assets to 2D sprites
+
+on:
+  push:
+    branches: [loopolis-full-migration]
+    paths:
+      - 'vendor/loopolis/godot/assets/low_poly_city_kit/urbanyx_asset_manifest.json'
+      - 'tools/render_urbanyx_building_sprites.py'
+      - '.github/workflows/render-city-sprites.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render-sprites:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: loopolis-full-migration
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Render building models as transparent 2D sprites
+        run: |
+          blender --background --python tools/render_urbanyx_building_sprites.py -- "$GITHUB_WORKSPACE"
+          count=$(find vendor/loopolis/godot/assets/low_poly_city_kit/sprites -maxdepth 1 -name '*.png' | wc -l)
+          test "$count" -ge 18
+          echo "Rendered $count building sprites"
+      - name: Commit rendered sprites
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/loopolis/godot/assets/low_poly_city_kit/sprites
+          if git diff --cached --quiet; then
+            echo "No sprite changes to commit"
+          else
+            git commit -m "Render imported city buildings into transparent 2D sprites"
+            git push
+          fi
