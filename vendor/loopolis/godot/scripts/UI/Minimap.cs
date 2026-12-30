@@ -99,7 +99,7 @@ public partial class Minimap : CanvasLayer
         vbox.AddChild(headerRow);
 
         var titleLabel = new Label();
-        titleLabel.Text = "Map";
+        titleLabel.Text = "Mapa";
         titleLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         titleLabel.VerticalAlignment   = VerticalAlignment.Center;
         titleLabel.AddThemeFontSizeOverride("font_size", 11);
@@ -109,7 +109,7 @@ public partial class Minimap : CanvasLayer
         var toggleBtn = new Button();
         toggleBtn.FocusMode   = Control.FocusModeEnum.None;
         toggleBtn.Text        = "M";
-        toggleBtn.TooltipText = "Toggle minimap (M)";
+        toggleBtn.TooltipText = "Mostrar ou ocultar minimapa (M)";
         toggleBtn.CustomMinimumSize = new Vector2(20, 20);
         toggleBtn.AddThemeFontSizeOverride("font_size", 10);
         var btnNormal = new StyleBoxFlat();
