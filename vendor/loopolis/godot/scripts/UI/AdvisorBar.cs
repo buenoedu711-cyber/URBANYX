@@ -149,6 +149,36 @@ public partial class AdvisorBar : CanvasLayer
 
     // ── Internal helpers ───────────────────────────────────────────────────
 
+    private static string LocalizeAdvice(string text)
+    {
+        return text
+            .Replace("Budget critical", "Orçamento crítico")
+            .Replace("left at", "restantes, com saldo de")
+            .Replace("/tick. Reduce costs or build more zones.", "por ciclo. Reduza custos ou construa mais áreas.")
+            .Replace("Brownout! Power demand", "Falha de energia! A demanda de")
+            .Replace("MW exceeds supply", "MW supera a oferta de")
+            .Replace("— place another plant.", "— construa outra usina.")
+            .Replace("City in distress", "Cidade em crise")
+            .Replace("tiles losing residents. Add services or parks near unhappy zones.", "terrenos perdendo moradores. Amplie os serviços ou construa parques perto das áreas insatisfeitas.")
+            .Replace("Unemployment high", "Desemprego elevado")
+            .Replace("— zone more industrial or add services.", "— crie mais áreas industriais ou amplie os serviços.")
+            .Replace("Power at", "Energia em")
+            .Replace("% capacity — build another plant before brownout.", "% da capacidade — construa outra usina antes que falte energia.")
+            .Replace("Growth stalled", "Crescimento estagnado")
+            .Replace("% of tiles unpowered. Extend the power grid.", "% dos terrenos sem energia. Amplie a rede elétrica.")
+            .Replace("happiness low", "felicidade baixa")
+            .Replace("Add a park or fire station.", "Construa um parque ou posto de bombeiros.")
+            .Replace("zone more residential along roads to expand capacity.", "crie mais áreas residenciais próximas às ruas para ampliar a capacidade.")
+            .Replace("Only", "Apenas")
+            .Replace("% of city has service coverage — build fire/police stations.", "% da cidade tem cobertura de serviços — construa postos de bombeiros e polícia.")
+            .Replace("saved with nowhere to go — try a manual upgrade (G) or add a park.", "guardados sem destino — experimente melhorar um edifício (G) ou construir um parque.")
+            .Replace("Almost", "Falta pouco para")
+            .Replace("more residents needed — zone more residential.", "moradores — crie mais áreas residenciais.")
+            .Replace("City thriving. Population", "Cidade prosperando. População")
+            .Replace("· Happiness", "· Felicidade")
+            .Replace("/tick", "/ciclo");
+    }
+
     private void ApplyAdvice(string text, AdvisoryPriority priority)
     {
         // Skip if nothing changed — avoids redundant theme calls every tick
