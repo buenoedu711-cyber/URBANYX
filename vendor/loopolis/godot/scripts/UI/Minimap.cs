@@ -68,7 +68,8 @@ public partial class Minimap : CanvasLayer
         _panel.GrowVertical   = Control.GrowDirection.Begin;
         _panel.CustomMinimumSize = new Vector2(PanelWidth, PanelHeight);
         _panel.MouseFilter = Control.MouseFilterEnum.Stop;
-        var sidebarWidth = GetSidebarWidth(viewport.X);
+        var initialViewport = GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f);
+        var sidebarWidth = GetSidebarWidth(initialViewport.X);
         _panel.OffsetLeft   = -(PanelWidth + sidebarWidth + PanelMargin);
         _panel.OffsetTop    = -(PanelHeight + PanelMargin);
         _panel.OffsetRight  = -(sidebarWidth + PanelMargin);
