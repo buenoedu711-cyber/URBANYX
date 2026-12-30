@@ -26,6 +26,9 @@ jobs:
           grep -q '🏘 Zonas' godot/scripts/UI/Toolbar.cs
           grep -q 'Nova cidade' godot/scripts/UI/TopBar.cs
           grep -q 'Felicidade' godot/scripts/UI/BuildingInfoPanel.cs
+          grep -q 'InputEventScreenTouch' godot/scripts/WorldInput.cs
+          grep -q 'InputEventScreenDrag' godot/scripts/WorldInput.cs
+          grep -q 'pointing/emulate_mouse_from_touch=false' godot/project.godot
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
