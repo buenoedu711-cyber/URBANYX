@@ -2,15 +2,15 @@
   "project": "URBANYX",
   "engine": "Godot 4.8",
   "platform": "Android",
-  "visual_direction": "polished colorful 3D city-builder",
+  "visual_direction": "polished colorful 3D city-builder inspired by SimCity BuildIt",
   "budget": "free only",
-  "first_asset": {
-    "name": "Corner Shop Light",
-    "source": "https://grab3d.com/models/buildings/corner-shop/",
-    "download": "https://grab3d.com/dl/corner-shop/corner-shop-light.glb",
-    "license": "CC0-1.0",
-    "format": "glb",
-    "destination": "assets/buildings/corner-shop-light.glb",
-    "status": "pending GitHub Actions download and GLB validation"
-  }
+  "asset_source": "Grab3D individual model downloads",
+  "license_policy": "CC0-1.0 only for committed third-party model assets",
+  "assets": [
+    {"name":"Corner Shop Light","source":"https://grab3d.com/models/buildings/corner-shop/","download":"https://grab3d.com/dl/corner-shop/corner-shop-light.glb","license":"CC0-1.0","destination":"assets/buildings/corner-shop-light.glb","status":"downloaded; GLB header validated; Godot import pending"},
+    {"name":"City Hall Light","source":"https://grab3d.com/models/buildings/city-hall/","download":"https://grab3d.com/dl/city-hall/city-hall-light.glb","license":"CC0-1.0","destination":"assets/buildings/city-hall-light.glb","status":"queued"},
+    {"name":"City Plaza Light","source":"https://grab3d.com/models/city/city-plaza/","download":"https://grab3d.com/dl/city-plaza/city-plaza-light.glb","license":"CC0-1.0","destination":"assets/props/city-plaza-light.glb","status":"queued"},
+    {"name":"Straight Road Tile","source":"https://grab3d.com/models/city/road-segment-straight/","download":"https://grab3d.com/dl/road-segment-straight/road-segment-straight.glb","license":"CC0-1.0","destination":"assets/roads/road-segment-straight.glb","status":"queued"},
+    {"name":"Four-Way Intersection","source":"https://grab3d.com/models/city/road-intersection-4way/","download":"https://grab3d.com/dl/road-intersection-4way/road-intersection-4way.glb","license":"CC0-1.0","destination":"assets/roads/road-intersection-4way.glb","status":"queued"}
+  ]
 }
