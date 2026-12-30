@@ -1,1 +1,1 @@
-Retry full upstream import after correcting checkout path. Pull-request synchronization triggers the validation/import artifact workflow automatically.
+Retry full upstream import after correcting checkout path. Automatic pull_request_target trigger is now installed on main.
