@@ -648,6 +648,12 @@ public partial class World : Node2D
 					var placementScore = Loopolis.Core.Simulation.PlacementScorer.Score(_grid, tileX, tileY, zoneType);
 
 					_grid.SetZone(tileX, tileY, zoneType);
+					if (_engine.ActiveScenario?.Id == "urbanyx" && zoneType == ZoneType.CityHall)
+					{
+						_engine.MilestoneSystem.AddExperience(50);
+						_toastSystem.AddToast("⭐ +50 XP — Prefeitura fundada!", new Color(1f, 0.82f, 0.30f), 3f);
+						_toolbar.UpdateMilestoneLocks(_population?.Population ?? 0, _engine.CanPlaceScenarioZone(ZoneType.Road));
+					}
 					// Immediately re-propagate road network so tooltips reflect current state
 					// even when the simulation is paused (e.g. build mode).
 					_engine.RoadNetwork.Propagate(_grid);
