@@ -23,10 +23,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy
+          blender --version
           BLENDER_PYTHON=$(blender --background --python-expr "import sys; print('URBANYX_PYTHON=' + sys.executable)" 2>&1 | sed -n 's/^URBANYX_PYTHON=//p' | tail -1)
           test -x "$BLENDER_PYTHON"
-          "$BLENDER_PYTHON" -m ensurepip --upgrade
-          "$BLENDER_PYTHON" -m pip install --upgrade pip numpy
           "$BLENDER_PYTHON" -c "import numpy; print('NumPy ready:', numpy.__version__)"
       - name: Render building models as transparent 2D sprites
         run: |
