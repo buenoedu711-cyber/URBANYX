@@ -153,7 +153,7 @@ public partial class PetitionInboxPanel : CanvasLayer
         hintSpacer.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         hintRow.AddChild(hintSpacer);
         var hintLbl = new Label();
-        hintLbl.Text = "Press I to close";
+        hintLbl.Text = "Toque em ✕ para fechar";
         hintLbl.AddThemeColorOverride("font_color", GreyText);
         hintLbl.AddThemeFontSizeOverride("font_size", 10);
         hintRow.AddChild(hintLbl);
@@ -212,7 +212,7 @@ public partial class PetitionInboxPanel : CanvasLayer
         if (count > MaxShown)
         {
             var moreLabel = new Label();
-            moreLabel.Text = $"  … and {count - MaxShown} more";
+            moreLabel.Text = $"  … e mais {count - MaxShown}";
             moreLabel.AddThemeColorOverride("font_color", GreyText);
             moreLabel.AddThemeFontSizeOverride("font_size", 12);
             _listBox.AddChild(moreLabel);
@@ -262,7 +262,7 @@ public partial class PetitionInboxPanel : CanvasLayer
         headerRow.AddChild(categoryLabel);
 
         var deadlineLabel = new Label();
-        deadlineLabel.Text = ticksLeft > 0 ? $"expires in {ticksLeft}t" : "OVERDUE";
+        deadlineLabel.Text = ticksLeft > 0 ? $"expira em {ticksLeft} ciclos" : "ATRASADA";
         deadlineLabel.VerticalAlignment = VerticalAlignment.Center;
         deadlineLabel.AddThemeFontSizeOverride("font_size", 11);
         deadlineLabel.AddThemeColorOverride("font_color", ticksLeft switch
