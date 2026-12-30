@@ -70,6 +70,11 @@ public partial class Camera : Camera2D
         {
             if (touch.Pressed)
             {
+                // Only map-area touches participate. Toolbar/top-bar touches must
+                // remain UI interactions and must not unexpectedly move the city.
+                if (!IsMapGesturePosition(touch.Position))
+                    return;
+
                 _touchPositions[touch.Index] = touch.Position;
                 if (_touchPositions.Count == 2)
                 {
@@ -129,6 +134,19 @@ public partial class Camera : Camera2D
             Position -= mm.Relative / Zoom;
             ClampPosition();
         }
+    }
+
+    private bool IsMapGesturePosition(Vector2 screenPosition)
+    {
+        var viewportSize = GetViewport().GetVisibleRect().Size;
+        var sidebarWidth = Mathf.Clamp(viewportSize.X * 0.20f, 150f, 200f);
+        const float topHudHeight = 54f;
+        const float bottomHudHeight = 44f;
+
+        return screenPosition.X >= 0f
+            && screenPosition.X < viewportSize.X - sidebarWidth
+            && screenPosition.Y >= topHudHeight
+            && screenPosition.Y < viewportSize.Y - bottomHudHeight;
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────
