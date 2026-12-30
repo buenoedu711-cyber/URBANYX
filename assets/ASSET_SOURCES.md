@@ -26,6 +26,11 @@ All models below are individual free downloads from Grab3D and are marked CC0 1.
 | Zebra Crossing Road Section | https://mint.gg/free-3d-models/zebra-crossing-road-section | CC0 1.0 | Realistic GLB, 19,688 triangles, embedded PBR textures |
 | Plane Tree LOD1 | https://tevy.dev/models/plane-tree | CC0 1.0 | Broadleaf street tree, 20,272 triangles, 1.6 MB, mid-distance LOD |
 | Plane Tree LOD2 | https://tevy.dev/models/plane-tree | CC0 1.0 | Broadleaf street tree, 4,736 triangles, 550 KB, mobile/far-distance LOD |
+| Linden Street Tree | https://www.innerscene.com/tools/library/3d-parts/linden-street-tree-detailed-leaves-6300c26e | CC0 | Detailed broadleaf linden, individual leaf geometry, ~8.8 m high |
+| Maple Street Tree | https://www.innerscene.com/tools/library/3d-parts/maple-street-tree-detailed-leaves-006cddf4 | CC0 | Detailed maple, individual leaf geometry, ~9.5 m high |
+| Sidewalk with Curb | https://www.innerscene.com/tools/library/3d-parts/sidewalk-with-curb-aeb8ffc0 | CC0 | 12 × 2 m sidewalk strip with 0.15 m curb and concrete surface |
+| T-Junction Road | https://grab3d.com/models/city/road-t-junction/ | CC0 1.0 | Modular junction, 5,564 triangles, 4K PBR textures, 11.8 m tile |
+| Asphalt 001 PBR | https://ambientcg.com/view?id=Asphalt001 | CC0 1.0 | 1K JPG PBR maps, ZIP extracted into project |
 
 Download endpoints:
 - https://grab3d.com/dl/corner-shop/corner-shop-light.glb
@@ -45,6 +50,11 @@ Download endpoints:
 - https://mint.gg/free-3d-models/download/zebra-crossing-road-section.glb
 - https://tevy.dev/models/plane-tree/v1/lod1.glb
 - https://tevy.dev/models/plane-tree/v1/lod2.glb
+- https://www.innerscene.com/api/library/linden-street-tree-detailed-leaves-6300c26e/download
+- https://www.innerscene.com/api/library/maple-street-tree-detailed-leaves-006cddf4/download
+- https://www.innerscene.com/api/library/sidewalk-with-curb-aeb8ffc0/download
+- https://grab3d.com/dl/road-t-junction/road-t-junction.glb
+- https://ambientcg.com/get?file=Asphalt001_1K-JPG.zip
 - https://grab3d.com/dl/brownstone-house/brownstone-house.glb
 - https://grab3d.com/dl/city-block-filler/city-block-filler-light.glb
 - https://grab3d.com/dl/mixed-use-building/mixed-use-building-light.glb
