@@ -174,9 +174,9 @@ jobs:
           import struct
           root = Path("godot/assets/low_poly_city_kit/sprites")
           expected = {
-              "roads": {"straight.png", "curve.png", "t_junction.png", "crossroads.png", "avenue_median.png", "crosswalk.png", "sidewalk.png", "roundabout.png", "dirt_straight.png"},
+              "road": {"straight.png", "curve.png", "t_junction.png", "crossroads.png", "avenue_median.png", "crosswalk.png", "sidewalk.png", "roundabout.png", "dirt_straight.png"},
               "terrain": {"grass.png", "water.png", "sand.png", "hill.png", "forest.png", "packed_dirt.png"},
-              "vehicles": {"car.png", "bus.png", "taxi.png", "ambulance.png", "fire_truck.png", "garbage_truck.png"},
+              "vehicle": {"car.png", "bus.png", "taxi.png", "ambulance.png", "fire_truck.png", "garbage_truck.png"},
           }
           for folder, names in expected.items():
               directory = root / folder
