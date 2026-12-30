@@ -157,6 +157,7 @@ public class MilestoneSystemTests
     public void NuclearPlant_UnlocksAtTownPopulation()
     {
         var locked = _milestones.CanPlace(ZoneType.NuclearPlant, 499);
+        _milestones.Check(population: 500, balance: 5_000, netPerTick: 10, tick: 10);
         var unlocked = _milestones.CanPlace(ZoneType.NuclearPlant, 500);
 
         Assert.That(locked.allowed, Is.False);
@@ -169,10 +170,11 @@ public class MilestoneSystemTests
     public void CityHeadquartersAndHospital_UnlockAtCityPopulation()
     {
         foreach (var zone in new[] { ZoneType.PoliceHQ, ZoneType.FireHQ, ZoneType.Hospital })
-        {
-            Assert.That(_milestones.CanPlace(zone, 4_999).allowed, Is.False, $"{zone} should remain locked below City");
+            Assert.That(_milestones.CanPlace(zone, 0).allowed, Is.False, $"{zone} should remain locked below City");
+
+        _milestones.Check(population: 5_000, balance: 10_000, netPerTick: 50, tick: 100);
+        foreach (var zone in new[] { ZoneType.PoliceHQ, ZoneType.FireHQ, ZoneType.Hospital })
             Assert.That(_milestones.CanPlace(zone, 5_000).allowed, Is.True, $"{zone} should unlock at City");
-        }
     }
 
     [Test]
