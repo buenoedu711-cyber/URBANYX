@@ -59,6 +59,7 @@ public partial class World : Node2D
 	// Standalone mode state for HUD updates
 	private int _standaloneTick = 0;
 	private int _lastAutosaveTick = 0;
+	private double _autosaveTimer = 0.0;
 	private bool _standalonePaused = false;
 	private bool _buildModePaused = false; // true when pause was triggered by selecting a build tool
 	private bool _gameOver = false;
@@ -499,6 +500,17 @@ public partial class World : Node2D
 
 	public override void _Process(double delta)
 	{
+		// Keep a recent save even while the player has paused the simulation.
+		if (!_viewerMode && _engine != null && _grid != null)
+		{
+			_autosaveTimer += delta;
+			if (_autosaveTimer >= 15.0)
+			{
+				_autosaveTimer = 0.0;
+				SaveGame(quiet: true);
+			}
+		}
+
 		// Tooltip always updates (both modes)
 		UpdateTooltip();
 
@@ -1054,6 +1066,7 @@ public partial class World : Node2D
 			_engine.SeedRoadGraphFromGrid();
 			_standaloneTick   = save.Tick;
 			_lastAutosaveTick = save.Tick;
+			_autosaveTimer = 0.0;
 			_standalonePaused = false;
 			_buildModePaused  = false;
 			_gameOver         = false;
