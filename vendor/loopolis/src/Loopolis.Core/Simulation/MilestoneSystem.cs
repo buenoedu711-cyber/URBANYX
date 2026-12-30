@@ -149,9 +149,6 @@ public class MilestoneSystem
     /// </summary>
     public (bool allowed, string? error) CanPlace(ZoneType zone, int currentPopulation)
     {
-        const int TownMilestonePopulation = 500;
-        const int CityMilestonePopulation = 5_000;
-
         if (zone == ZoneType.NuclearPlant)
         {
             if (Level >= 2) return (true, null);
