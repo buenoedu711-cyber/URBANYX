@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "project": "URBANYX",
+  "source": {
+    "name": "Low Poly City Kit",
+    "repository": "https://github.com/kayquer/kit-cidade-lowpoly",
+    "author": "Kayque Rotondo (kkyqr)",
+    "license": "CC0-1.0",
+    "source_license_file": "LICENSE"
+  },
+  "integration_status": {
+    "assets_downloaded": true,
+    "godot_glb_import_validation": "pending",
+    "runtime_visual_binding": "pending",
+    "note": "The existing Loopolis renderer is 2D. These GLB assets are staged and mapped here; do not silently switch to a 3D renderer. Convert or render them into consistent 2D/isometric sprites and validate footprint alignment before enabling them in gameplay."
+  },
+  "building_models": {
+    "city_hall": "publicos/prefeitura.glb",
+    "res_house_1x1": "residencial/casa_simples.glb",
+    "res_townhouse_2x2": "residencial/casas_geminadas.glb",
+    "res_villa_hillside_3x3": "residencial/casa_encosta.glb",
+    "res_villa_2x3": "residencial/casa_alto_padrao.glb",
+    "res_villa_3x2": "residencial/casa_medio_alta.glb",
+    "res_apartment_4x4": "residencial/predio_apartamentos.glb",
+    "res_highrise_6x6": "residencial/predio_alto.glb",
+    "com_shop_1x1": "comercial/loja_simples.glb",
+    "com_strip_1x3": "comercial/galeria_salas.glb",
+    "com_strip_3x1": "comercial/loja_esquina.glb",
+    "com_shopping_3x3": "comercial/shopping.glb",
+    "com_office_4x4": "comercial/escritorio.glb",
+    "ind_factory_1x1": "industrial/oficina.glb",
+    "ind_warehouse_2x2": "industrial/galpao.glb",
+    "ind_mill_2x2": "industrial/serraria.glb",
+    "ind_quarry_2x2": "agro/pedreira.glb",
+    "ind_park_4x2": "industrial/fabrica.glb",
+    "ind_park_2x4": "industrial/pavilhao_arco.glb",
+    "ind_complex_4x4": "industrial/pavilhao_vidro.glb"
+  },
+  "service_models": {
+    "FireStation": "publicos/bombeiros.glb",
+    "PoliceStation": "publicos/policia.glb",
+    "School": "publicos/escola.glb",
+    "Hospital": "publicos/hospital.glb",
+    "Library": "publicos/biblioteca.glb",
+    "HealthClinic": "publicos/posto_saude.glb"
+  },
+  "road_models": {
+    "straight": "ruas/asfalto_reta.glb",
+    "curve": "ruas/asfalto_curva.glb",
+    "t_junction": "ruas/asfalto_t.glb",
+    "crossroads": "ruas/asfalto_cruzamento.glb",
+    "avenue_median": "ruas/avenida_canteiro.glb",
+    "crosswalk": "ruas/asfalto_faixa_pedestre.glb",
+    "sidewalk": "ruas/calcada.glb",
+    "roundabout": "ruas/rotatoria.glb",
+    "dirt_straight": "ruas/terra_reta.glb"
+  },
+  "terrain_models": {
+    "grass": "terreno/grama.glb",
+    "water": "terreno/agua.glb",
+    "sand": "terreno/areia.glb",
+    "hill": "terreno/morro.glb",
+    "forest": "terreno/arvores_mata.glb",
+    "packed_dirt": "terreno/terra.glb"
+  },
+  "vegetation_models": {
+    "ipê_amarelo": "vegetacao/ipe_amarelo.glb",
+    "araucaria": "vegetacao/araucaria.glb",
+    "buriti": "vegetacao/buriti.glb",
+    "shrubs": "vegetacao/arbustos.glb"
+  },
+  "vehicle_models": {
+    "car": "veiculos/carro.glb",
+    "bus": "veiculos/onibus.glb",
+    "taxi": "veiculos/taxi.glb",
+    "ambulance": "veiculos/ambulancia.glb",
+    "fire_truck": "veiculos/caminhao_bombeiros.glb",
+    "garbage_truck": "veiculos/caminhao_lixo.glb"
+  }
+}
