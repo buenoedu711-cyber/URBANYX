@@ -83,22 +83,26 @@ Concern: the free set is primarily blue and may not match the URBANYX visual ide
 
 **Status: CANDIDATE / NOT ACQUIRED**
 
-Search next for one coherent stylized nature collection (trees, shrubs, grass, rocks, parks) that matches the Grab3D city art. Do not combine unrelated stylized packs without checking the demo side by side.
+First choice: use the Grab3D Nature & Plants collection where the models visually match the Cozy city kits. This keeps the same artist/style family. The pack page lists 271 nature/plant models in its broader library; inspect individual previews and select only suitable trees, bushes, planters and park pieces. Source: https://grab3d.com/ (Nature & Plants category).
+
+Additional free options:
+- 8-tree CC0 sampler with LODs, collision and wind weights: https://lowpoly3dmodels.com/low-poly-tree-sampler-3d-models/ — technically strong, but flat-shaded; only use if its style matches the city kit in a side-by-side check.
+- 14 CC0 deciduous trees with PBR textures: https://polyyai.itch.io/3d-deciduous-trees-pack — promising variety, but check visual style and Android texture/memory cost.
+- 531 CC0 GLB nature assets, including 517 textured models: https://stuffin3d.com/free-nature-3d-models — large selection; inspect individual models because style and polygon counts vary.
+- KayKit Forest Nature Pack: https://kaylousberg.com/game-assets — free CC0 tier has 100+ stylized assets, but its distinct low-poly look means it is not automatically approved.
+
+Selection rule: do not combine unrelated stylized packs without comparing their demos and materials under the URBANYX camera. Use 1K/512 textures for repeated/distant foliage, instancing, LODs and impostors where appropriate.
 
 Potential technical fallback: Poly Haven and ambientCG for CC0 PBR materials and HDRIs. Use only materials that support the stylized city art direction; realistic scanned asphalt/grass may clash with the selected buildings.
 
 ## 5. Audio
 
-**Status: NOT SELECTED**
+**Status: CANDIDATE / NOT ACQUIRED**
 
-Need free commercial-use sources with explicit licenses for:
-- city ambience and birds/parks
-- traffic, cars, buses and service vehicles
-- construction, demolition and upgrade sounds
-- UI taps, alerts and notifications
-- optional original/CC0 ambient music
+- 800 Free Game Sound Effects: https://untamedpixels.itch.io/gamesoundeffects — CC0 1.0 per source; WAV 48 kHz/16-bit, includes UI, weather, nature, machinery and ambience. Good broad source, but select only city-relevant sounds.
+- Pocket Blips — 100 UI/game SFX: https://sheetwise.itch.io/pocket-blips-sfx — CC0 1.0; WAV and OGG; suitable for taps, confirmations, notifications and reward sounds.
 
-No audio pack is approved yet. Record individual source and license before import; avoid unclear or attribution-restricted packs unless requirements can be met.
+Need additional dedicated sources for traffic loops, city ambience and construction machinery. No music pack is approved yet. Record the exact source/license for every sound.
 
 ## 6. Gameplay systems / Godot addons
 
