@@ -1,0 +1,36 @@
+name: Validate imported Loopolis foundation
+
+on:
+  push:
+    branches: [loopolis-full-migration]
+    paths:
+      - 'vendor/loopolis/**'
+      - '.github/workflows/validate-loopolis.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet-validation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vendor/loopolis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore complete solution
+        run: dotnet restore Loopolis.slnx
+      - name: Build complete solution
+        run: dotnet build Loopolis.slnx --no-restore --configuration Release
+      - name: Run complete NUnit test suite
+        run: dotnet test Loopolis.slnx --no-build --configuration Release --logger "console;verbosity=minimal"
+      - name: Smoke-test default simulation
+        run: |
+          dotnet run --project src/Loopolis.Runner --configuration Release --no-build -- 500 default > /tmp/loopolis-default.json
+          python3 -c "import json; d=json.load(open('/tmp/loopolis-default.json')); print(json.dumps({k:d.get(k) for k in ('Scenario','Survived','GameState','FinalPopulation','FinalBalance')}, indent=2)); assert d.get('Survived') is True"
+      - name: Smoke-test Godot C# project
+        run: dotnet build godot/Loopolis.Godot.csproj --configuration Release
