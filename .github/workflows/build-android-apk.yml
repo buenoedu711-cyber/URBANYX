@@ -107,3 +107,5 @@ jobs:
           path: /tmp/URBANYX-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+# Android export settings corrected: Gradle enabled and ETC2/ASTC import enabled.
