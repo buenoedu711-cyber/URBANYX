@@ -20,6 +20,8 @@ const T_JUNCTION := preload("res://assets/roads/road-t-junction.glb")
 const PLANE_TREE := preload("res://assets/nature/plane-tree-lod2.glb")
 const LINDEN_TREE := preload("res://assets/nature/linden-street-tree.glb")
 const MAPLE_TREE := preload("res://assets/nature/maple-street-tree.glb")
+const GRASS_VARIATION := preload("res://assets/nature/grass-clump-variation-set.glb")
+const ORNAMENTAL_GRASS := preload("res://assets/nature/ornamental-grass-clump.glb")
 
 func _ready() -> void:
 	_setup_environment()
@@ -104,6 +106,16 @@ func _place_city_assets() -> void:
 	_add_asset(PLANE_TREE, Vector3(-28.0, 0.0, 18.0))
 	_add_asset(PLANE_TREE, Vector3(23.0, 0.0, 24.0))
 	_add_asset(PLANE_TREE, Vector3(29.0, 0.0, 17.0))
+	# Small landscaping clusters keep green spaces varied without tree-like props.
+	_add_asset(GRASS_VARIATION, Vector3(18.0, 0.0, -29.0), 0.3)
+	_add_asset(GRASS_VARIATION, Vector3(25.0, 0.0, -27.0), 1.1)
+	_add_asset(GRASS_VARIATION, Vector3(13.0, 0.0, -22.0), 2.0)
+	_add_asset(GRASS_VARIATION, Vector3(-28.0, 0.0, 27.0), 0.7)
+	_add_asset(GRASS_VARIATION, Vector3(-18.0, 0.0, 28.0), 1.8)
+	_add_asset(ORNAMENTAL_GRASS, Vector3(29.0, 0.0, -27.0), 0.4)
+	_add_asset(ORNAMENTAL_GRASS, Vector3(10.0, 0.0, -27.0), 1.4)
+	_add_asset(ORNAMENTAL_GRASS, Vector3(-30.0, 0.0, 22.0), 0.9)
+	_add_asset(ORNAMENTAL_GRASS, Vector3(-15.0, 0.0, 29.0), 2.2)
 	_build_asphalt_parking_pad()
 
 func _build_asphalt_parking_pad() -> void:
