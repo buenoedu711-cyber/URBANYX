@@ -166,6 +166,30 @@ jobs:
               assert data[25] & 6, f"Sprite has no alpha channel: {path.name}"
           print(f"Validated {len(files)} transparent Brazilian vegetation sprites.")
           PY
+      - name: Validate staged road terrain and vehicle sprite assets
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          root = Path("godot/assets/low_poly_city_kit/sprites")
+          expected = {
+              "roads": {"straight.png", "curve.png", "t_junction.png", "crossroads.png", "avenue_median.png", "crosswalk.png", "sidewalk.png", "roundabout.png", "dirt_straight.png"},
+              "terrain": {"grass.png", "water.png", "sand.png", "hill.png", "forest.png", "packed_dirt.png"},
+              "vehicles": {"car.png", "bus.png", "taxi.png", "ambulance.png", "fire_truck.png", "garbage_truck.png"},
+          }
+          for folder, names in expected.items():
+              directory = root / folder
+              files = {p.name for p in directory.glob("*.png")}
+              assert files == names, f"{folder} sprite set mismatch: expected {sorted(names)}, found {sorted(files)}"
+              for path in sorted(directory.glob("*.png")):
+                  data = path.read_bytes()
+                  assert data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"Invalid PNG: {path}"
+                  width, height = struct.unpack(">II", data[16:24])
+                  assert width == 512 and height == 512, f"Unexpected sprite size: {path}"
+                  assert data[25] & 6, f"Sprite has no alpha channel: {path}"
+              print(f"Validated {len(files)} transparent 512x512 {folder} sprites.")
+          PY
       - name: Restore complete solution
         run: dotnet restore Loopolis.slnx
       - name: Build complete solution
