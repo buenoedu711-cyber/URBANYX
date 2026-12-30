@@ -12,6 +12,8 @@ public partial class MainMenu : Control
     private Control  _mainPanel     = null!;
     private Control  _scenarioPanel = null!;
     private LineEdit _cityNameEdit  = null!;
+    private VBoxContainer _scenarioOuterVbox = null!;
+    private ScrollContainer _scenarioScroll = null!;
 
     public override void _Ready()
     {
@@ -41,7 +43,7 @@ public partial class MainMenu : Control
 
         // Controls hint at bottom (always visible)
         var hint = new Label();
-        hint.Text = "Scroll to zoom  ·  Right-click drag to pan  ·  Space to pause";
+        hint.Text = "Pinça para zoom  ·  Arraste com dois dedos para mover  ·  Toque para construir";
         hint.HorizontalAlignment = HorizontalAlignment.Center;
         hint.AddThemeColorOverride("font_color", new Color(0.45f, 0.45f, 0.45f));
         hint.AddThemeFontSizeOverride("font_size", 13);
@@ -49,6 +51,18 @@ public partial class MainMenu : Control
         hint.GrowVertical = GrowDirection.Begin;
         hint.Position = new Vector2(0, -28);
         AddChild(hint);
+        GetWindow().SizeChanged += ApplyResponsiveLayout;
+        ApplyResponsiveLayout();
+    }
+
+    private void ApplyResponsiveLayout()
+    {
+        if (_scenarioOuterVbox == null || _scenarioScroll == null) return;
+        var viewport = GetViewportRect().Size;
+        var width = Mathf.Max(280f, Mathf.Min(440f, viewport.X - 32f));
+        var height = Mathf.Max(140f, viewport.Y - 100f);
+        _scenarioOuterVbox.CustomMinimumSize = new Vector2(width, 0);
+        _scenarioScroll.CustomMinimumSize = new Vector2(width, height);
     }
 
     // ── Main panel ────────────────────────────────────────────────────────
@@ -59,35 +73,35 @@ public partial class MainMenu : Control
         center.SetAnchorsPreset(LayoutPreset.FullRect);
 
         var vbox = new VBoxContainer();
-        vbox.AddThemeConstantOverride("separation", 24);
+        vbox.AddThemeConstantOverride("separation", 12);
         center.AddChild(vbox);
 
         // Title
         var title = new Label();
-        title.Text = "LOOPOLIS";
+        title.Text = "URBANYX";
         title.HorizontalAlignment = HorizontalAlignment.Center;
         title.AddThemeColorOverride("font_color", new Color(1f, 0.9f, 0.55f));
-        title.AddThemeFontSizeOverride("font_size", 56);
+        title.AddThemeFontSizeOverride("font_size", 42);
         vbox.AddChild(title);
 
         // Subtitle
         var subtitle = new Label();
-        subtitle.Text = "Build your city. Keep the peace.";
+        subtitle.Text = "Construa sua cidade. Faça ela prosperar.";
         subtitle.HorizontalAlignment = HorizontalAlignment.Center;
         subtitle.AddThemeColorOverride("font_color", new Color(0.65f, 0.65f, 0.65f));
-        subtitle.AddThemeFontSizeOverride("font_size", 18);
+        subtitle.AddThemeFontSizeOverride("font_size", 16);
         vbox.AddChild(subtitle);
 
         // Spacer
         var spacer = new Control();
-        spacer.CustomMinimumSize = new Vector2(0, 20);
+        spacer.CustomMinimumSize = new Vector2(0, 8);
         vbox.AddChild(spacer);
 
         // City name input row
         vbox.AddChild(BuildCityNameRow(_cityNameEdit));
 
         // Tutorial button — recommended for new players, amber styling
-        var tutorialBtn = MakeMenuButton("Tutorial — Start here!");
+        var tutorialBtn = MakeMenuButton("Tutorial — Comece aqui!");
         ApplyAmberButtonStyle(tutorialBtn);
         tutorialBtn.Pressed += () =>
         {
@@ -101,7 +115,7 @@ public partial class MainMenu : Control
         vbox.AddChild(tutorialBtn);
 
         // "New Game" now opens the scenario picker
-        var newGameBtn = MakeMenuButton("New Game");
+        var newGameBtn = MakeMenuButton("Nova cidade");
         newGameBtn.Pressed += () =>
         {
             ApplyCityName();
@@ -111,13 +125,14 @@ public partial class MainMenu : Control
         vbox.AddChild(newGameBtn);
 
         // New Game (Server Mode) button — sandbox only for now
-        var serverBtn = MakeMenuButton("New Game (Server)");
-        serverBtn.TooltipText = "Runs a separate simulation process — more accurate physics, supports skip-ahead";
+        var serverBtn = MakeMenuButton("Nova partida (Servidor)");
+        serverBtn.Visible = OS.GetName() != "Android";
+        serverBtn.TooltipText = "Executa uma simulação separada — modo avançado para desktop";
         serverBtn.Pressed += () => { ApplyCityName(); OnServerGamePressed(); };
         vbox.AddChild(serverBtn);
 
         // Quit button
-        var quitBtn = MakeMenuButton("Quit");
+        var quitBtn = MakeMenuButton("Sair");
         quitBtn.Pressed += () => GetTree().Quit();
         vbox.AddChild(quitBtn);
 
@@ -139,7 +154,8 @@ public partial class MainMenu : Control
         // Scrollable vertical card list (max ~600px tall)
         var outerVbox = new VBoxContainer();
         outerVbox.AddThemeConstantOverride("separation", 16);
-        outerVbox.CustomMinimumSize = new Vector2(440, 0);
+        _scenarioOuterVbox = outerVbox;
+        outerVbox.CustomMinimumSize = new Vector2(0, 0);
         center.AddChild(outerVbox);
 
         // Header row: title + Back button
@@ -148,14 +164,14 @@ public partial class MainMenu : Control
         outerVbox.AddChild(headerRow);
 
         var pickerTitle = new Label();
-        pickerTitle.Text = "Choose Scenario";
+        pickerTitle.Text = "Escolha o cenário";
         pickerTitle.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         pickerTitle.AddThemeColorOverride("font_color", new Color(1f, 0.9f, 0.55f));
         pickerTitle.AddThemeFontSizeOverride("font_size", 28);
         headerRow.AddChild(pickerTitle);
 
         var backBtn = new Button();
-        backBtn.Text = "← Back";
+        backBtn.Text = "← Voltar";
         backBtn.CustomMinimumSize = new Vector2(90, 36);
         backBtn.AddThemeFontSizeOverride("font_size", 14);
         ApplyButtonStyle(backBtn, new Color(0.12f, 0.12f, 0.18f));
@@ -169,7 +185,8 @@ public partial class MainMenu : Control
         // ScrollContainer to hold cards (if there are many scenarios)
         // Height must be explicit — CenterContainer won't expand-fill for us.
         var scroll = new ScrollContainer();
-        scroll.CustomMinimumSize = new Vector2(440, 520);
+        _scenarioScroll = scroll;
+        scroll.CustomMinimumSize = new Vector2(0, 0);
         outerVbox.AddChild(scroll);
 
         var cardVbox = new VBoxContainer();
@@ -414,7 +431,7 @@ public partial class MainMenu : Control
     private static PanelContainer MakeCard()
     {
         var card = new PanelContainer();
-        card.CustomMinimumSize = new Vector2(440, 110);
+        card.CustomMinimumSize = new Vector2(0, 110);
 
         var style = new StyleBoxFlat();
         style.BgColor = new Color(0.12f, 0.12f, 0.18f);
@@ -565,8 +582,8 @@ public partial class MainMenu : Control
     {
         var btn = new Button();
         btn.Text = text;
-        btn.CustomMinimumSize = new Vector2(200, 52);
-        btn.AddThemeFontSizeOverride("font_size", 18);
+        btn.CustomMinimumSize = new Vector2(200, 44);
+        btn.AddThemeFontSizeOverride("font_size", 16);
         ApplyButtonStyle(btn, new Color(0.15f, 0.15f, 0.22f));
         return btn;
     }
