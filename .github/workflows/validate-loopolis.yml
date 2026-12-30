@@ -130,6 +130,28 @@ jobs:
           echo "Godot imported scene cache count: $IMPORTED_COUNT"
           test "$IMPORTED_COUNT" -ge 207
 
+      - name: Validate rendered URBANYX building sprites when available
+        run: |
+          set -euo pipefail
+          SPRITE_DIR="godot/assets/low_poly_city_kit/sprites"
+          if [ -d "$SPRITE_DIR" ] && find "$SPRITE_DIR" -maxdepth 1 -name '*.png' -print -quit | grep -q .; then
+            python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          root = Path("godot/assets/low_poly_city_kit/sprites")
+          files = sorted(root.glob("*.png"))
+          assert len(files) >= 18, f"Expected at least 18 building sprites, found {len(files)}"
+          for path in files:
+              data = path.read_bytes()
+              assert data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"Invalid PNG: {path.name}"
+              width, height = struct.unpack(">II", data[16:24])
+              assert width == 512 and height == 512, f"Unexpected sprite size for {path.name}: {width}x{height}"
+              assert b"tRNS" in data or data[25] & 6, f"Sprite has no alpha channel: {path.name}"
+          print(f"Validated {len(files)} transparent 512x512 building sprites.")
+          PY
+          else
+            echo "Building sprites not generated yet; keeping procedural fallback active."
+          fi
       - name: Restore complete solution
         run: dotnet restore Loopolis.slnx
       - name: Build complete solution
