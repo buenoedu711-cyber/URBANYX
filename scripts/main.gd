@@ -15,6 +15,11 @@ const HATCHBACK := preload("res://assets/vehicles/hatchback.glb")
 const BUS_STOP := preload("res://assets/props/bus-stop-shelter.glb")
 const BENCH := preload("res://assets/props/concrete-block-bench.glb")
 const PLANTER := preload("res://assets/props/concrete-street-planter.glb")
+const SIDEWALK := preload("res://assets/roads/sidewalk-with-curb.glb")
+const T_JUNCTION := preload("res://assets/roads/road-t-junction.glb")
+const PLANE_TREE := preload("res://assets/nature/plane-tree-lod2.glb")
+const LINDEN_TREE := preload("res://assets/nature/linden-street-tree.glb")
+const MAPLE_TREE := preload("res://assets/nature/maple-street-tree.glb")
 
 func _ready() -> void:
 	_setup_environment()
@@ -60,10 +65,17 @@ func _build_roads() -> void:
 			_add_asset(CROSS, Vector3(x, 0.02, z))
 	for z in nodes:
 		for x in [-2.0 * GRID, -GRID, GRID, 2.0 * GRID]:
-			_add_asset(ROAD, Vector3(x, 0.02, z), 0.0)
+			if x == GRID and z == 0.0:
+				_add_asset(T_JUNCTION, Vector3(x, 0.02, z))
+			else:
+				_add_asset(ROAD, Vector3(x, 0.02, z), 0.0)
+			_add_asset(SIDEWALK, Vector3(x, 0.0, z - 6.0))
+			_add_asset(SIDEWALK, Vector3(x, 0.0, z + 6.0), PI)
 	for x in nodes:
 		for z in [-2.0 * GRID, -GRID, GRID, 2.0 * GRID]:
 			_add_asset(ROAD, Vector3(x, 0.02, z), PI * 0.5)
+			_add_asset(SIDEWALK, Vector3(x - 6.0, 0.0, z), PI * 0.5)
+			_add_asset(SIDEWALK, Vector3(x + 6.0, 0.0, z), -PI * 0.5)
 
 func _place_city_assets() -> void:
 	_add_asset(CITY_HALL, Vector3(-BLOCK_STEP * 0.5, 0.0, -BLOCK_STEP * 0.5))
@@ -83,6 +95,32 @@ func _place_city_assets() -> void:
 	_add_asset(BUS_STOP, Vector3(-GRID, 0.0, 7.0), PI * 0.5)
 	_add_asset(BENCH, Vector3(BLOCK_STEP * 0.5 + 5.0, 0.0, -BLOCK_STEP * 0.5 + 6.0), -PI * 0.25)
 	_add_asset(PLANTER, Vector3(-BLOCK_STEP * 0.5 + 6.0, 0.0, BLOCK_STEP * 0.5 + 6.0))
+	# Broadleaf trees from CC0 models.
+	_add_asset(LINDEN_TREE, Vector3(20.0, 0.0, -24.0))
+	_add_asset(LINDEN_TREE, Vector3(27.0, 0.0, -20.0))
+	_add_asset(MAPLE_TREE, Vector3(13.0, 0.0, -18.0))
+	_add_asset(MAPLE_TREE, Vector3(-25.0, 0.0, 24.0))
+	_add_asset(PLANE_TREE, Vector3(-18.0, 0.0, 25.0))
+	_add_asset(PLANE_TREE, Vector3(-28.0, 0.0, 18.0))
+	_add_asset(PLANE_TREE, Vector3(23.0, 0.0, 24.0))
+	_add_asset(PLANE_TREE, Vector3(29.0, 0.0, 17.0))
+	_build_asphalt_parking_pad()
+
+func _build_asphalt_parking_pad() -> void:
+	var pad := MeshInstance3D.new()
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(15.0, 9.0)
+	pad.mesh = mesh
+	pad.position = Vector3(24.0, -0.035, 29.0)
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = load("res://assets/materials/asphalt001/Asphalt001_1K-JPG_Color.jpg")
+	material.roughness_texture = load("res://assets/materials/asphalt001/Asphalt001_1K-JPG_Roughness.jpg")
+	material.normal_enabled = true
+	material.normal_texture = load("res://assets/materials/asphalt001/Asphalt001_1K-JPG_NormalGL.jpg")
+	material.uv1_scale = Vector3(4.0, 3.0, 1.0)
+	material.roughness = 1.0
+	pad.material_override = material
+	add_child(pad)
 
 func _add_asset(packed: PackedScene, world_position: Vector3, yaw: float = 0.0) -> void:
 	var instance := packed.instantiate()
