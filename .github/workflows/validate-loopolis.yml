@@ -100,6 +100,28 @@ jobs:
       - name: Import URBANYX project with Godot 4.8
         run: |
           "$GODOT_BIN" --headless --editor --path godot --quit
+      - name: Validate imported city asset library
+        run: |
+          set -euo pipefail
+          ASSET_DIR="godot/assets/low_poly_city_kit"
+          test -f "$ASSET_DIR/LICENSE"
+          test -f "$ASSET_DIR/ASSET_SOURCE.md"
+          test -f "$ASSET_DIR/models/catalogo.json"
+          MODEL_COUNT="$(find "$ASSET_DIR/models" -type f -name '*.glb' | wc -l)"
+          test "$MODEL_COUNT" -ge 200
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("godot/assets/low_poly_city_kit/models")
+          catalog = json.loads((root / "catalogo.json").read_text(encoding="utf-8"))
+          models = list(root.rglob("*.glb"))
+          assert len(models) >= 200, f"Expected at least 200 GLB models, found {len(models)}"
+          print(f"Catalog parsed; {len(models)} GLB assets available.")
+          PY
+          IMPORTED_COUNT="$(find godot/.godot/imported -type f -name '*.scn' 2>/dev/null | wc -l)"
+          echo "Godot imported scene cache count: $IMPORTED_COUNT"
+          test "$IMPORTED_COUNT" -ge 200
+
       - name: Restore complete solution
         run: dotnet restore Loopolis.slnx
       - name: Build complete solution
