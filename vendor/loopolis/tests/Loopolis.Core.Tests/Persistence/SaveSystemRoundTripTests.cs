@@ -41,10 +41,10 @@ public class SaveSystemRoundTripTests
     // ── Version number ───────────────────────────────────────────────────────────
 
     [Test]
-    public void CurrentVersion_Is4()
+    public void CurrentVersion_Is5()
     {
-        Assert.That(SaveSystem.CurrentVersion, Is.EqualTo(4),
-            "Version should be bumped to 4 after adding charter/milestone/fatigue fields.");
+        Assert.That(SaveSystem.CurrentVersion, Is.EqualTo(5),
+            "Version should be bumped to 5 after adding persistent campaign XP.");
     }
 
     // ── PolicySystem round-trip ──────────────────────────────────────────────────
@@ -272,6 +272,24 @@ public class SaveSystemRoundTripTests
     }
 
     [Test]
+    public void Milestones_ExperiencePointsAndLevel_RoundTrip()
+    {
+        var grid = new CityGrid(10, 10);
+        var engine = MakeEngine(grid);
+        engine.MilestoneSystem.AddExperience(50);
+        engine.MilestoneSystem.Check(population: 500, balance: 5_000, netPerTick: 10, tick: 20);
+        engine.MilestoneSystem.AddExperience(25); // non-milestone XP must also persist
+
+        var (_, json) = CaptureAndSerialise(engine, grid);
+        var loaded = SaveSystem.Deserialize(json)!;
+        var freshEngine = MakeEngine(new CityGrid(10, 10));
+        SaveSystem.RestoreMilestones(freshEngine.MilestoneSystem, loaded);
+
+        Assert.That(freshEngine.MilestoneSystem.ExperiencePoints, Is.EqualTo(175));
+        Assert.That(freshEngine.MilestoneSystem.Level, Is.EqualTo(2));
+    }
+
+    [Test]
     public void Milestones_TownState_RoundTrips()
     {
         var grid   = new CityGrid(10, 10);
@@ -351,6 +369,8 @@ public class SaveSystemRoundTripTests
 
         Assert.That(freshEngine.MilestoneSystem.CurrentState, Is.EqualTo(GameState.City),
             "v3 save: GameState='City' should restore CurrentState to City.");
+        Assert.That(freshEngine.MilestoneSystem.ExperiencePoints, Is.EqualTo(350),
+            "Older saves should reconstruct XP from their reached milestones.");
         Assert.That(freshEngine.MilestoneSystem.Reached.Select(r => r.Name),
             Does.Contain("Town"), "v3 save: Reached should be reconstructed with Town milestone.");
         Assert.That(freshEngine.MilestoneSystem.Reached.Select(r => r.Name),
