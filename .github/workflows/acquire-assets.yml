@@ -73,6 +73,9 @@ jobs:
           fetch_glb "https://www.innerscene.com/api/library/sidewalk-with-curb-aeb8ffc0/download" "assets/roads/sidewalk-with-curb.glb"
           fetch_glb "https://grab3d.com/dl/road-t-junction/road-t-junction.glb" "assets/roads/road-t-junction.glb"
           fetch_glb "https://grab3d.com/dl/road-curve-90/road-curve-90-light.glb" "assets/roads/road-curve-90-light.glb"
+          fetch_glb "https://grab3d.com/dl/road-crosswalk/road-crosswalk.glb" "assets/roads/road-crosswalk.glb"
+          fetch_glb "https://grab3d.com/dl/road-dead-end/road-dead-end.glb" "assets/roads/road-dead-end.glb"
+          fetch_glb "https://grab3d.com/dl/roundabout/roundabout-light.glb" "assets/roads/roundabout-light.glb"
           fetch_glb "https://www.innerscene.com/api/library/grass-clump-variation-set-of-3-for-scattering-game-ready-40eb06ed/download" "assets/nature/grass-clump-variation-set.glb"
           fetch_glb "https://www.innerscene.com/api/library/ornamental-grass-clump-feb33ef2/download" "assets/nature/ornamental-grass-clump.glb"
           mkdir -p assets/materials/asphalt001
@@ -132,6 +135,9 @@ jobs:
           | T-Junction Road | https://grab3d.com/models/city/road-t-junction/ | CC0 1.0 | Modular junction, 5,564 triangles, 4K PBR textures, 11.8 m tile |
           | Asphalt 001 PBR | https://ambientcg.com/view?id=Asphalt001 | CC0 1.0 | 1K JPG PBR maps, ZIP extracted into project |
           | Road Curve 90 Light | https://grab3d.com/models/city/road-curve-90/ | CC0 1.0 | Modular 90-degree curve, 13,767 triangles, 1K PBR textures, 23.6 m tile |
+          | Road Crosswalk | https://grab3d.com/models/city/road-crosswalk/ | CC0 1.0 | Modular zebra crossing, 3,840 triangles, 3K PBR, 10 × 11.8 m tile |
+          | Road Dead End | https://grab3d.com/models/city/road-dead-end/ | CC0 1.0 | Modular road cap with wrapped sidewalk, 6,140 triangles, 3.2K textures |
+          | Roundabout Light | https://grab3d.com/models/city/roundabout/ | CC0 1.0 | Three-by-three-cell roundabout, 28,834 triangles, 1K PBR textures |
           | Grass Variation Set | https://www.innerscene.com/tools/library/3d-parts/grass-clump-variation-set-of-3-for-scattering-game-ready-40eb06ed | CC0 | Three separate low grass clumps for scattering, 10–21 cm tall |
           | Ornamental Grass Clump | https://www.innerscene.com/tools/library/3d-parts/ornamental-grass-clump-feb33ef2 | CC0 | Landscaping shrub/grass clump, approx. 1.2 m tall |
 
@@ -158,6 +164,9 @@ jobs:
           - https://www.innerscene.com/api/library/sidewalk-with-curb-aeb8ffc0/download
           - https://grab3d.com/dl/road-t-junction/road-t-junction.glb
           - https://grab3d.com/dl/road-curve-90/road-curve-90-light.glb
+          - https://grab3d.com/dl/road-crosswalk/road-crosswalk.glb
+          - https://grab3d.com/dl/road-dead-end/road-dead-end.glb
+          - https://grab3d.com/dl/roundabout/roundabout-light.glb
           - https://www.innerscene.com/api/library/grass-clump-variation-set-of-3-for-scattering-game-ready-40eb06ed/download
           - https://www.innerscene.com/api/library/ornamental-grass-clump-feb33ef2/download
           - https://ambientcg.com/get?file=Asphalt001_1K-JPG.zip
@@ -176,7 +185,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/buildings/corner-shop-light.glb assets/buildings/city-hall-light.glb assets/props/city-plaza-light.glb assets/roads/road-segment-straight.glb assets/roads/road-intersection-4way.glb assets/props/city-park.glb assets/props/street-light.glb assets/props/traffic-light.glb assets/vehicles/city-bus.glb assets/vehicles/hatchback.glb assets/buildings/brownstone-house.glb assets/buildings/city-block-filler-light.glb assets/buildings/mixed-use-building-light.glb assets/buildings/shopping-street-light.glb assets/buildings/high-rise-apartment-light.glb assets/props/bus-stop-shelter.glb assets/props/concrete-block-bench.glb assets/props/concrete-street-planter.glb assets/props/metal-street-tree-guard.glb assets/roads/zebra-crossing-road-section.glb assets/nature/plane-tree-lod1.glb assets/nature/plane-tree-lod2.glb assets/ASSET_SOURCES.md assets/nature/linden-street-tree.glb assets/nature/maple-street-tree.glb assets/roads/sidewalk-with-curb.glb assets/roads/road-t-junction.glb assets/materials/asphalt001 assets/roads/road-curve-90-light.glb assets/nature/grass-clump-variation-set.glb assets/nature/ornamental-grass-clump.glb
+          git add assets/buildings/corner-shop-light.glb assets/buildings/city-hall-light.glb assets/props/city-plaza-light.glb assets/roads/road-segment-straight.glb assets/roads/road-intersection-4way.glb assets/props/city-park.glb assets/props/street-light.glb assets/props/traffic-light.glb assets/vehicles/city-bus.glb assets/vehicles/hatchback.glb assets/buildings/brownstone-house.glb assets/buildings/city-block-filler-light.glb assets/buildings/mixed-use-building-light.glb assets/buildings/shopping-street-light.glb assets/buildings/high-rise-apartment-light.glb assets/props/bus-stop-shelter.glb assets/props/concrete-block-bench.glb assets/props/concrete-street-planter.glb assets/props/metal-street-tree-guard.glb assets/roads/zebra-crossing-road-section.glb assets/nature/plane-tree-lod1.glb assets/nature/plane-tree-lod2.glb assets/ASSET_SOURCES.md assets/nature/linden-street-tree.glb assets/nature/maple-street-tree.glb assets/roads/sidewalk-with-curb.glb assets/roads/road-t-junction.glb assets/materials/asphalt001 assets/roads/road-curve-90-light.glb assets/nature/grass-clump-variation-set.glb assets/nature/ornamental-grass-clump.glb assets/roads/road-crosswalk.glb assets/roads/road-dead-end.glb assets/roads/roundabout-light.glb
           if git diff --cached --quiet; then
             echo "No asset changes to commit."
             exit 0
