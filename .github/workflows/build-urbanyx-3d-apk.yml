@@ -10,6 +10,7 @@ on:
       - 'project.godot'
       - 'export_presets.cfg'
       - '.github/workflows/build-urbanyx-3d-apk.yml'
+      - '.github/workflows/publish-urbanyx-release.yml'
   workflow_dispatch:
 
 permissions:
