@@ -148,7 +148,7 @@ jobs:
               assert data[25] & 6, f"Sprite has no alpha channel: {path.name}"
           print(f"Validated all {len(files)} transparent 512x512 building sprites.")
           PY
-      - name: Validate imported Brazilian vegetation sprites
+      - name: Validate imported CC0 Brazilian vegetation sprites
         run: |
           set -euo pipefail
           python3 - <<'PY'
