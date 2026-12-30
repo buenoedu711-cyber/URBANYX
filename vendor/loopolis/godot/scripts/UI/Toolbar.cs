@@ -367,8 +367,6 @@ public partial class Toolbar : CanvasLayer
         foreach (var (label, zone, color, tooltip, milestoneMin, tab) in ZoneButtons)
         {
             if (!_buttons.TryGetValue(zone, out var btn)) continue;
-            if (milestoneMin <= 0) continue;
-
             var milestoneUnlocked = milestoneMin <= 0 || population >= milestoneMin;
             var campaignUnlocked = cityHallFounded || zone == "CityHall" || zone == "Erase" || zone == "Upgrade";
             var unlocked = milestoneUnlocked && campaignUnlocked;
