@@ -1347,11 +1347,20 @@ public partial class World : Node2D
 
 		// Event banner toast
 		if (!string.IsNullOrEmpty(state.LatestEventBanner) && state.LatestEventBanner != _lastLoggedBanner)
-			_toastSystem.AddEvent(state.LatestEventBanner);
+			_toastSystem.AddEvent(GetEventDisplayName(state.LatestEventBanner));
 
 		// Tutorial hints
 		UpdateTutorialHint(state);
 	}
+
+	private static string GetEventDisplayName(string name) => name switch
+	{
+		"🔥 Fire Break!" => "🔥 Incêndio!",
+		"🚔 Crime Wave!" => "🚔 Onda de criminalidade!",
+		"⚡ Power Outage!" => "⚡ Falta de energia!",
+		"📉 Demand Slump!" => "📉 Queda na demanda!",
+		_ => name,
+	};
 
 	private static string GetMilestoneDisplayName(string name) => name switch
 	{
