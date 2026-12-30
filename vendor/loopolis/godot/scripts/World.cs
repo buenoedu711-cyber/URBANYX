@@ -18,6 +18,7 @@ public partial class World : Node2D
 	/// Consumed (reset to null) when SetupStandaloneSimulation runs.
 	/// </summary>
 	public static string? PendingScenarioId { get; set; } = null;
+	public static bool LoadSavedGameOnStart { get; set; } = false;
 
 	/// <summary>
 	/// Player-chosen city name. Set from MainMenu before loading World.tscn.
