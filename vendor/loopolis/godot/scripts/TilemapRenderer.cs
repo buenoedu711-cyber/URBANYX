@@ -1026,8 +1026,40 @@ public partial class TilemapRenderer : Node2D
 	/// <paramref name="scale"/> is applied around the tile centre for the spawn animation (normally 1.0).
 	/// Delegates all per-type pixel geometry to <see cref="BuildingDrawer.Draw"/>.
 	/// </summary>
+	private static readonly Dictionary<string, Texture2D?> _buildingAssetTextures = new();
+
+	private bool TryDrawBuildingAsset(Building building, float ox, float oy, float scale)
+	{
+		if (!_buildingAssetTextures.TryGetValue(building.TypeId, out var texture))
+		{
+			var assetPath = $"res://assets/low_poly_city_kit/sprites/{building.TypeId}.png";
+			texture = ResourceLoader.Exists(assetPath) ? GD.Load<Texture2D>(assetPath) : null;
+			_buildingAssetTextures[building.TypeId] = texture;
+		}
+
+		if (texture == null) return false;
+
+		// Preserve the sprite's aspect ratio inside the building footprint.
+		// Transparent padding in the generated sprite keeps tall models from
+		// spilling into neighbouring lots.
+		var footprint = new Vector2(building.Width * TileSize, building.Height * TileSize);
+		var fit = Mathf.Min(footprint.X / texture.GetWidth(), footprint.Y / texture.GetHeight());
+		var size = new Vector2(texture.GetWidth(), texture.GetHeight()) * fit;
+		var centre = new Vector2(ox, oy) + footprint * 0.5f;
+		var rect = new Rect2(centre - size * 0.5f, size);
+		if (scale < 0.999f)
+		{
+			var scaledSize = size * scale;
+			rect = new Rect2(centre - scaledSize * 0.5f, scaledSize);
+		}
+		DrawTextureRect(texture, rect, false);
+		return true;
+	}
+
 	private void DrawBuildingDetail(Building building, float ox, float oy, float scale)
 	{
+		if (TryDrawBuildingAsset(building, ox, oy, scale)) return;
+
 		BuildingDrawer.Draw(
 			building.TypeId,
 			building.Width,
