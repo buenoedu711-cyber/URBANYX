@@ -116,10 +116,10 @@ public partial class World : Node2D
 	private int _tutorialHintIndex = 0;
 	private static readonly string[] TutorialHints =
 	{
-		"💡 Zone homes along roads to attract residents. Power unlocks bigger buildings.",
-		"💡 Connect a Coal Plant with Power Lines — powered zones grow faster.",
-		"💡 Build Fire Station, Police, and School — happiness keeps your city growing.",
-		"💡 Milestones: 500 pop = Town · 5k = City · 25k = Metropolis · 100k = Loopolis"
+		"💡 Crie moradias ao longo das ruas para atrair moradores. A energia libera edifícios maiores.",
+		"💡 Conecte a usina a carvão à rede elétrica. Áreas com energia crescem mais rápido.",
+		"💡 Construa bombeiros, polícia e escolas. A felicidade mantém sua cidade crescendo.",
+		"💡 Marcos: 500 habitantes = Vila · 5 mil = Cidade · 25 mil = Metrópole · 100 mil = URBANYX"
 	};
 
 	// Server process tracking (static — survives scene changes)
@@ -1293,7 +1293,7 @@ public partial class World : Node2D
 			if (!_brownoutToastShown)
 			{
 				_brownoutToastShown = true;
-				_toastSystem.AddAlert("⚡ Power brownout — add more power plants");
+				_toastSystem.AddAlert("⚡ Falta energia! Construa mais usinas.");
 			}
 		}
 		else
@@ -1307,7 +1307,7 @@ public partial class World : Node2D
 			if (!_employmentToastShown)
 			{
 				_employmentToastShown = true;
-				_toastSystem.AddAlert("⚠ Jobs shortage — build more Industrial zones");
+				_toastSystem.AddAlert("⚠ Falta de empregos! Crie mais áreas industriais.");
 			}
 		}
 		else
@@ -1319,7 +1319,7 @@ public partial class World : Node2D
 		if (state.EmploymentWarning && !_employmentWarnedLow)
 		{
 			_employmentWarnedLow = true;
-			_toastSystem.AddAlert("⚠ Low employment — add industrial zones to resume growth");
+			_toastSystem.AddAlert("⚠ Poucos empregos! Amplie as áreas industriais para retomar o crescimento.");
 		}
 		if (_engine.EmploymentSystem.EmploymentRatio >= 0.55f) _employmentWarnedLow = false;
 
@@ -1327,21 +1327,21 @@ public partial class World : Node2D
 		if (state.Happiness < 0.40 && !_happinessWarnedLow)
 		{
 			_happinessWarnedLow = true;
-			_toastSystem.AddAlert($"⚠️ Happiness at {(int)(state.Happiness * 100)}% — reduce industry or add services");
+			_toastSystem.AddAlert($"⚠️ Felicidade em {(int)(state.Happiness * 100)}% — reduza a indústria ou amplie os serviços");
 		}
 		if (state.Happiness >= 0.45) _happinessWarnedLow = false; // reset when recovered
 
 		if (state.Happiness < 0.30 && !_happinessWarnedCritical)
 		{
 			_happinessWarnedCritical = true;
-			_toastSystem.AddAlert($"🚨 Happiness critical ({(int)(state.Happiness * 100)}%) — city may be abandoned soon!");
+			_toastSystem.AddAlert($"🚨 Felicidade crítica ({(int)(state.Happiness * 100)}%) — a cidade pode ser abandonada!");
 		}
 		if (state.Happiness >= 0.35) _happinessWarnedCritical = false;
 
 		// Milestone toast
 		if (!string.IsNullOrEmpty(milestone) && milestone != _lastLoggedMilestone)
 		{
-			_toastSystem.AddMilestone($"🏆 {milestone} reached!");
+			_toastSystem.AddMilestone($"🏆 {milestone} alcançado!");
 			_audio.PlayMilestone();
 		}
 
@@ -1379,7 +1379,7 @@ public partial class World : Node2D
 		// Population milestone every 50
 		if (pop > 0 && pop / 50 > _lastLoggedPop / 50)
 		{
-			Log($"[T:{tick}] Population reached {(pop / 50) * 50}");
+			Log($"[Ciclo:{tick}] População atingiu {(pop / 50) * 50}");
 			_lastLoggedPop = pop;
 		}
 
@@ -1400,7 +1400,7 @@ public partial class World : Node2D
 		// Net income turning negative
 		if (state.NetPerTick < -1.0 && !_wasNegative)
 		{
-			Log($"[T:{tick}] ⚠ Spending more than earning");
+			Log($"[T:{tick}] ⚠ As despesas estão maiores que as receitas");
 			_wasNegative = true;
 		}
 		if (state.NetPerTick >= 0) _wasNegative = false;
@@ -1408,7 +1408,7 @@ public partial class World : Node2D
 		// Low balance warning
 		if (state.Balance < 500 && state.Balance > 0 && !_warnedLowBalance)
 		{
-			Log($"[T:{tick}] ⚠ Low funds — ${state.Balance:N0} remaining");
+			Log($"[T:{tick}] ⚠ Pouco dinheiro — ${state.Balance:N0} restantes");
 			_warnedLowBalance = true;
 		}
 		if (state.Balance > 1000) _warnedLowBalance = false;
@@ -1416,7 +1416,7 @@ public partial class World : Node2D
 		// At capacity
 		if (state.MaxCapacity > 0 && state.Population >= state.MaxCapacity - 5 && !_loggedCapacity)
 		{
-			Log($"[T:{tick}] ⚡ At capacity — build more residential zones");
+			Log($"[T:{tick}] ⚡ Capacidade esgotada — crie mais áreas residenciais");
 			_loggedCapacity = true;
 		}
 		if (state.Population < state.MaxCapacity - 10) _loggedCapacity = false;
