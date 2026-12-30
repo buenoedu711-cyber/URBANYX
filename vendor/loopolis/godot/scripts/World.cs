@@ -170,6 +170,8 @@ public partial class World : Node2D
 
 	// Rectangle zone painting state
 	private bool _isRectPainting = false;
+	private int _activeTouchCount = 0;
+	private bool _multiTouchGesture = false;
 	private Vector2I _rectStart   = new(-1, -1);
 	private Vector2I _rectEnd     = new(-1, -1);
 
