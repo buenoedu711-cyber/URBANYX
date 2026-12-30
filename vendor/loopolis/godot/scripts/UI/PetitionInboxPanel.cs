@@ -113,7 +113,7 @@ public partial class PetitionInboxPanel : CanvasLayer
         var closeBtn = new Button();
         closeBtn.Text = "✕";
         closeBtn.FocusMode = Control.FocusModeEnum.None;
-        closeBtn.CustomMinimumSize = new Vector2(28, 28);
+        closeBtn.CustomMinimumSize = new Vector2(44, 44);
         closeBtn.AddThemeFontSizeOverride("font_size", 14);
         closeBtn.AddThemeColorOverride("font_color", GreyText);
         var closeBtnStyle = new StyleBoxFlat();
