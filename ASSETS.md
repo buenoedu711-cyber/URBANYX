@@ -1,20 +1,20 @@
 # Asset register
 
-No third-party assets have been imported yet.
+The detailed acquisition plan is maintained in [assets/ASSET_CATALOG.md](assets/ASSET_CATALOG.md).
+
+## Current status
+- Asset folder structure and catalog committed.
+- No third-party binary assets have been downloaded or integrated yet.
+- Primary visual source selected for acquisition review: Grab3D City Builder Pack (individual free CC0 models).
+- All assets must be checked for license, Godot 4.8 import, visual consistency and Android performance before integration.
 
 ## Acceptance checklist
 - [ ] Source URL and author recorded.
-- [ ] License allows commercial use in an Android game.
+- [ ] License allows commercial use and repository redistribution.
 - [ ] Attribution and redistribution requirements recorded.
-- [ ] Godot 4.8 import tested (prefer glTF 2.0, PNG, WAV/OGG).
+- [ ] Godot 4.8 import tested (prefer GLB, PNG, WAV/OGG).
 - [ ] Materials, texture resolution, LODs, collision, and mobile cost reviewed.
 - [ ] Visual consistency checked under the target camera and lighting.
+- [ ] Real Android performance checked.
 
-## Planned asset groups
-- Modern residential, commercial, civic, and industrial buildings.
-- Modular roads, intersections, sidewalks, markings, and street furniture.
-- Trees, parks, terrain materials, water, and sky/lighting.
-- Vehicles and pedestrians, with optimized LODs and animation.
-- UI icons, fonts, sound effects, and ambient audio.
-
-Never mark an asset as integrated until it is committed and tested in-engine.
+Never mark an asset as integrated until the actual file is committed and tested in-engine.
