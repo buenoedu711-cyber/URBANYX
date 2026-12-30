@@ -55,3 +55,5 @@ jobs:
             git commit -m "Render imported city buildings into transparent 2D sprites"
             git push
           fi
+
+# Re-run sprite rendering after Blender engine compatibility fix.
