@@ -22,10 +22,10 @@ public partial class Minimap : CanvasLayer
 {
     // ── Layout constants ───────────────────────────────────────────────────────
     private const int PanelMargin  = 8;    // px from viewport edge
-    private const int HeaderHeight = 20;   // px for the title bar
-    private const int MapDisplaySize = 128; // inner drawing area (square)
-    private const int PanelWidth  = MapDisplaySize + 8;  // 136px
-    private const int PanelHeight = HeaderHeight + MapDisplaySize + 8; // 156px
+    private const int HeaderHeight = 36;   // px for the title bar
+    private int _mapDisplaySize = 128; // responsive inner drawing area (square)
+    private int PanelWidth => _mapDisplaySize + 8;
+    private int PanelHeight => HeaderHeight + _mapDisplaySize + 8;
 
     // ── State ─────────────────────────────────────────────────────────────────
     private Camera? _camera;
@@ -110,7 +110,7 @@ public partial class Minimap : CanvasLayer
         toggleBtn.FocusMode   = Control.FocusModeEnum.None;
         toggleBtn.Text        = "M";
         toggleBtn.TooltipText = "Mostrar ou ocultar minimapa (M)";
-        toggleBtn.CustomMinimumSize = new Vector2(20, 20);
+        toggleBtn.CustomMinimumSize = new Vector2(40, 36);
         toggleBtn.AddThemeFontSizeOverride("font_size", 10);
         var btnNormal = new StyleBoxFlat();
         btnNormal.BgColor = new Color(0f, 0f, 0f, 0f);
@@ -126,13 +126,16 @@ public partial class Minimap : CanvasLayer
 
         // ── Map drawing control ───────────────────────────────────────────────
         _mapDraw = new MapDrawControl(this);
-        _mapDraw.CustomMinimumSize = new Vector2(MapDisplaySize, MapDisplaySize);
+        _mapDraw.CustomMinimumSize = new Vector2(_mapDisplaySize, _mapDisplaySize);
         _mapDraw.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _mapDraw.SizeFlagsVertical   = Control.SizeFlags.ExpandFill;
         // Capture mouse so clicks navigate the camera
         _mapDraw.MouseFilter = Control.MouseFilterEnum.Stop;
         _mapDraw.GuiInput += OnMapGuiInput;
         vbox.AddChild(_mapDraw);
+
+        GetWindow().SizeChanged += ApplyResponsiveLayout;
+        ApplyResponsiveLayout();
     }
 
     public override void _Process(double delta)
@@ -184,6 +187,25 @@ public partial class Minimap : CanvasLayer
 
     // ── Internal ───────────────────────────────────────────────────────────────
 
+    private void ApplyResponsiveLayout()
+    {
+        if (_panel == null || !GodotObject.IsInstanceValid(_panel)) return;
+        var viewport = GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f);
+        var nextMapSize = viewport.X < 700f || viewport.Y < 420f ? 88
+            : viewport.X < 1000f ? 104 : 128;
+        if (nextMapSize == _mapDisplaySize) return;
+
+        _mapDisplaySize = nextMapSize;
+        _panel.CustomMinimumSize = new Vector2(PanelWidth, PanelHeight);
+        _panel.OffsetLeft = -(PanelWidth + PanelMargin);
+        _panel.OffsetTop = -(PanelHeight + PanelMargin);
+        _panel.OffsetRight = -PanelMargin;
+        _panel.OffsetBottom = -PanelMargin;
+        _mapDraw.CustomMinimumSize = new Vector2(_mapDisplaySize, _mapDisplaySize);
+        RecalcTileDisplaySize();
+        _mapDraw.QueueRedraw();
+    }
+
     private void ToggleMapVisibility()
     {
         _visible = !_visible;
@@ -195,7 +217,7 @@ public partial class Minimap : CanvasLayer
         // Fit the larger dimension into MapDisplaySize px, keep aspect uniform
         var maxDim = Math.Max(_gridWidth, _gridHeight);
         if (maxDim <= 0) maxDim = 64;
-        _tileDisplaySize = (float)MapDisplaySize / maxDim;
+        _tileDisplaySize = (float)_mapDisplaySize / maxDim;
     }
 
     /// <summary>
@@ -204,11 +226,20 @@ public partial class Minimap : CanvasLayer
     private void OnMapGuiInput(InputEvent @event)
     {
         if (_camera == null || _grid == null) return;
-        if (@event is not InputEventMouseButton mb) return;
-        if (mb.ButtonIndex != MouseButton.Left || !mb.Pressed) return;
+        Vector2 clickPos;
+        if (@event is InputEventMouseButton mb)
+        {
+            if (mb.ButtonIndex != MouseButton.Left || !mb.Pressed) return;
+            clickPos = mb.Position;
+        }
+        else if (@event is InputEventScreenTouch touch)
+        {
+            if (!touch.Pressed) return;
+            clickPos = touch.Position;
+        }
+        else return;
 
-        // mb.Position is relative to _mapDraw's top-left corner
-        var clickPos = mb.Position;
+        // Input position is relative to _mapDraw's top-left corner.
         var tileX = (int)(clickPos.X / _tileDisplaySize);
         var tileY = (int)(clickPos.Y / _tileDisplaySize);
 
