@@ -1,5 +1,7 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace LoopolisGodot;
 
@@ -19,6 +21,9 @@ public partial class Camera : Camera2D
     private int     _mapHeight       = 32;
     private int     _tileSize        = TilemapRenderer.TileSize;
     private bool    _fitPending      = false; // deferred fit until after first process frame
+    private readonly Dictionary<int, Vector2> _touchPositions = new();
+    private float _lastTouchDistance = 0f;
+    private Vector2 _lastTouchCenter = Vector2.Zero;
 
     // ── Public API ─────────────────────────────────────────────────────────────
 
@@ -58,6 +63,47 @@ public partial class Camera : Camera2D
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        // Two-finger gestures are reserved for map navigation on touch devices.
+        // A single finger remains available for selecting and placing city tiles.
+        if (@event is InputEventScreenTouch touch)
+        {
+            if (touch.Pressed)
+            {
+                _touchPositions[touch.Index] = touch.Position;
+                if (_touchPositions.Count == 2)
+                {
+                    var points = _touchPositions.Values.ToArray();
+                    _lastTouchCenter = (points[0] + points[1]) * 0.5f;
+                    _lastTouchDistance = points[0].DistanceTo(points[1]);
+                }
+            }
+            else
+            {
+                _touchPositions.Remove(touch.Index);
+                if (_touchPositions.Count < 2)
+                    _lastTouchDistance = 0f;
+            }
+        }
+        else if (@event is InputEventScreenDrag drag && _touchPositions.ContainsKey(drag.Index))
+        {
+            _touchPositions[drag.Index] = drag.Position;
+            if (_touchPositions.Count >= 2)
+            {
+                var points = _touchPositions.Values.ToArray();
+                var center = (points[0] + points[1]) * 0.5f;
+                var distance = points[0].DistanceTo(points[1]);
+                var centerDelta = center - _lastTouchCenter;
+
+                Position -= centerDelta / Zoom.X;
+                if (_lastTouchDistance > 1f && distance > 1f)
+                    ZoomTowardCursor(center, distance / _lastTouchDistance);
+
+                _lastTouchCenter = center;
+                _lastTouchDistance = distance;
+                GetViewport().SetInputAsHandled();
+            }
+        }
+
         if (@event is InputEventMouseButton mb)
         {
             // ── Drag start/stop ──────────────────────────────────────────────
