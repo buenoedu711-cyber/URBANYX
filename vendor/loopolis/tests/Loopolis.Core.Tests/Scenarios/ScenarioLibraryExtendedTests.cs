@@ -10,6 +10,26 @@ namespace Loopolis.Core.Tests.Scenarios;
 [TestFixture]
 public class ScenarioLibraryExtendedTests
 {
+    [Test]
+    public void UrbanyxScenario_StartsWithLimitedFundsAndLargeMap()
+    {
+        var scenario = ScenarioLibrary.Find("urbanyx");
+        Assert.That(scenario, Is.Not.Null);
+        Assert.That(scenario!.MapWidth, Is.EqualTo(64));
+        Assert.That(scenario.MapHeight, Is.EqualTo(64));
+        Assert.That(scenario.StartingBalance, Is.EqualTo(3_500));
+        Assert.That(scenario.TickLimit, Is.EqualTo(0));
+        Assert.That(scenario.Goal.TargetPopulation, Is.EqualTo(100_000));
+    }
+
+    [Test]
+    public void UrbanyxScenario_DoesNotReplaceOriginalScenarios()
+    {
+        Assert.That(ScenarioLibrary.Find("tutorial"), Is.Not.Null);
+        Assert.That(ScenarioLibrary.Find("fresh_start"), Is.Not.Null);
+        Assert.That(ScenarioLibrary.Find("island_chain"), Is.Not.Null);
+        Assert.That(ScenarioLibrary.Find("urbanyx"), Is.Not.Null);
+    }
     // ── Scenario count ────────────────────────────────────────────────────────
 
     [Test]
