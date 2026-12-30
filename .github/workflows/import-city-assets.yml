@@ -1,0 +1,71 @@
+name: Import CC0 city asset library
+
+on:
+  push:
+    branches: [loopolis-full-migration]
+    paths:
+      - '.github/workflows/import-city-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-city-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: loopolis-full-migration
+          fetch-depth: 0
+
+      - name: Download the original CC0 city kit
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/city-kit
+          curl -L --fail --retry 3 https://codeload.github.com/kayquer/kit-cidade-lowpoly/zip/refs/heads/main -o /tmp/city-kit/source.zip
+          unzip -q /tmp/city-kit/source.zip -d /tmp/city-kit
+          SOURCE_DIR="$(find /tmp/city-kit -mindepth 1 -maxdepth 1 -type d -name 'kit-cidade-lowpoly-*' | head -n 1)"
+          test -n "$SOURCE_DIR"
+          test -f "$SOURCE_DIR/LICENSE"
+          test -f "$SOURCE_DIR/models/catalogo.json"
+          MODEL_COUNT="$(find "$SOURCE_DIR/models" -type f -name '*.glb' | wc -l)"
+          test "$MODEL_COUNT" -ge 200
+          echo "Verified $MODEL_COUNT original GLB models."
+
+          DEST="vendor/loopolis/godot/assets/low_poly_city_kit"
+          mkdir -p "$DEST"
+          rm -rf "$DEST/models"
+          cp -R "$SOURCE_DIR/models" "$DEST/models"
+          cp "$SOURCE_DIR/LICENSE" "$DEST/LICENSE"
+          cp "$SOURCE_DIR/CITATION.cff" "$DEST/CITATION.cff"
+          cp "$SOURCE_DIR/README.md" "$DEST/README_SOURCE.md"
+          cat > "$DEST/ASSET_SOURCE.md" <<'EOF'
+          # Low Poly City Kit — URBANYX asset source
+
+          Original source: https://github.com/kayquer/kit-cidade-lowpoly
+          Author: Kayque Rotondo (kkyqr)
+          License: CC0 1.0 Universal (public domain dedication)
+          Imported content: original GLB models, model catalog, license and source documentation.
+          Formats: glTF 2.0 binary (.glb).
+          Compatibility: Godot 4 supports direct GLB import.
+          Intended use: visual asset library for URBANYX; model-to-gameplay mapping and rendering integration are validated separately.
+
+          The source license and citation are preserved alongside the downloaded files.
+          EOF
+
+          echo "Imported $(find "$DEST/models" -type f -name '*.glb' | wc -l) GLB files."
+          du -sh "$DEST"
+
+      - name: Commit downloaded CC0 assets
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/loopolis/godot/assets/low_poly_city_kit
+          if git diff --cached --quiet; then
+            echo "Asset library is already up to date."
+          else
+            git commit -m "Import CC0 Brazilian low-poly city asset library"
+            git push origin HEAD:loopolis-full-migration
+          fi
