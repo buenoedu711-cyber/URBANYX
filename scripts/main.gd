@@ -15,9 +15,7 @@ const HATCHBACK := "res://assets/vehicles/hatchback.glb"
 const BUS_STOP := "res://assets/props/bus-stop-shelter.glb"
 const BENCH := "res://assets/props/concrete-block-bench.glb"
 const PLANTER := "res://assets/props/concrete-street-planter.glb"
-const SIDEWALK := "res://assets/roads/sidewalk-with-curb.glb"
 const T_JUNCTION := "res://assets/roads/road-t-junction.glb"
-const PLANE_TREE := "res://assets/nature/plane-tree-lod2.glb"
 const LINDEN_TREE := "res://assets/nature/linden-street-tree.glb"
 const MAPLE_TREE := "res://assets/nature/maple-street-tree.glb"
 const GRASS_VARIATION := "res://assets/nature/grass-clump-variation-set.glb"
@@ -71,7 +69,6 @@ func _build_roads() -> void:
 				_add_asset(T_JUNCTION, Vector3(x, 0.02, z))
 			else:
 				_add_asset(ROAD, Vector3(x, 0.02, z), 0.0)
-			# Road tile already includes matching sidewalks and curbs.
 	for x in nodes:
 		for z in [-2.0 * GRID, -GRID, GRID, 2.0 * GRID]:
 			_add_asset(ROAD, Vector3(x, 0.02, z), PI * 0.5)
@@ -90,20 +87,20 @@ func _place_city_assets() -> void:
 
 	_add_asset(BUS, Vector3(-GRID, 0.05, 0.0), PI * 0.5)
 	_add_asset(HATCHBACK, Vector3(GRID, 0.05, 0.0), -PI * 0.5)
-	# New PBR street furniture from CC0 downloads.
 	_add_asset(BUS_STOP, Vector3(-GRID, 0.0, 7.0), PI * 0.5)
 	_add_asset(BENCH, Vector3(BLOCK_STEP * 0.5 + 5.0, 0.0, -BLOCK_STEP * 0.5 + 6.0), -PI * 0.25)
 	_add_asset(PLANTER, Vector3(-BLOCK_STEP * 0.5 + 6.0, 0.0, BLOCK_STEP * 0.5 + 6.0))
-	# Broadleaf trees from CC0 models.
+
+	# Broadleaf tree models compatible with Godot's built-in glTF importer.
 	_add_asset(LINDEN_TREE, Vector3(20.0, 0.0, -24.0))
 	_add_asset(LINDEN_TREE, Vector3(27.0, 0.0, -20.0))
 	_add_asset(MAPLE_TREE, Vector3(13.0, 0.0, -18.0))
 	_add_asset(MAPLE_TREE, Vector3(-25.0, 0.0, 24.0))
-	_add_asset(PLANE_TREE, Vector3(-18.0, 0.0, 25.0))
-	_add_asset(PLANE_TREE, Vector3(-28.0, 0.0, 18.0))
-	_add_asset(PLANE_TREE, Vector3(23.0, 0.0, 24.0))
-	_add_asset(PLANE_TREE, Vector3(29.0, 0.0, 17.0))
-	# Small landscaping clusters keep green spaces varied without tree-like props.
+	_add_asset(LINDEN_TREE, Vector3(-18.0, 0.0, 25.0))
+	_add_asset(LINDEN_TREE, Vector3(-28.0, 0.0, 18.0))
+	_add_asset(MAPLE_TREE, Vector3(23.0, 0.0, 24.0))
+	_add_asset(MAPLE_TREE, Vector3(29.0, 0.0, 17.0))
+
 	_add_asset(GRASS_VARIATION, Vector3(18.0, 0.0, -29.0), 0.3)
 	_add_asset(GRASS_VARIATION, Vector3(25.0, 0.0, -27.0), 1.1)
 	_add_asset(GRASS_VARIATION, Vector3(13.0, 0.0, -22.0), 2.0)
