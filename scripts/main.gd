@@ -132,15 +132,13 @@ func _build_asphalt_parking_pad() -> void:
 	add_child(pad)
 
 func _add_asset(asset_path: String, world_position: Vector3, yaw: float = 0.0) -> void:
-	var gltf := GLTFDocument.new()
-	var state := GLTFState.new()
-	var error := gltf.append_from_file(asset_path, state)
-	if error != OK:
-		push_error("URBANYX: failed to load GLB: %s (error %s)" % [asset_path, error])
+	var packed := load(asset_path) as PackedScene
+	if packed == null:
+		push_error("URBANYX: Godot could not import asset: %s" % asset_path)
 		return
-	var instance := gltf.generate_scene(state)
+	var instance := packed.instantiate()
 	if instance == null:
-		push_error("URBANYX: failed to generate scene from GLB: %s" % asset_path)
+		push_error("URBANYX: failed to instantiate asset: %s" % asset_path)
 		return
 	instance.position = world_position
 	instance.rotation.y = yaw
