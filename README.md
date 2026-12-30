@@ -18,8 +18,9 @@ Godot 4.8 stable is the initial production baseline. Development releases are no
 ## Milestones
 1. Repository and automated project validation.
 2. Asset pipeline and visual target scene.
-3. Playable city-building slice: camera, terrain, roads, grid snapping and building placement.
-4. Traffic, zoning, economy, services and progression.
-5. Save/load, mobile UX, optimization and Android release validation.
+3. First assembled district using imported roads, buildings, park, plaza and vehicles; visual and Android testing still pending.
+4. Playable city-building slice: camera, terrain, roads, grid snapping and building placement.
+5. Traffic, zoning, economy, services and progression.
+6. Save/load, mobile UX, optimization and Android release validation.
 
 No asset or feature is considered integrated until it is committed and tested.
