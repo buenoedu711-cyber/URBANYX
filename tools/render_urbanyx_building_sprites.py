@@ -1,0 +1,117 @@
+import bpy
+import json
+import math
+import os
+import sys
+from mathutils import Vector
+
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+root = os.path.abspath(args[0] if args else os.getcwd())
+godot_root = os.path.join(root, "vendor", "loopolis", "godot")
+asset_root = os.path.join(godot_root, "assets", "low_poly_city_kit")
+manifest_path = os.path.join(asset_root, "urbanyx_asset_manifest.json")
+output_dir = os.path.join(asset_root, "sprites")
+os.makedirs(output_dir, exist_ok=True)
+
+with open(manifest_path, "r", encoding="utf-8") as f:
+    manifest = json.load(f)
+models = manifest.get("building_models", {})
+rendered = 0
+failed = []
+
+def clear_scene():
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
+    for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.cameras, bpy.data.lights):
+        for datablock in list(datablocks):
+            if datablock.users == 0:
+                datablocks.remove(datablock)
+
+def look_at(obj, target):
+    obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
+
+for type_id, relative_path in models.items():
+    source = os.path.join(asset_root, "models", relative_path)
+    destination = os.path.join(output_dir, type_id + ".png")
+    if not os.path.isfile(source):
+        failed.append(type_id + ": missing " + relative_path)
+        continue
+    try:
+        clear_scene()
+        bpy.ops.import_scene.gltf(filepath=source)
+        meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+        if not meshes:
+            raise RuntimeError("GLB contains no mesh objects")
+
+        points = []
+        for obj in meshes:
+            points.extend([obj.matrix_world @ Vector(corner) for corner in obj.bound_box])
+        minimum = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
+        maximum = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
+        center = (minimum + maximum) * 0.5
+        extent = maximum - minimum
+        max_extent = max(extent.x, extent.y, extent.z, 0.5)
+
+        scene = bpy.context.scene
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+        scene.render.resolution_x = 512
+        scene.render.resolution_y = 512
+        scene.render.resolution_percentage = 100
+        scene.render.image_settings.file_format = "PNG"
+        scene.render.image_settings.color_mode = "RGBA"
+        scene.render.film_transparent = True
+        scene.render.resolution_percentage = 100
+        scene.view_settings.view_transform = "Standard"
+        scene.view_settings.look = "Medium High Contrast"
+        scene.view_settings.exposure = 0
+        scene.view_settings.gamma = 1
+
+        world = bpy.data.worlds.new("URBANYX transparent studio")
+        scene.world = world
+        world.use_nodes = True
+        world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.65, 0.70, 0.78, 1)
+        world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.45
+
+        camera_data = bpy.data.cameras.new("URBANYX orthographic camera")
+        camera = bpy.data.objects.new("URBANYX orthographic camera", camera_data)
+        scene.collection.objects.link(camera)
+        camera.location = center + Vector((1.8, -2.6, 2.4)).normalized() * max_extent * 3.5
+        look_at(camera, center)
+        camera.data.type = "ORTHO"
+        camera.data.ortho_scale = max_extent * 1.85
+        camera.data.lens = 50
+        scene.camera = camera
+
+        light_data = bpy.data.lights.new("Large soft key", "AREA")
+        light = bpy.data.objects.new("Large soft key", light_data)
+        scene.collection.objects.link(light)
+        light.location = center + Vector((-3, -4, 7)) * max_extent
+        light.data.energy = 1800
+        light.data.shape = "DISK"
+        light.data.size = max_extent * 4
+        look_at(light, center)
+
+        fill_data = bpy.data.lights.new("Soft fill", "AREA")
+        fill = bpy.data.objects.new("Soft fill", fill_data)
+        scene.collection.objects.link(fill)
+        fill.location = center + Vector((4, 2, 3)) * max_extent
+        fill.data.energy = 650
+        fill.data.size = max_extent * 3
+        look_at(fill, center)
+
+        scene.render.filepath = destination
+        bpy.ops.render.render(write_still=True)
+        if not os.path.isfile(destination) or os.path.getsize(destination) < 1000:
+            raise RuntimeError("render output missing or unexpectedly small")
+        rendered += 1
+        print("URBANYX_SPRITE_OK", type_id, os.path.getsize(destination))
+    except Exception as exc:
+        failed.append(type_id + ": " + str(exc))
+        print("URBANYX_SPRITE_FAILED", type_id, repr(exc))
+
+print("URBANYX_SPRITES_RENDERED", rendered)
+print("URBANYX_SPRITES_FAILED", len(failed))
+for item in failed:
+    print("URBANYX_SPRITE_ERROR", item)
+if rendered < 1:
+    raise SystemExit("No building sprites were rendered")
