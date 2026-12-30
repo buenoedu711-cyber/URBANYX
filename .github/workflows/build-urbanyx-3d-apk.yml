@@ -72,6 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           "$GODOT_BIN" --headless --editor --path . --import
+          mkdir -p build
           "$GODOT_BIN" --headless --path . --export-debug Android build/URBANYX-3D-debug.apk
           test -s build/URBANYX-3D-debug.apk
 
