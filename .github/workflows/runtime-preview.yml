@@ -27,6 +27,10 @@ jobs:
       - name: Remove unsupported source-only Blender file
         run: rm -f assets/materials/asphalt001/Asphalt001_1K-JPG.blend
 
+      - name: Import project assets with Godot
+        run: |
+          godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --import --path . --quit
+
       - name: Launch the actual game and capture its window
         run: |
           mkdir -p artifacts
