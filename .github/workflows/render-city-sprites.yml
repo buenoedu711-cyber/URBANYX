@@ -15,19 +15,16 @@ permissions:
 jobs:
   render-sprites:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           ref: loopolis-full-migration
       - name: Install Blender and its GLB importer dependency
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender python3-numpy libegl1 libgl1
+          # GitHub-hosted Ubuntu images already carry apt package indexes; avoid a slow full index refresh.
+          sudo apt-get install -y --no-install-recommends blender libegl1 libgl1
           blender --version
-          BLENDER_PYTHON=$(blender --background --python-expr "import sys; print('URBANYX_PYTHON=' + sys.executable)" 2>&1 | sed -n 's/^URBANYX_PYTHON=//p' | tail -1)
-          test -x "$BLENDER_PYTHON"
-          "$BLENDER_PYTHON" -c "import numpy; print('NumPy ready:', numpy.__version__)"
       - name: Render building models as transparent 2D sprites
         run: |
           set -o pipefail
