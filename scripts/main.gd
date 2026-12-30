@@ -1,149 +1,209 @@
 extends Node3D
 
-const GRID := 11.8
-const BLOCK_STEP := GRID * 3.0
-const ROAD := "res://assets/roads/road-segment-straight.glb"
-const CROSS := "res://assets/roads/road-intersection-4way.glb"
 const CITY_HALL := "res://assets/buildings/city-hall-light.glb"
-const SHOP := "res://assets/buildings/corner-shop-light.glb"
-const PLAZA := "res://assets/props/city-plaza-light.glb"
-const PARK := "res://assets/props/city-park.glb"
-const STREET_LIGHT := "res://assets/props/street-light.glb"
-const TRAFFIC_LIGHT := "res://assets/props/traffic-light.glb"
-const BUS := "res://assets/vehicles/city-bus.glb"
-const HATCHBACK := "res://assets/vehicles/hatchback.glb"
-const BUS_STOP := "res://assets/props/bus-stop-shelter.glb"
-const BENCH := "res://assets/props/concrete-block-bench.glb"
-const PLANTER := "res://assets/props/concrete-street-planter.glb"
-const T_JUNCTION := "res://assets/roads/road-t-junction.glb"
-const LINDEN_TREE := "res://assets/nature/linden-street-tree.glb"
-const MAPLE_TREE := "res://assets/nature/maple-street-tree.glb"
-const GRASS_VARIATION := "res://assets/nature/grass-clump-variation-set.glb"
-const ORNAMENTAL_GRASS := "res://assets/nature/ornamental-grass-clump.glb"
+const ROAD := "res://assets/roads/road-segment-straight.glb"
+
+var money := 5000
+var xp := 0
+var level := 1
+var city_hall_built := false
+var road_count := 0
+var hud_label: Label
+var build_menu: PanelContainer
+var message_label: Label
 
 func _ready() -> void:
 	_setup_environment()
 	_build_ground()
-	_build_roads()
-	_place_city_assets()
 	_setup_camera()
-	print("URBANYX: first city district loaded.")
+	_create_mobile_hud()
+	_update_hud()
+	print("URBANYX: new city ready — empty land, $5000, level 1.")
 
 func _setup_environment() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("#31536d")
-	sky_material.sky_horizon_color = Color("#b9c9c4")
-	sky_material.ground_bottom_color = Color("#52665a")
-	sky_material.ground_horizon_color = Color("#b9c9c4")
+	sky_material.sky_top_color = Color("#45647b")
+	sky_material.sky_horizon_color = Color("#b8c7c1")
+	sky_material.ground_bottom_color = Color("#53665b")
+	sky_material.ground_horizon_color = Color("#9eafa5")
 	sky.sky_material = sky_material
 	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_sky_contribution = 0.35
-	environment.ambient_light_color = Color("#71859a")
-	environment.ambient_light_energy = 0.55
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("#82918a")
+	environment.ambient_light_energy = 0.32
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	$WorldEnvironment.environment = environment
 
 func _build_ground() -> void:
 	var ground := MeshInstance3D.new()
 	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(150.0, 150.0)
+	mesh.size = Vector2(220.0, 220.0)
+	mesh.subdivide_width = 80
+	mesh.subdivide_depth = 80
 	ground.mesh = mesh
 	ground.position.y = -0.12
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#66815f")
+	material.albedo_color = Color("#64845b")
 	material.roughness = 1.0
 	ground.material_override = material
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ground)
 
-func _build_roads() -> void:
-	var nodes := [-BLOCK_STEP, 0.0, BLOCK_STEP]
-	for x in nodes:
-		for z in nodes:
-			_add_asset(CROSS, Vector3(x, 0.02, z))
-	for z in nodes:
-		for x in [-2.0 * GRID, -GRID, GRID, 2.0 * GRID]:
-			if x == GRID and z == 0.0:
-				_add_asset(T_JUNCTION, Vector3(x, 0.02, z))
-			else:
-				_add_asset(ROAD, Vector3(x, 0.02, z), 0.0)
-	for x in nodes:
-		for z in [-2.0 * GRID, -GRID, GRID, 2.0 * GRID]:
-			_add_asset(ROAD, Vector3(x, 0.02, z), PI * 0.5)
-
-func _place_city_assets() -> void:
-	_add_asset(CITY_HALL, Vector3(-BLOCK_STEP * 0.5, 0.0, -BLOCK_STEP * 0.5))
-	_add_asset(PARK, Vector3(BLOCK_STEP * 0.5, 0.0, -BLOCK_STEP * 0.5))
-	_add_asset(PLAZA, Vector3(-BLOCK_STEP * 0.5, 0.0, BLOCK_STEP * 0.5))
-	_add_asset(SHOP, Vector3(BLOCK_STEP * 0.5, 0.0, BLOCK_STEP * 0.5))
-
-	for x in [-BLOCK_STEP, 0.0, BLOCK_STEP]:
-		_add_asset(STREET_LIGHT, Vector3(x + 5.0, 0.0, 5.0))
-		_add_asset(STREET_LIGHT, Vector3(x - 5.0, 0.0, -5.0))
-	_add_asset(TRAFFIC_LIGHT, Vector3(5.5, 0.0, 5.5))
-	_add_asset(TRAFFIC_LIGHT, Vector3(-5.5, 0.0, -5.5))
-
-	_add_asset(BUS, Vector3(-GRID, 0.05, 0.0), PI * 0.5)
-	_add_asset(HATCHBACK, Vector3(GRID, 0.05, 0.0), -PI * 0.5)
-	_add_asset(BUS_STOP, Vector3(-GRID, 0.0, 7.0), PI * 0.5)
-	_add_asset(BENCH, Vector3(BLOCK_STEP * 0.5 + 5.0, 0.0, -BLOCK_STEP * 0.5 + 6.0), -PI * 0.25)
-	_add_asset(PLANTER, Vector3(-BLOCK_STEP * 0.5 + 6.0, 0.0, BLOCK_STEP * 0.5 + 6.0))
-
-	# Broadleaf tree models compatible with Godot's built-in glTF importer.
-	_add_asset(LINDEN_TREE, Vector3(20.0, 0.0, -24.0))
-	_add_asset(LINDEN_TREE, Vector3(27.0, 0.0, -20.0))
-	_add_asset(MAPLE_TREE, Vector3(13.0, 0.0, -18.0))
-	_add_asset(MAPLE_TREE, Vector3(-25.0, 0.0, 24.0))
-	_add_asset(LINDEN_TREE, Vector3(-18.0, 0.0, 25.0))
-	_add_asset(LINDEN_TREE, Vector3(-28.0, 0.0, 18.0))
-	_add_asset(MAPLE_TREE, Vector3(23.0, 0.0, 24.0))
-	_add_asset(MAPLE_TREE, Vector3(29.0, 0.0, 17.0))
-
-	_add_asset(GRASS_VARIATION, Vector3(18.0, 0.0, -29.0), 0.3)
-	_add_asset(GRASS_VARIATION, Vector3(25.0, 0.0, -27.0), 1.1)
-	_add_asset(GRASS_VARIATION, Vector3(13.0, 0.0, -22.0), 2.0)
-	_add_asset(GRASS_VARIATION, Vector3(-28.0, 0.0, 27.0), 0.7)
-	_add_asset(GRASS_VARIATION, Vector3(-18.0, 0.0, 28.0), 1.8)
-	_add_asset(ORNAMENTAL_GRASS, Vector3(29.0, 0.0, -27.0), 0.4)
-	_add_asset(ORNAMENTAL_GRASS, Vector3(10.0, 0.0, -27.0), 1.4)
-	_add_asset(ORNAMENTAL_GRASS, Vector3(-30.0, 0.0, 22.0), 0.9)
-	_add_asset(ORNAMENTAL_GRASS, Vector3(-15.0, 0.0, 29.0), 2.2)
-	_build_asphalt_parking_pad()
-
-func _build_asphalt_parking_pad() -> void:
-	var pad := MeshInstance3D.new()
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(15.0, 9.0)
-	pad.mesh = mesh
-	pad.position = Vector3(24.0, -0.035, 29.0)
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = load("res://assets/materials/asphalt001/Asphalt001_1K-JPG_Color.jpg")
-	material.roughness_texture = load("res://assets/materials/asphalt001/Asphalt001_1K-JPG_Roughness.jpg")
-	material.normal_enabled = true
-	material.normal_texture = load("res://assets/materials/asphalt001/Asphalt001_1K-JPG_NormalGL.jpg")
-	material.uv1_scale = Vector3(4.0, 3.0, 1.0)
-	material.roughness = 1.0
-	pad.material_override = material
-	add_child(pad)
-
-func _add_asset(asset_path: String, world_position: Vector3, yaw: float = 0.0) -> void:
-	var packed := load(asset_path) as PackedScene
-	if packed == null:
-		push_error("URBANYX: Godot could not import asset: %s" % asset_path)
-		return
-	var instance := packed.instantiate()
-	if instance == null:
-		push_error("URBANYX: failed to instantiate asset: %s" % asset_path)
-		return
-	instance.position = world_position
-	instance.rotation.y = yaw
-	add_child(instance)
-
 func _setup_camera() -> void:
-	$CameraRig.position = Vector3(0.0, 62.0, 76.0)
+	$CameraRig.position = Vector3(0.0, 92.0, 112.0)
 	$CameraRig.rotation_degrees = Vector3(-39.0, 0.0, 0.0)
 	$CameraRig/Camera3D.fov = 48.0
+
+func _create_mobile_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(root)
+
+	var top := PanelContainer.new()
+	top.anchor_left = 0.02
+	top.anchor_top = 0.025
+	top.anchor_right = 0.98
+	top.anchor_bottom = 0.14
+	top.add_theme_stylebox_override("panel", _panel_style(Color("#172b32"), 0.94))
+	root.add_child(top)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	top.add_child(row)
+	hud_label = Label.new()
+	hud_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud_label.add_theme_font_size_override("font_size", 22)
+	row.add_child(hud_label)
+	var build_button := _make_button("CONSTRUIR", Color("#e4a83d"))
+	build_button.pressed.connect(_toggle_build_menu)
+	row.add_child(build_button)
+
+	build_menu = PanelContainer.new()
+	build_menu.anchor_left = 0.02
+	build_menu.anchor_top = 0.17
+	build_menu.anchor_right = 0.36
+	build_menu.anchor_bottom = 0.55
+	build_menu.add_theme_stylebox_override("panel", _panel_style(Color("#172b32"), 0.97))
+	root.add_child(build_menu)
+	var menu_column := VBoxContainer.new()
+	menu_column.add_theme_constant_override("separation", 12)
+	build_menu.add_child(menu_column)
+	var menu_title := Label.new()
+	menu_title.text = "PRIMEIRAS CONSTRUÇÕES"
+	menu_title.add_theme_font_size_override("font_size", 19)
+	menu_column.add_child(menu_title)
+	var hall_button := _make_button("Prefeitura  •  $1.200", Color("#d69a36"))
+	hall_button.pressed.connect(_build_city_hall)
+	menu_column.add_child(hall_button)
+	var road_button := _make_button("Estrada  •  $100", Color("#668a9a"))
+	road_button.pressed.connect(_build_road)
+	menu_column.add_child(road_button)
+	build_menu.visible = false
+
+	message_label = Label.new()
+	message_label.anchor_left = 0.02
+	message_label.anchor_top = 0.88
+	message_label.anchor_right = 0.75
+	message_label.anchor_bottom = 0.96
+	message_label.add_theme_font_size_override("font_size", 20)
+	message_label.add_theme_color_override("font_color", Color("#ffffff"))
+	message_label.text = "Um novo território espera por você. Construa sua cidade do zero!"
+	root.add_child(message_label)
+
+func _panel_style(color: Color, alpha: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(color.r, color.g, color.b, alpha)
+	style.corner_radius_top_left = 14
+	style.corner_radius_top_right = 14
+	style.corner_radius_bottom_left = 14
+	style.corner_radius_bottom_right = 14
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	return style
+
+func _make_button(caption: String, color: Color) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(0, 54)
+	button.add_theme_font_size_override("font_size", 18)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = color
+	normal.corner_radius_top_left = 10
+	normal.corner_radius_top_right = 10
+	normal.corner_radius_bottom_left = 10
+	normal.corner_radius_bottom_right = 10
+	normal.content_margin_left = 12
+	normal.content_margin_right = 12
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", normal)
+	button.add_theme_stylebox_override("pressed", normal)
+	button.add_theme_color_override("font_color", Color("#17232a"))
+	return button
+
+func _toggle_build_menu() -> void:
+	build_menu.visible = not build_menu.visible
+
+func _build_city_hall() -> void:
+	if city_hall_built:
+		message_label.text = "A prefeitura já foi construída."
+		return
+	if money < 1200:
+		message_label.text = "Dinheiro insuficiente para construir a prefeitura."
+		return
+	if _add_asset(CITY_HALL, Vector3.ZERO):
+		city_hall_built = true
+		money -= 1200
+		xp += 50
+		message_label.text = "Prefeitura construída! Sua cidade começou a existir."
+		_check_level()
+		_update_hud()
+		build_menu.visible = false
+
+func _build_road() -> void:
+	if not city_hall_built:
+		message_label.text = "Construa a prefeitura primeiro para liberar as estradas."
+		return
+	if money < 100:
+		message_label.text = "Dinheiro insuficiente para construir uma estrada."
+		return
+	var road_position := Vector3(0.0, 0.02, 13.0 + float(road_count) * 11.8)
+	if _add_asset(ROAD, road_position):
+		road_count += 1
+		money -= 100
+		xp += 10
+		message_label.text = "Estrada construída! +10 XP."
+		_check_level()
+		_update_hud()
+
+func _add_asset(asset_path: String, world_position: Vector3) -> bool:
+	var packed := load(asset_path) as PackedScene
+	if packed == null:
+		push_error("URBANYX: asset unavailable: %s" % asset_path)
+		message_label.text = "Não foi possível carregar este edifício."
+		return false
+	var instance := packed.instantiate()
+	if instance == null:
+		return false
+	instance.position = world_position
+	add_child(instance)
+	return true
+
+func _check_level() -> void:
+	var next_level_xp := level * 100
+	while xp >= next_level_xp:
+		level += 1
+		money += 500
+		message_label.text = "NÍVEL %d! Você recebeu $500 de recompensa." % level
+		next_level_xp = level * 100
+
+func _update_hud() -> void:
+	if hud_label:
+		hud_label.text = "URBANYX     NÍVEL %d     XP %d     DINHEIRO  $%d" % [level, xp, money]
