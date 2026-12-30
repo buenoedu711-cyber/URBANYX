@@ -154,6 +154,23 @@ public class MilestoneSystemTests
     }
 
     [Test]
+    public void Milestones_GrantXpAndAdvanceLevels()
+    {
+        Assert.That(_milestones.Level, Is.EqualTo(1));
+        _milestones.AddExperience(50);
+        Assert.That(_milestones.Level, Is.EqualTo(1));
+
+        _milestones.Check(population: 500, balance: 5_000, netPerTick: 10, tick: 10);
+        Assert.That(_milestones.ExperiencePoints, Is.EqualTo(150));
+        Assert.That(_milestones.Level, Is.EqualTo(2));
+
+        _milestones.Check(population: 5_000, balance: 10_000, netPerTick: 50, tick: 20);
+        Assert.That(_milestones.ExperiencePoints, Is.EqualTo(400));
+        Assert.That(_milestones.Level, Is.EqualTo(3));
+        Assert.That(_milestones.ExperienceForNextLevel, Is.EqualTo(850));
+    }
+
+    [Test]
     public void NuclearPlant_UnlocksAtTownPopulation()
     {
         var locked = _milestones.CanPlace(ZoneType.NuclearPlant, 499);
