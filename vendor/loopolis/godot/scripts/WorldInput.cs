@@ -122,6 +122,50 @@ public partial class World : Node2D
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
+		// Native single-finger touch handling for Android. UI controls consume their
+		// own touches; touches reaching this node are world interactions.
+		if (@event is InputEventScreenTouch touch)
+		{
+			if (touch.Pressed)
+			{
+				var tile = GetTileAtScreenPosition(touch.Position);
+				if (UpgradeToolActive)
+				{
+					HandlePlaceTile(tile);
+					GetViewport().SetInputAsHandled();
+					return;
+				}
+
+				var noToolActive = string.IsNullOrEmpty(_toolbar.SelectedZone) || _toolbar.SelectedZone == "Empty";
+				if (noToolActive && HandleBuildingInfoClick(tile))
+				{
+					GetViewport().SetInputAsHandled();
+					return;
+				}
+
+				_rectStart = tile;
+				_rectEnd = tile;
+				_isRectPainting = true;
+				var (start, end) = ConstrainToLineIfRoad(_rectStart, _rectEnd);
+				_renderer.SetRectPreview(start, end, GetZonePreviewColor());
+				GetViewport().SetInputAsHandled();
+			}
+			else if (_isRectPainting)
+			{
+				_rectEnd = GetTileAtScreenPosition(touch.Position);
+				CommitTouchPlacement();
+				GetViewport().SetInputAsHandled();
+			}
+		}
+
+		if (@event is InputEventScreenDrag touchDrag && _isRectPainting)
+		{
+			_rectEnd = GetTileAtScreenPosition(touchDrag.Position);
+			var (start, end) = ConstrainToLineIfRoad(_rectStart, _rectEnd);
+			_renderer.SetRectPreview(start, end, GetZonePreviewColor());
+			GetViewport().SetInputAsHandled();
+		}
+
 		if (@event is InputEventMouseButton mb)
 		{
 			if (mb.ButtonIndex == MouseButton.Left)
@@ -441,6 +485,28 @@ public partial class World : Node2D
 	}
 
 	// ── Click/drag-to-place ────────────────────────────────────────────────
+
+	private Vector2I GetTileAtScreenPosition(Vector2 screenPosition)
+	{
+		var localPos = _renderer.GetGlobalTransformWithCanvas().AffineInverse() * screenPosition;
+		return new Vector2I(
+			(int)(localPos.X / TilemapRenderer.TileSize),
+			(int)(localPos.Y / TilemapRenderer.TileSize));
+	}
+
+	private void CommitTouchPlacement()
+	{
+		_isRectPainting = false;
+		_renderer.ClearRectPreview();
+		var (start, end) = ConstrainToLineIfRoad(_rectStart, _rectEnd);
+		var minX = System.Math.Min(start.X, end.X);
+		var maxX = System.Math.Max(start.X, end.X);
+		var minY = System.Math.Min(start.Y, end.Y);
+		var maxY = System.Math.Max(start.Y, end.Y);
+		for (var ty = minY; ty <= maxY; ty++)
+		for (var tx = minX; tx <= maxX; tx++)
+			HandlePlaceTile(new Vector2I(tx, ty));
+	}
 
 	/// <summary>Returns the tile coordinate currently under the mouse cursor.</summary>
 	private Vector2I GetTileUnderMouse()
