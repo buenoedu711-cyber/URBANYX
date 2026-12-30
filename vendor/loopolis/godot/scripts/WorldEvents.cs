@@ -127,7 +127,7 @@ public partial class World : Node2D
 		else if (result.StartsWith("err:"))
 		{
 			var reason = result.Length > 4 ? result[4..] : "Erro desconhecido";
-			_toastSystem.AddToast($"Can't upgrade: {reason}", new Color(0.8f, 0.5f, 0.2f), 4f);
+			_toastSystem.AddToast($"Não foi possível melhorar: {reason}", new Color(0.8f, 0.5f, 0.2f), 4f);
 		}
 	}
 
@@ -411,8 +411,8 @@ public partial class World : Node2D
 				// Look up full text from active petitions list for context
 				var petition = state.ActivePetitions?.FirstOrDefault(p => p.DistrictName == district);
 				var text = petition != null
-					? $"\U0001f4dc Petition: {petition.Text}"
-					: $"\U0001f4dc Petition from {district}";
+					? $"\U0001f4dc Solicitação: {petition.Text}"
+					: $"\U0001f4dc Solicitação do bairro {district}";
 				_toastSystem.AddAlert(text);
 			}
 		}
@@ -421,7 +421,7 @@ public partial class World : Node2D
 		if (state.ResolvedPetitionThisTick != null)
 		{
 			foreach (var district in state.ResolvedPetitionThisTick)
-				_toastSystem.AddHint($"✓ Petition from {district} resolved!");
+				_toastSystem.AddHint($"✓ Petition from {district} resolvida!");
 		}
 	}
 }
