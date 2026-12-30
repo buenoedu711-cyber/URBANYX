@@ -304,7 +304,7 @@ public partial class BuildingInfoPanel : CanvasLayer
 
         // Title
         AddLabel(friendlyName, 15, zoneColor);
-        AddLabel($"{info.Width}×{info.Height}  ·  {info.Zone}", 12, ColSubtitle);
+        AddLabel($"{info.Width}×{info.Height}  ·  {ZoneDisplayName(zone)}", 12, ColSubtitle);
 
         AddSeparator();
 
@@ -317,7 +317,7 @@ public partial class BuildingInfoPanel : CanvasLayer
                     totalPop += t.Population;
             var capacity = info.Width * info.Height * 50;
             var popColor = totalPop >= capacity * 0.8 ? ColGood : ColNeutral;
-            AddRow("Population", $"{totalPop} / {capacity}", popColor);
+            AddRow("População", $"{totalPop} / {capacity}", popColor);
         }
 
         // Power from anchor tile
@@ -326,18 +326,18 @@ public partial class BuildingInfoPanel : CanvasLayer
         {
             var hasPower   = anchorShared.HasPower;
             var powerColor = hasPower ? ColGood : ColBad;
-            AddRow("Power", (hasPower ? "✓ Powered" : "✗ No power"), powerColor);
+            AddRow("Energia", (hasPower ? "✓ Com energia" : "✗ Sem energia"), powerColor);
 
             var happiness    = anchorShared.Happiness;
             var happColor    = happiness >= 0.70f ? ColGood : happiness >= 0.40f ? ColWarn : ColBad;
-            AddRow("Happiness", $"{happiness:F2}  {HappinessEmoji(happiness)}", happColor);
+            AddRow("Felicidade", $"{happiness:F2}  {HappinessEmoji(happiness)}", happColor);
 
             if (anchorShared.PollutionLevel > 0.01f)
             {
                 AddSeparator();
                 var pollPct   = (int)(anchorShared.PollutionLevel * 100);
                 var pollColor = pollPct >= 60 ? ColBad : pollPct >= 25 ? ColWarn : ColNeutral;
-                AddRow("Pollution", $"{pollPct}%", pollColor);
+                AddRow("Poluição", $"{pollPct}%", pollColor);
             }
         }
 
@@ -479,8 +479,8 @@ public partial class BuildingInfoPanel : CanvasLayer
             btn.AddThemeFontSizeOverride("font_size", 13);
             btn.Disabled = !canAfford;
             btn.TooltipText = canAfford
-                ? "Reset this service building to full capacity"
-                : $"Insufficient funds (need ${RenovationCost:N0})";
+                ? "Restaurar a capacidade total deste serviço"
+                : $"Saldo insuficiente (necessário: ${RenovationCost:N0})";
 
             // Capture for closure
             var capturedX = anchorX;
@@ -490,6 +490,18 @@ public partial class BuildingInfoPanel : CanvasLayer
             _vbox.AddChild(btn);
         }
     }
+
+    private static string ZoneDisplayName(ZoneType zone) => zone switch
+    {
+        ZoneType.Residential => "Moradia",
+        ZoneType.Commercial => "Comércio",
+        ZoneType.Industrial => "Indústria",
+        ZoneType.Road => "Rua",
+        ZoneType.Avenue => "Avenida",
+        ZoneType.Park => "Parque",
+        ZoneType.Empty => "Vazio",
+        _ => zone.ToString()
+    };
 
     private static string HappinessEmoji(float h) =>
         h >= 0.80f ? "😊" : h >= 0.55f ? "😐" : h >= 0.35f ? "😟" : "😠";
