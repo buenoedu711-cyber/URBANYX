@@ -184,10 +184,10 @@ def render_auxiliary_group(group_name, output_name_map=None, top_down=False):
             camera = bpy.data.objects.new("URBANYX auxiliary orthographic camera", camera_data)
             scene.collection.objects.link(camera)
             if top_down:
-                # The gameplay map is an orthogonal 2D grid. Look straight down
-                # the GLB's Y-up axis so road connectors and terrain edges stay aligned.
-                camera.location = center + Vector((0, -1, 0)) * max_extent * 3.5
-                camera.rotation_euler = (math.radians(90), 0, 0)
+                # The imported kit's ground surfaces are laid out in the XY plane.
+                # Look straight down the positive Z axis for the game's orthogonal grid.
+                camera.location = center + Vector((0, 0, 1)) * max_extent * 3.5
+                camera.rotation_euler = (0, 0, 0)
                 camera.data.ortho_scale = max_extent * 1.85
             else:
                 camera.location = center + Vector((1.8, -2.6, 2.4)).normalized() * max_extent * 3.5
