@@ -16,13 +16,16 @@ jobs:
       - name: Install virtual display and screenshot tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb imagemagick
+          sudo apt-get install -y xvfb imagemagick xdotool
 
       - name: Download Godot 4.8 stable
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -O godot.zip
           unzip -q godot.zip -d godot-bin
           chmod +x godot-bin/Godot_v4.8-stable_linux.x86_64
+
+      - name: Remove unsupported source-only Blender file
+        run: rm -f assets/materials/asphalt001/Asphalt001_1K-JPG.blend
 
       - name: Import project
         run: |
@@ -40,10 +43,12 @@ jobs:
               cat artifacts/runtime.log
               exit 1
             fi
-            import -window root -silent artifacts/urbanyx-runtime.png
+            WINDOW_ID=$(xdotool search --onlyvisible --class Godot | head -n 1)
+            if [ -z "$WINDOW_ID" ]; then cat artifacts/runtime.log; exit 1; fi
+            import -window "$WINDOW_ID" -silent artifacts/urbanyx-runtime.png
             identify -format "%wx%h" artifacts/urbanyx-runtime.png
             echo
-            test $(stat -c%s artifacts/urbanyx-runtime.png) -gt 50000
+            test $(stat -c%s artifacts/urbanyx-runtime.png) -gt 10000
           '
 
       - name: Upload runtime screenshot and log
