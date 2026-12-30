@@ -19,6 +19,13 @@ jobs:
         working-directory: vendor/loopolis
     steps:
       - uses: actions/checkout@v4
+      - name: Verify URBANYX mobile interface localization
+        run: |
+          grep -q 'Text = "URBANYX"' godot/scripts/UI/MainMenu.cs
+          grep -q 'Construa sua cidade' godot/scripts/UI/MainMenu.cs
+          grep -q '🏘 Zonas' godot/scripts/UI/Toolbar.cs
+          grep -q 'Nova cidade' godot/scripts/UI/TopBar.cs
+          grep -q 'Felicidade' godot/scripts/UI/BuildingInfoPanel.cs
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
