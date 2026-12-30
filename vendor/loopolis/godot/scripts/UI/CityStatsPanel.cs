@@ -69,15 +69,18 @@ public partial class CityStatsPanel : CanvasLayer
         // ── Card positioned right-of-centre ──────────────────────────────────
         // Use AnchorRight so the card floats at a fixed offset from the right edge,
         // similar to TopBar positioning, without requiring a CenterContainer.
+        var viewportWidth = GetViewportRect().Size.X;
+        var cardWidth = Mathf.Clamp(viewportWidth - 24f, 280f, CardW);
+        var sparkWidth = Mathf.Min(SparkW, cardWidth - 48f);
         var card = new PanelContainer();
-        card.CustomMinimumSize = new Vector2(CardW, 0f);
+        card.CustomMinimumSize = new Vector2(cardWidth, 0f);
 
         // Anchor to top-right so we can offset from the right edge
         card.AnchorRight  = 1f;
         card.AnchorBottom = 0f;
         // Offset: right edge 20 px from screen right, positioned below TopBar (~40 px)
-        card.OffsetRight  = -20f;
-        card.OffsetLeft   = -(CardW + 20f);
+        card.OffsetRight  = -12f;
+        card.OffsetLeft   = -(cardWidth + 12f);
         card.OffsetTop    = 48f;
         card.OffsetBottom = 0f;  // auto-sized by content (PanelContainer)
 
@@ -165,7 +168,7 @@ public partial class CityStatsPanel : CanvasLayer
         AddSectionHeader(vbox, "Population History");
         vbox.AddChild(MakeSpacer(6));
 
-        _sparkline = new SparklineControl(SparkW, SparkH, SparkBg, SparkLine);
+        _sparkline = new SparklineControl(sparkWidth, SparkH, SparkBg, SparkLine);
         vbox.AddChild(_sparkline);
 
         vbox.AddChild(MakeSpacer(10));
