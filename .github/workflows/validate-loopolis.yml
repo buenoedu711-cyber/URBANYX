@@ -28,6 +28,8 @@ jobs:
           grep -q 'Felicidade' godot/scripts/UI/BuildingInfoPanel.cs
           grep -q 'InputEventScreenTouch' godot/scripts/WorldInput.cs
           grep -q 'InputEventScreenDrag' godot/scripts/WorldInput.cs
+          grep -q '_multiTouchGesture' godot/scripts/WorldInput.cs
+          grep -q 'touch.Canceled' godot/scripts/WorldInput.cs
           grep -q 'pointing/emulate_mouse_from_touch=false' godot/project.godot
       - uses: actions/setup-dotnet@v4
         with:
