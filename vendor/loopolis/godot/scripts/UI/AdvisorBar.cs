@@ -94,7 +94,7 @@ public partial class AdvisorBar : CanvasLayer
 
         // Message text label
         _textLabel = new Label();
-        _textLabel.Text                = "City advisor initializing…";
+        _textLabel.Text                = "Consultor da cidade iniciando…";
         _textLabel.VerticalAlignment   = VerticalAlignment.Center;
         _textLabel.ClipText            = true;
         _textLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -123,7 +123,7 @@ public partial class AdvisorBar : CanvasLayer
     {
         if (!_barVisible) return;
         var advice = engine.CurrentAdvice;
-        ApplyAdvice(advice.Text, advice.Priority);
+        ApplyAdvice(LocalizeAdvice(advice.Text), advice.Priority);
     }
 
     /// <summary>
@@ -135,7 +135,7 @@ public partial class AdvisorBar : CanvasLayer
         if (!_barVisible) return;
         if (!System.Enum.TryParse<AdvisoryPriority>(priorityName, ignoreCase: true, out var priority))
             priority = AdvisoryPriority.Tip;
-        ApplyAdvice(text, priority);
+        ApplyAdvice(LocalizeAdvice(text), priority);
     }
 
     /// <summary>Toggle bar visibility on/off.</summary>
