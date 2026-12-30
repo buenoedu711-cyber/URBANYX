@@ -78,11 +78,11 @@ jobs:
           dotnet build Loopolis.slnx --no-restore --configuration Release
           dotnet test Loopolis.slnx --no-build --configuration Release --logger "console;verbosity=minimal"
           # Godot .NET export requires a classic .sln beside the Godot project.
+          pushd godot
           dotnet new sln --name Loopolis.Godot --format sln --force
-          dotnet sln Loopolis.Godot.sln add godot/Loopolis.Godot.csproj
-          test -s godot/Loopolis.Godot.csproj
+          dotnet sln Loopolis.Godot.sln add Loopolis.Godot.csproj
           test -s Loopolis.Godot.sln
-          mv Loopolis.Godot.sln godot/Loopolis.Godot.sln
+          popd
           "$GODOT_BIN" --headless --editor --path godot --build-solutions --quit
 
       - name: Import project and export Android ARM64 APK
