@@ -1,0 +1,51 @@
+name: URBANYX runtime preview
+
+on:
+  workflow_dispatch:
+
+jobs:
+  runtime-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Install virtual display and screenshot tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb imagemagick
+
+      - name: Download Godot 4.8 stable
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -O godot.zip
+          unzip -q godot.zip -d godot-bin
+          chmod +x godot-bin/Godot_v4.8-stable_linux.x86_64
+
+      - name: Import project
+        run: godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Launch the actual game and capture its window
+        run: |
+          mkdir -p artifacts
+          xvfb-run -a -s "-screen 0 1600x900x24" bash -lc '
+            godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --resolution 1600x900 --position 0,0 --rendering-method gl_compatibility --rendering-driver opengl3 > artifacts/runtime.log 2>&1 &
+            GAME_PID=$!
+            trap "kill $GAME_PID 2>/dev/null || true" EXIT
+            sleep 15
+            if ! kill -0 "$GAME_PID" 2>/dev/null; then
+              cat artifacts/runtime.log
+              exit 1
+            fi
+            import -window root -silent artifacts/urbanyx-runtime.png
+            identify -format "%wx%h" artifacts/urbanyx-runtime.png
+            echo
+          '
+
+      - name: Upload runtime screenshot and log
+        uses: actions/upload-artifact@v4
+        with:
+          name: urbanyx-runtime-preview
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14
