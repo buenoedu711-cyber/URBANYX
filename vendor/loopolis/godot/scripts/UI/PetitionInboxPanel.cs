@@ -286,7 +286,18 @@ public partial class PetitionInboxPanel : CanvasLayer
     }
 
     /// <summary>Returns the left-border accent color for a petition category.</summary>
-    private static string GetCategoryName(string category) => category switch\n    {\n        "Happiness" => "Felicidade",\n        "Power" => "Energia",\n        "Employment" => "Empregos",\n        "Services" => "Serviços",\n        "Pollution" => "Poluição",\n        "Overcrowding" => "Superlotação",\n        _ => category,\n    };\n\n    private static Color CategoryBorderColor(string category) => category switch
+    private static string GetCategoryName(string category) => category switch
+    {
+        "Happiness" => "Felicidade",
+        "Power" => "Energia",
+        "Employment" => "Empregos",
+        "Services" => "Serviços",
+        "Pollution" => "Poluição",
+        "Overcrowding" => "Superlotação",
+        _ => category,
+    };
+
+    private static Color CategoryBorderColor(string category) => category switch
     {
         "Happiness"    => new Color(1.00f, 0.80f, 0.30f),
         "Power"        => new Color(0.30f, 0.80f, 1.00f),
