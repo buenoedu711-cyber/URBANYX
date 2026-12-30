@@ -1,0 +1,64 @@
+name: Import complete Loopolis base
+
+on:
+  pull_request_target:
+    types: [synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  import-and-verify:
+    if: github.event.pull_request.head.ref == 'loopolis-full-migration' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: loopolis-full-migration
+          fetch-depth: 0
+
+      - name: Checkout complete upstream Loopolis
+        uses: actions/checkout@v4
+        with:
+          repository: codewithagents/loopolis-city-builder
+          ref: main
+          path: upstream-loopolis
+
+      - name: Import full upstream repository
+        shell: bash
+        run: |
+          test -f upstream-loopolis/LICENSE
+          mkdir -p vendor/loopolis
+          rsync -a --delete --exclude='.git' upstream-loopolis/ vendor/loopolis/
+          test -f vendor/loopolis/LICENSE
+          cat > LOOPOLIS_MIGRATION.md <<'EOF'
+          # URBANYX — full Loopolis foundation
+
+          Complete upstream Loopolis repository imported under vendor/loopolis/.
+          Upstream: https://github.com/codewithagents/loopolis-city-builder
+          Imported from: main
+          License: MIT (see vendor/loopolis/LICENSE)
+
+          Android export, .NET runtime compatibility, and device performance remain
+          verification gates. This import does not claim an Android APK.
+          EOF
+
+      - name: Inspect imported project manifests
+        shell: bash
+        run: |
+          find vendor/loopolis -maxdepth 2 -type f | sort | head -250
+          find vendor/loopolis -type f \( -name '*.csproj' -o -name '*.sln' -o -name '*.slnx' -o -name 'project.godot' \) -print
+          du -sh vendor/loopolis
+
+      - name: Commit complete import to migration branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/loopolis LOOPOLIS_MIGRATION.md
+          git commit -m "Import complete Loopolis foundation for URBANYX" || exit 0
+          git push origin HEAD:loopolis-full-migration
