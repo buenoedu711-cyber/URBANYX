@@ -95,7 +95,7 @@ public partial class PetitionInboxPanel : CanvasLayer
         vbox.AddChild(titleRow);
 
         var titleLabel = new Label();
-        titleLabel.Text = "\U0001f4dc Petition Inbox";
+        titleLabel.Text = "📜 Solicitações dos moradores";
         titleLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         titleLabel.AddThemeColorOverride("font_color", HeaderColor);
         titleLabel.AddThemeFontSizeOverride("font_size", 17);
@@ -131,7 +131,7 @@ public partial class PetitionInboxPanel : CanvasLayer
 
         // "No active petitions" label (shown when inbox is empty)
         _emptyLabel = new Label();
-        _emptyLabel.Text = "No active petitions  \U0001f3d9";
+        _emptyLabel.Text = "Nenhuma solicitação ativa  🏙";
         _emptyLabel.HorizontalAlignment = HorizontalAlignment.Center;
         _emptyLabel.AddThemeColorOverride("font_color", EmptyColor);
         _emptyLabel.AddThemeFontSizeOverride("font_size", 14);
@@ -255,7 +255,7 @@ public partial class PetitionInboxPanel : CanvasLayer
         headerRow.AddChild(districtLabel);
 
         var categoryLabel = new Label();
-        categoryLabel.Text = $"[{petition.Category}]";
+        categoryLabel.Text = $"[{GetCategoryName(petition.Category)}]";
         categoryLabel.VerticalAlignment = VerticalAlignment.Center;
         categoryLabel.AddThemeColorOverride("font_color", CategoryBorderColor(petition.Category));
         categoryLabel.AddThemeFontSizeOverride("font_size", 11);
@@ -286,7 +286,7 @@ public partial class PetitionInboxPanel : CanvasLayer
     }
 
     /// <summary>Returns the left-border accent color for a petition category.</summary>
-    private static Color CategoryBorderColor(string category) => category switch
+    private static string GetCategoryName(string category) => category switch\n    {\n        "Happiness" => "Felicidade",\n        "Power" => "Energia",\n        "Employment" => "Empregos",\n        "Services" => "Serviços",\n        "Pollution" => "Poluição",\n        "Overcrowding" => "Superlotação",\n        _ => category,\n    };\n\n    private static Color CategoryBorderColor(string category) => category switch
     {
         "Happiness"    => new Color(1.00f, 0.80f, 0.30f),
         "Power"        => new Color(0.30f, 0.80f, 1.00f),
