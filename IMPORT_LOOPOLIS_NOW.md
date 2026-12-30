@@ -1,0 +1,1 @@
+Automatic trigger for importing the complete upstream Loopolis repository into the isolated loopolis-full-migration branch. This marker does not alter game code.
