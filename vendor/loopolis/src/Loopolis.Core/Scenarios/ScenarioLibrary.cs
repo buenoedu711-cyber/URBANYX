@@ -10,6 +10,20 @@ public static class ScenarioLibrary
 {
     public static readonly IReadOnlyList<ScenarioDefinition> All = new[]
     {
+        // URBANYX campaign: a truly empty plot. The player must establish the city
+        // infrastructure from scratch; the original Loopolis scenarios remain unchanged.
+        new ScenarioDefinition(
+            Id:              "urbanyx",
+            Name:            "URBANYX — New Foundations",
+            Description:     "Start with untouched land and limited funds. Build the city from the ground up.",
+            MapWidth:        64,
+            MapHeight:       64,
+            StartingBalance: 3_500,
+            TickLimit:       0,
+            Goal:            new ScenarioGoal(TargetPopulation: 100_000),
+            Medals:          new ScenarioMedals(Bronze: 0, Silver: 0, Gold: 0)
+        ),
+
         new ScenarioDefinition(
             Id:              "tutorial",
             Name:            "Tutorial — Your First City",
