@@ -504,7 +504,7 @@ public partial class World : Node2D
 		// It cannot be erased, ensuring the founding milestone remains permanent.
 		if (!_viewerMode && _engine?.ActiveScenario?.Id == "urbanyx")
 		{
-			var cityHallExists = _grid.AllTiles().Any(t => t.Zone == ZoneType.CityHall);
+			var cityHallExists = _engine.CanPlaceScenarioZone(ZoneType.Road);
 			if (selectedZone == "Erase" && _grid.GetTile(tileX, tileY).Zone == ZoneType.CityHall)
 				return;
 			if (selectedZone != "Erase" && selectedZone != "CityHall" && !cityHallExists)
