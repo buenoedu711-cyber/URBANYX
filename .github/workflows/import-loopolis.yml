@@ -1,6 +1,9 @@
 name: Import complete Loopolis base
 
 on:
+  push:
+    branches: [loopolis-full-migration]
+    paths: ['IMPORT_LOOPOLIS_TRIGGER.md']
   workflow_dispatch:
 
 permissions:
