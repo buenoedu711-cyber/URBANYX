@@ -14,6 +14,7 @@ var message_label: Label
 var placement_mode := ""
 const GRID_SIZE := 12.0
 var placement_marker: MeshInstance3D
+var occupied_cells: Dictionary = {}
 
 func _ready() -> void:
 	_setup_environment()
@@ -213,19 +214,22 @@ func _add_asset(asset_path: String, world_position: Vector3) -> bool:
 
 
 func _build_grid() -> void:
+	var grid_mesh := ImmediateMesh.new()
+	var line_material := StandardMaterial3D.new()
+	line_material.albedo_color = Color(0.83, 0.9, 0.72, 0.24)
+	line_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	grid_mesh.surface_begin(Mesh.PRIMITIVE_LINES, line_material)
+	for step in range(-9, 10):
+		var offset := float(step) * GRID_SIZE
+		grid_mesh.surface_add_vertex(Vector3(offset, -0.08, -108.0))
+		grid_mesh.surface_add_vertex(Vector3(offset, -0.08, 108.0))
+		grid_mesh.surface_add_vertex(Vector3(-108.0, -0.08, offset))
+		grid_mesh.surface_add_vertex(Vector3(108.0, -0.08, offset))
+	grid_mesh.surface_end()
 	var grid := MeshInstance3D.new()
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(216.0, 216.0)
-	mesh.subdivide_width = 18
-	mesh.subdivide_depth = 18
-	grid.mesh = mesh
-	grid.position.y = -0.105
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#718c68")
-	material.roughness = 1.0
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	material.vertex_color_use_as_albedo = false
-	grid.material_override = material
+	grid.mesh = grid_mesh
+	grid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(grid)
 
 func _start_placement(kind: String) -> void:
@@ -257,21 +261,30 @@ func _try_place_at_screen(screen_position: Vector2) -> void:
 	if distance <= 0.0:
 		return
 	var hit := origin + direction * distance
-	var snapped := Vector3(roundf(hit.x / GRID_SIZE) * GRID_SIZE, 0.02, roundf(hit.z / GRID_SIZE) * GRID_SIZE)
-	if placement_mode == "city_hall":
+	var cell := Vector2i(roundi(hit.x / GRID_SIZE), roundi(hit.z / GRID_SIZE))
+	var snapped := Vector3(float(cell.x) * GRID_SIZE, 0.02, float(cell.y) * GRID_SIZE)
+	placement_marker.global_position = snapped
+	if occupied_cells.has(cell):
+		message_label.text = "Este espaço já está ocupado. Escolha outro terreno."
+	elif placement_mode == "city_hall":
 		if city_hall_built:
 			message_label.text = "A prefeitura já foi construída."
 		elif money < 1200:
 			message_label.text = "Dinheiro insuficiente para construir a prefeitura."
 		else:
 			_build_city_hall(snapped)
+			if city_hall_built:
+				occupied_cells[cell] = "city_hall"
 	elif placement_mode == "road":
 		if not city_hall_built:
 			message_label.text = "Construa a prefeitura primeiro para liberar as estradas."
 		elif money < 100:
 			message_label.text = "Dinheiro insuficiente para construir uma estrada."
 		else:
+			var previous_roads := road_count
 			_build_road(snapped)
+			if road_count > previous_roads:
+				occupied_cells[cell] = "road"
 	placement_mode = ""
 	placement_marker.visible = false
 
