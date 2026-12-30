@@ -58,6 +58,7 @@ public partial class World : Node2D
 
 	// Standalone mode state for HUD updates
 	private int _standaloneTick = 0;
+	private int _lastAutosaveTick = 0;
 	private bool _standalonePaused = false;
 	private bool _buildModePaused = false; // true when pause was triggered by selecting a build tool
 	private bool _gameOver = false;
@@ -344,6 +345,18 @@ public partial class World : Node2D
 		var scenarioNote = PendingScenarioId != null ? $" (scenario: {PendingScenarioId})" : "";
 		GodotLog.Info($"[world] STANDALONE MODE{scenarioNote} — running own simulation.");
 		SetupStandaloneSimulation();
+		if (LoadSavedGameOnStart)
+		{
+			LoadSavedGameOnStart = false;
+			LoadGame();
+		}
+	}
+
+	public override void _ExitTree()
+	{
+		if (!_viewerMode && _engine != null && _grid != null)
+			SaveGame(quiet: true);
+		base._ExitTree();
 	}
 
 	private const int StandaloneMapSize = 64; // standalone default — 64×64 grid with procedural terrain
@@ -636,6 +649,8 @@ public partial class World : Node2D
 				return; // skip the rest of this tick's processing
 			}
 			_standaloneTick++;
+			if (_standaloneTick - _lastAutosaveTick >= 10)
+				SaveGame(quiet: true);
 
 			// ── Per-tick log (mirrors server's [tick N] lines) ─────────────────
 			{
@@ -929,6 +944,7 @@ public partial class World : Node2D
 		{
 			SetupStandaloneSimulation();
 			_standaloneTick   = 0;
+			_lastAutosaveTick = 0;
 			_standalonePaused = false;
 			_buildModePaused  = false;
 			_gameOver         = false;
@@ -965,25 +981,30 @@ public partial class World : Node2D
 
 	private string GetSaveFilePath()
 	{
-		var saveDir = Path.Combine(ProjectSettings.GlobalizePath("res://"), "saves");
+		var saveDir = OS.GetUserDataDir();
 		Directory.CreateDirectory(saveDir);
 		return Path.Combine(saveDir, "autosave.json");
 	}
 
-	private void SaveGame()
+	private void SaveGame(bool quiet = false)
 	{
 		try
 		{
-			var save = SaveSystem.Capture(_engine, _grid, _terrainSeed, _taxLevel, _standaloneTick);
+			var save = SaveSystem.Capture(_engine, _grid, _terrainSeed, _taxLevel, _standaloneTick,
+				_engine.ActiveScenario?.Id, CityName);
 			var json = SaveSystem.Serialize(save);
-			File.WriteAllText(GetSaveFilePath(), json);
-			_eventLog.AddEntry("Game saved ✓");
-			GD.Print($"[save] Saved to {GetSaveFilePath()} — {save.Tiles.Length} tiles, tick {save.Tick}");
+			var path = GetSaveFilePath();
+			var temporaryPath = path + ".tmp";
+			File.WriteAllText(temporaryPath, json);
+			File.Move(temporaryPath, path, overwrite: true);
+			_lastAutosaveTick = _standaloneTick;
+			if (!quiet) _eventLog.AddEntry("Cidade salva ✓");
+			GD.Print($"[save] Saved to {path} — {save.Tiles.Length} tiles, tick {save.Tick}");
 		}
 		catch (Exception ex)
 		{
 			GD.PrintErr($"[save] Failed: {ex.Message}");
-			_eventLog.AddEntry("Save failed!");
+			if (!quiet) _eventLog.AddEntry("Falha ao salvar a cidade!");
 		}
 	}
 
@@ -1019,12 +1040,20 @@ public partial class World : Node2D
 			var demand  = new DemandSystem();
 
 			_engine           = new SimulationEngine(_grid, _budget, _population, power, roads, demand);
+			_engine.ActiveScenario = !string.IsNullOrWhiteSpace(save.ScenarioId)
+				? ScenarioLibrary.Find(save.ScenarioId!) : null;
+			if (_engine.ActiveScenario != null)
+				_toolbar.UpdateDisabledZones(_engine.ActiveScenario.DisabledZones?.Select(z => z.ToString()).ToList());
+			else
+				_toolbar.UpdateDisabledZones(null);
+			if (!string.IsNullOrWhiteSpace(save.CityName)) CityName = save.CityName!;
 			SaveSystem.RestorePolicies(_engine.PolicySystem, save);
 			SaveSystem.RestoreMilestones(_engine.MilestoneSystem, save);
 			SaveSystem.RestoreCharters(_engine.Charters, save);
 			SaveSystem.RestoreServiceFatigue(_engine.ServiceFatigue, save);
 			_engine.SeedRoadGraphFromGrid();
 			_standaloneTick   = save.Tick;
+			_lastAutosaveTick = save.Tick;
 			_standalonePaused = false;
 			_buildModePaused  = false;
 			_gameOver         = false;
