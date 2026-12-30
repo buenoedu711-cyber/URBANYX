@@ -1027,6 +1027,47 @@ public partial class TilemapRenderer : Node2D
 	/// Delegates all per-type pixel geometry to <see cref="BuildingDrawer.Draw"/>.
 	/// </summary>
 	private static readonly Dictionary<string, Texture2D?> _buildingAssetTextures = new();
+	private static readonly string[] ForestSpriteIds = { "ipe_amarelo", "araucaria", "buriti", "shrubs" };
+	private static readonly Dictionary<string, Texture2D?> _vegetationAssetTextures = new();
+
+	private Texture2D? GetVegetationTexture(string assetId)
+	{
+		if (!_vegetationAssetTextures.TryGetValue(assetId, out var texture))
+		{
+			var path = $"res://assets/low_poly_city_kit/sprites/vegetation/{assetId}.png";
+			texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+			_vegetationAssetTextures[assetId] = texture;
+		}
+		return texture;
+	}
+
+	/// <summary>Draws layered CC0 Brazilian tree sprites over forest tiles.</summary>
+	private void DrawForestSprites()
+	{
+		if (_grid == null || _forestMap == null || ActiveOverlay != OverlayMode.None || _currentZoom <= 0.5f)
+			return;
+
+		for (var x = 0; x < _forestMap.GetLength(0); x++)
+		for (var y = 0; y < _forestMap.GetLength(1); y++)
+		{
+			if (!_forestMap[x, y] || GetHeight(x, y) <= 0) continue;
+
+			var seed = (x * 73856093) ^ (y * 19349663);
+			var backId = ForestSpriteIds[(seed & 3)];
+			var frontId = ForestSpriteIds[((seed >> 2) & 3)];
+			var px = x * TileSize;
+			var py = y * TileSize;
+
+			var back = GetVegetationTexture(backId);
+			if (back != null)
+				DrawTextureRect(back, new Rect2(px + 15f, py - 1f, 19f, 25f), false);
+
+			var front = GetVegetationTexture(frontId);
+			if (front != null)
+				DrawTextureRect(front, new Rect2(px - 1f, py + 5f, 25f, 30f), false);
+		}
+	}
+
 
 	private bool TryDrawBuildingAsset(Building building, float ox, float oy, float scale)
 	{
@@ -1632,28 +1673,6 @@ public partial class TilemapRenderer : Node2D
 							&& tile.Y >= 0 && tile.Y < _forestMap.GetLength(1)
 							&& _forestMap[tile.X, tile.Y];
 
-						if (isForestTile && emptyHeight > 0)
-						{
-							// 3 deterministic tree positions within the tile
-							var tx = (int)px;
-							var ty = (int)py;
-							var positions = new[]
-							{
-								new Vector2(tx + 8,  ty + 20),  // bottom-left tree
-								new Vector2(tx + 24, ty + 22),  // bottom-right tree
-								new Vector2(tx + 16, ty + 10),  // top-center tree (back)
-							};
-
-							foreach (var pos in positions)
-							{
-								// Trunk: thin vertical line
-								DrawLine(pos, pos + new Vector2(0, 6), new Color(0.32f, 0.20f, 0.10f), 1f);
-								// Foliage: filled circle
-								DrawCircle(pos, 5f, new Color(0.22f, 0.52f, 0.18f));
-								// Highlight arc on foliage
-								DrawArc(pos, 5f, -2.5f, 0.5f, 6, new Color(0.38f, 0.68f, 0.28f, 0.7f), 1f);
-							}
-						}
 
 						// ── Rocky hatch on elevated tiles with no zone ──────────────
 						if (emptyHeight >= 2 && !isForestTile)
@@ -1679,6 +1698,10 @@ public partial class TilemapRenderer : Node2D
 			if (ActiveOverlay == OverlayMode.None && _currentZoom > 0.5f)
 				DrawServiceZoneArt(tile.Zone, px, py);
 		}
+
+		// ── Imported Brazilian vegetation pass ───────────────────────────────
+		// Replaces the old geometric tree dots with the actual CC0 tree models.
+		DrawForestSprites();
 
 		// ── Procedural building detail pass ─────────────────────────────────
 		// Drawn after all base fills so geometry sits on top of the zone background.
