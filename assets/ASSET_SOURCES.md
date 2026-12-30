@@ -32,6 +32,9 @@ All models below are individual free downloads from Grab3D and are marked CC0 1.
 | T-Junction Road | https://grab3d.com/models/city/road-t-junction/ | CC0 1.0 | Modular junction, 5,564 triangles, 4K PBR textures, 11.8 m tile |
 | Asphalt 001 PBR | https://ambientcg.com/view?id=Asphalt001 | CC0 1.0 | 1K JPG PBR maps, ZIP extracted into project |
 | Road Curve 90 Light | https://grab3d.com/models/city/road-curve-90/ | CC0 1.0 | Modular 90-degree curve, 13,767 triangles, 1K PBR textures, 23.6 m tile |
+| Road Crosswalk | https://grab3d.com/models/city/road-crosswalk/ | CC0 1.0 | Modular zebra crossing, 3,840 triangles, 3K PBR, 10 × 11.8 m tile |
+| Road Dead End | https://grab3d.com/models/city/road-dead-end/ | CC0 1.0 | Modular road cap with wrapped sidewalk, 6,140 triangles, 3.2K textures |
+| Roundabout Light | https://grab3d.com/models/city/roundabout/ | CC0 1.0 | Three-by-three-cell roundabout, 28,834 triangles, 1K PBR textures |
 | Grass Variation Set | https://www.innerscene.com/tools/library/3d-parts/grass-clump-variation-set-of-3-for-scattering-game-ready-40eb06ed | CC0 | Three separate low grass clumps for scattering, 10–21 cm tall |
 | Ornamental Grass Clump | https://www.innerscene.com/tools/library/3d-parts/ornamental-grass-clump-feb33ef2 | CC0 | Landscaping shrub/grass clump, approx. 1.2 m tall |
 
@@ -58,6 +61,9 @@ Download endpoints:
 - https://www.innerscene.com/api/library/sidewalk-with-curb-aeb8ffc0/download
 - https://grab3d.com/dl/road-t-junction/road-t-junction.glb
 - https://grab3d.com/dl/road-curve-90/road-curve-90-light.glb
+- https://grab3d.com/dl/road-crosswalk/road-crosswalk.glb
+- https://grab3d.com/dl/road-dead-end/road-dead-end.glb
+- https://grab3d.com/dl/roundabout/roundabout-light.glb
 - https://www.innerscene.com/api/library/grass-clump-variation-set-of-3-for-scattering-game-ready-40eb06ed/download
 - https://www.innerscene.com/api/library/ornamental-grass-clump-feb33ef2/download
 - https://ambientcg.com/get?file=Asphalt001_1K-JPG.zip
