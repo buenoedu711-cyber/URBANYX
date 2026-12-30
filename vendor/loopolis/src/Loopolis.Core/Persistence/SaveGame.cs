@@ -77,7 +77,8 @@ public record SaveGame(
     /// Per-tile capacity multiplier snapshot: flat array of (x, y, capacity) triplets.
     /// Null in older saves — all tiles default to 1.0 (full capacity).
     /// </summary>
-    [property: JsonPropertyName("serviceFatigue")] SavedFatigueEntry[]? ServiceFatigue = null
+    [property: JsonPropertyName("serviceFatigue")] SavedFatigueEntry[]? ServiceFatigue = null,
+    [property: JsonPropertyName("experiencePoints")] int? ExperiencePoints = null
 );
 
 /// <summary>
