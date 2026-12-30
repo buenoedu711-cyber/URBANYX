@@ -1,20 +1,18 @@
 name: Import complete Loopolis base
 
 on:
-  pull_request_target:
-    types: [synchronize, reopened]
+  push:
     branches: [main]
+    paths: ['IMPORT_LOOPOLIS_NOW.md']
 
 permissions:
   contents: write
-  pull-requests: read
 
 jobs:
   import-and-verify:
-    if: github.event.pull_request.head.ref == 'loopolis-full-migration' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout migration branch
+      - name: Checkout URBANYX migration branch
         uses: actions/checkout@v4
         with:
           ref: loopolis-full-migration
@@ -27,7 +25,7 @@ jobs:
           ref: main
           path: upstream-loopolis
 
-      - name: Import full upstream repository
+      - name: Import complete upstream repository
         shell: bash
         run: |
           test -f upstream-loopolis/LICENSE
@@ -35,30 +33,31 @@ jobs:
           rsync -a --delete --exclude='.git' upstream-loopolis/ vendor/loopolis/
           test -f vendor/loopolis/LICENSE
           cat > LOOPOLIS_MIGRATION.md <<'EOF'
-          # URBANYX — full Loopolis foundation
+          # URBANYX — complete Loopolis foundation
 
-          Complete upstream Loopolis repository imported under vendor/loopolis/.
+          Full upstream repository copied without its Git metadata to vendor/loopolis/.
           Upstream: https://github.com/codewithagents/loopolis-city-builder
-          Imported from: main
-          License: MIT (see vendor/loopolis/LICENSE)
+          Source branch: main
+          License: MIT; original license retained in vendor/loopolis/LICENSE.
 
-          Android export, .NET runtime compatibility, and device performance remain
-          verification gates. This import does not claim an Android APK.
+          Android export, .NET runtime compatibility, and mobile performance still
+          require separate validation. No APK is produced by this import.
           EOF
 
-      - name: Inspect imported project manifests
+      - name: Inspect imported source tree
         shell: bash
         run: |
-          find vendor/loopolis -maxdepth 2 -type f | sort | head -250
+          echo '--- Root files ---'
+          find vendor/loopolis -maxdepth 2 -type f | sort | head -300
+          echo '--- Engine and .NET manifests ---'
           find vendor/loopolis -type f \( -name '*.csproj' -o -name '*.sln' -o -name '*.slnx' -o -name 'project.godot' \) -print
+          echo '--- Total size ---'
           du -sh vendor/loopolis
 
-      - name: Commit complete import to migration branch
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit full import to migration branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add vendor/loopolis LOOPOLIS_MIGRATION.md
-          git commit -m "Import complete Loopolis foundation for URBANYX" || exit 0
+          git commit -m "Import complete Loopolis foundation for URBANYX"
           git push origin HEAD:loopolis-full-migration
