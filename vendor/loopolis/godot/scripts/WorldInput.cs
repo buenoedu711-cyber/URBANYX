@@ -624,7 +624,7 @@ public partial class World : Node2D
 			{
 				if (_reader.LastState.DisabledZones.Contains(selectedZone))
 				{
-					_toastSystem.AddToast($"⛔ {selectedZone} não está disponível neste cenário", new Color(1f, 0.5f, 0.2f), 3f);
+					_toastSystem.AddToast($"⛔ {GetZoneDisplayName(selectedZone)} não está disponível neste cenário", new Color(1f, 0.5f, 0.2f), 3f);
 					return;
 				}
 			}
@@ -812,6 +812,25 @@ public partial class World : Node2D
 			}
 		}
 	}
+
+	private static string GetZoneDisplayName(string zone) => zone switch
+	{
+		"Residential" => "Moradia",
+		"Commercial" => "Comércio",
+		"Industrial" => "Indústria",
+		"Road" => "Rua",
+		"Avenue" => "Avenida",
+		"Park" => "Parque",
+		"FireStation" or "FireHQ" => "Bombeiros",
+		"PoliceStation" or "PoliceHQ" => "Polícia",
+		"School" => "Escola",
+		"Hospital" => "Hospital",
+		"CoalPlant" => "Usina a carvão",
+		"NuclearPlant" => "Usina nuclear",
+		"PowerLine" => "Rede elétrica",
+		"Transformer" => "Transformador",
+		_ => zone,
+	};
 
 	/// <summary>
 	/// Returns (cost, targetName) for a given building typeId if it can be manually upgraded,
