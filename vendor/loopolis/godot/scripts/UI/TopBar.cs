@@ -145,7 +145,7 @@ public partial class TopBar : CanvasLayer
         hamburgerBtn.Text = "☰";
         hamburgerBtn.CustomMinimumSize = new Vector2(44, 44);
         hamburgerBtn.AddThemeFontSizeOverride("font_size", 18);
-        hamburgerBtn.TooltipText = "Menu";
+        hamburgerBtn.TooltipText = "Menu da cidade";
         var hbNormal = new StyleBoxFlat();
         hbNormal.BgColor = new Color(0f, 0f, 0f, 0f);
         hamburgerBtn.AddThemeStyleboxOverride("normal",  hbNormal);
@@ -218,7 +218,7 @@ public partial class TopBar : CanvasLayer
         // Petition count badge — only visible when active petitions exist
         _petitionLabel.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
         _petitionLabel.AddThemeColorOverride("font_color", new Color(1.00f, 0.72f, 0.20f)); // orange-amber
-        _petitionLabel.TooltipText = "Active petitions — press I to view";
+        _petitionLabel.TooltipText = "Solicitações ativas — toque para consultar";
         _petitionLabel.Visible = false;
         hbox.AddChild(_petitionLabel);
 
@@ -227,7 +227,7 @@ public partial class TopBar : CanvasLayer
         // Active charter badge — only visible when a charter has been chosen
         _charterLabel.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
         _charterLabel.AddThemeColorOverride("font_color", new Color(0.90f, 0.78f, 0.40f)); // muted gold
-        _charterLabel.TooltipText = "Active era charter";
+        _charterLabel.TooltipText = "Diretriz da era ativa";
         _charterLabel.Visible = false;
         hbox.AddChild(_charterLabel);
 
@@ -263,13 +263,13 @@ public partial class TopBar : CanvasLayer
         dropVbox.AddThemeConstantOverride("separation", 2);
         _dropdownPanel.AddChild(dropVbox);
 
-        dropVbox.AddChild(MakeDropdownButton("▶  Continue",  () => _dropdownPanel.Visible = false));
-        dropVbox.AddChild(MakeDropdownButton("🆕  New Game",  () =>
+        dropVbox.AddChild(MakeDropdownButton("▶  Continuar",  () => _dropdownPanel.Visible = false));
+        dropVbox.AddChild(MakeDropdownButton("🆕  Nova cidade",  () =>
         {
             _dropdownPanel.Visible = false;
             EmitSignal(SignalName.NewGameRequested);
         }));
-        dropVbox.AddChild(MakeDropdownButton("🚪  Main Menu", () =>
+        dropVbox.AddChild(MakeDropdownButton("🚪  Menu principal", () =>
         {
             _dropdownPanel.Visible = false;
             EmitSignal(SignalName.MainMenuRequested);
@@ -501,7 +501,7 @@ public partial class TopBar : CanvasLayer
             }
             else if (state.ScenarioFailed)
             {
-                _scenarioStripRight.Text = "FAILED";
+                _scenarioStripRight.Text = "FALHOU";
                 _scenarioStripRight.AddThemeColorOverride("font_color", new Color(1f, 0.3f, 0.3f));
                 _scenarioStripStyle.BorderColor = new Color(1f, 0.3f, 0.3f);
             }
@@ -513,25 +513,25 @@ public partial class TopBar : CanvasLayer
                 Color borderColor;
                 if (tick < state.ScenarioGoldTick)
                 {
-                    paceText  = "🥇 Gold pace";
+                    paceText  = "🥇 Ritmo ouro";
                     paceColor = new Color(1.0f, 0.85f, 0.10f);
                     borderColor = paceColor;
                 }
                 else if (tick < state.ScenarioSilverTick)
                 {
-                    paceText  = "🥈 Silver pace";
+                    paceText  = "🥈 Ritmo prata";
                     paceColor = new Color(0.78f, 0.82f, 0.88f);
                     borderColor = paceColor;
                 }
                 else if (tick < state.ScenarioBronzeTick)
                 {
-                    paceText  = "🥉 Bronze pace";
+                    paceText  = "🥉 Ritmo bronze";
                     paceColor = new Color(0.85f, 0.60f, 0.15f);
                     borderColor = paceColor;
                 }
                 else
                 {
-                    paceText  = "⚠ Behind";
+                    paceText  = "⚠ Atrasado";
                     paceColor = new Color(1f, 0.3f, 0.3f);
                     borderColor = paceColor;
                 }
@@ -552,12 +552,12 @@ public partial class TopBar : CanvasLayer
             if (state.PauseReason == "BuildMode")
             {
                 _bannerStyle.BgColor = new Color(0.80f, 0.45f, 0.02f, 0.85f); // amber
-                _pauseBannerLabel.Text = "⏸  BUILD MODE  —  Space to resume";
+                _pauseBannerLabel.Text = "⏸  MODO CONSTRUÇÃO  —  toque em Pausar para voltar";
             }
             else
             {
                 _bannerStyle.BgColor = new Color(0.10f, 0.10f, 0.15f, 0.90f); // dark grey for manual pause
-                _pauseBannerLabel.Text = "⏸  GAME PAUSED  —  Space to resume";
+                _pauseBannerLabel.Text = "⏸  JOGO PAUSADO";
             }
         }
         else
