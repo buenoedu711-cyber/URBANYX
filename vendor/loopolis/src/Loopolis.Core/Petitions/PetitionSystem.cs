@@ -487,43 +487,43 @@ public class PetitionSystem
 
     private static readonly string[] HappinessTexts =
     {
-        "Residents of {d} are exhausted and unhappy. More parks and services are needed — urgently.",
-        "The families of {d} feel abandoned by the city. Happiness is at a breaking point.",
-        "Citizens in {d} are moving away. Fix services and reduce pollution before it's too late.",
+        "Os moradores de {d} estão exaustos e insatisfeitos. Precisamos de mais parques e serviços — com urgência.",
+        "As famílias de {d} se sentem abandonadas pela cidade. A insatisfação chegou ao limite.",
+        "Os moradores de {d} estão indo embora. Melhore os serviços e reduza a poluição antes que seja tarde.",
     };
 
     private static readonly string[] PowerTexts =
     {
-        "The lights keep going out in {d}. Our businesses can't operate without reliable power.",
-        "Residents of {d} demand immediate power restoration. This outage has gone on too long.",
-        "Everything in {d} is dark. We need another power plant — now.",
+        "A energia vive caindo em {d}. Os comércios não conseguem funcionar sem fornecimento confiável.",
+        "Os moradores de {d} exigem o restabelecimento imediato da energia. A interrupção já dura demais.",
+        "Está tudo apagado em {d}. Precisamos de outra usina de energia — agora.",
     };
 
     private static readonly string[] EmploymentTexts =
     {
-        "Workers in {d} have nowhere to go. Zone more industrial areas near our neighborhoods.",
-        "The young people of {d} are idle. We need factories and workshops, not empty promises.",
-        "Unemployment in {d} is soaring. Build more industry or we'll look for opportunity elsewhere.",
+        "Os trabalhadores de {d} não têm onde trabalhar. Crie mais áreas industriais perto dos bairros.",
+        "Os jovens de {d} estão sem oportunidades. Precisamos de fábricas e oficinas, não de promessas vazias.",
+        "O desemprego está disparando em {d}. Construa mais indústrias ou buscaremos oportunidades em outro lugar.",
     };
 
     private static readonly string[] ServicesTexts =
     {
-        "Children in {d} have no school within reach. Build one before the next generation is lost.",
-        "We haven't seen a police officer in {d} in weeks. Crime is rising — act now.",
-        "{d} has no fire station coverage. One fire and the whole district burns.",
+        "As crianças de {d} não têm uma escola por perto. Construa uma antes que a próxima geração seja prejudicada.",
+        "Não vemos policiais em {d} há semanas. A criminalidade está aumentando — precisamos de ação.",
+        "{d} não tem cobertura de bombeiros. Um incêndio pode atingir todo o bairro.",
     };
 
     private static readonly string[] PollutionTexts =
     {
-        "The air in {d} is barely breathable. Move the factories away from our homes.",
-        "Our children in {d} are getting sick from the pollution. Enough is enough.",
-        "Residents of {d} demand a green buffer zone between us and the industrial district.",
+        "O ar em {d} está quase impossível de respirar. Afaste as fábricas das nossas casas.",
+        "Nossas crianças em {d} estão adoecendo por causa da poluição. Chega disso.",
+        "Os moradores de {d} exigem uma área verde que nos separe do distrito industrial.",
     };
 
     private static readonly string[] OvercrowdingTexts =
     {
-        "The buildings of {d} are overflowing. Zone more residential land before people leave.",
-        "{d} is bursting at the seams. We need more housing — zone new residential areas now.",
-        "There's no room left in {d}. Expand the residential zone or watch us leave for other cities.",
+        "Os edifícios de {d} estão lotados. Crie mais áreas residenciais antes que as pessoas vão embora.",
+        "{d} está superlotado. Precisamos de mais moradias — crie novas áreas residenciais agora.",
+        "Não há mais espaço em {d}. Amplie a área residencial ou veremos os moradores partir para outras cidades.",
     };
 }
