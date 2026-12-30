@@ -1550,11 +1550,11 @@ public partial class TilemapRenderer : Node2D
 					// Road: dashed white center line along the tile's primary axis.
 					// Avenue: double yellow center lines (highway-style).
 					{
-						bool hasHoriz = rLeft || rRight;
-						bool hasVert  = rUp   || rDown;
+						bool hasHorizMark = rLeft || rRight;
+						bool hasVertMark  = rUp   || rDown;
 						// Prefer the primary axis; for isolated/intersection tiles draw both.
-						bool drawH = hasHoriz || (!hasHoriz && !hasVert);
-						bool drawV = hasVert  || (!hasHoriz && !hasVert);
+						bool drawH = hasHorizMark || (!hasHorizMark && !hasVertMark);
+						bool drawV = hasVertMark  || (!hasHorizMark && !hasVertMark);
 
 						if (tile.Zone == ZoneType.Road && !assetDrawn)
 						{
