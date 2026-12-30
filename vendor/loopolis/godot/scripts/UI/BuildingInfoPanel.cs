@@ -210,7 +210,7 @@ public partial class BuildingInfoPanel : CanvasLayer
         // ── Subtitle: size · milestone ────────────────────────────────────────
         var sizeStr      = $"{building.Width}×{building.Height}";
         var milestone    = def != null ? MilestoneLabel(def.MinMilestone) : "—";
-        AddLabel($"{sizeStr}  ·  Requires: {milestone}", 12, ColSubtitle);
+        AddLabel($"{sizeStr}  ·  Requer: {milestone}", 12, ColSubtitle);
 
         AddSeparator();
 
@@ -228,7 +228,7 @@ public partial class BuildingInfoPanel : CanvasLayer
                 : totalPop >= capacity * 0.8
                     ? ColGood                   // 80%+ — ready to upgrade
                     : ColNeutral;
-            AddRow("Population", $"{totalPop} / {capacity}", popColor);
+            AddRow("População", $"{totalPop} / {capacity}", popColor);
         }
 
         // ── Happiness ─────────────────────────────────────────────────────────
@@ -237,22 +237,22 @@ public partial class BuildingInfoPanel : CanvasLayer
         var happColor    = happiness >= 0.70f ? ColGood
                          : happiness >= 0.40f ? ColWarn
                                               : ColBad;
-        AddRow("Happiness", happinessStr, happColor);
+        AddRow("Felicidade", happinessStr, happColor);
 
         // ── Power ─────────────────────────────────────────────────────────────
-        var powerStr   = anchorTile.HasPower ? "Powered" : "No power";
+        var powerStr   = anchorTile.HasPower ? "Com energia" : "Sem energia";
         var powerColor = anchorTile.HasPower ? ColGood : ColBad;
-        AddRow("Power", (anchorTile.HasPower ? "✓ " : "✗ ") + powerStr, powerColor);
+        AddRow("Energia", (anchorTile.HasPower ? "✓ " : "✗ ") + powerStr, powerColor);
 
         // ── Service coverage (use city-wide aggregate from engine) ────────────
         var sc = engine.LastServiceCoverage ?? ServiceCoverageResult.Empty;
 
         AddSeparator();
-        AddLabel("Service coverage (city-wide)", 12, ColSubtitle);
+        AddLabel("Cobertura dos serviços (cidade)", 12, ColSubtitle);
 
-        AddServiceRow("Fire",     sc.FireCoveragePercent);
-        AddServiceRow("Police",   sc.PoliceCoveragePercent);
-        AddServiceRow("School",   sc.SchoolCoveragePercent);
+        AddServiceRow("Bombeiros",     sc.FireCoveragePercent);
+        AddServiceRow("Polícia",   sc.PoliceCoveragePercent);
+        AddServiceRow("Escola",   sc.SchoolCoveragePercent);
         AddServiceRow("Hospital", sc.HospitalCoveragePercent);
 
         // ── Pollution (industrial and nearby residential) ─────────────────────
@@ -264,7 +264,7 @@ public partial class BuildingInfoPanel : CanvasLayer
             var pollColor = pollPct >= 60 ? ColBad
                           : pollPct >= 25 ? ColWarn
                                           : ColNeutral;
-            AddRow("Pollution", $"{pollPct}%{(pollPct >= 25 ? " !" : "")}", pollColor);
+            AddRow("Poluição", $"{pollPct}%{(pollPct >= 25 ? " !" : "")}", pollColor);
         }
 
         // ── Jobs (industrial buildings) ────────────────────────────────────────
@@ -273,7 +273,7 @@ public partial class BuildingInfoPanel : CanvasLayer
             var tileCount = building.Width * building.Height;
             var jobs = anchorTile.HasPower ? tileCount * 20 : tileCount * 2;
             AddSeparator();
-            AddRow("Jobs provided", $"~{jobs}", ColNeutral);
+            AddRow("Empregos gerados", $"~{jobs}", ColNeutral);
         }
 
         // ── Upgrade hint ──────────────────────────────────────────────────────
@@ -282,8 +282,8 @@ public partial class BuildingInfoPanel : CanvasLayer
             AddSeparator();
             var canAfford = engine.Budget.Balance >= upgradeEntry.Cost;
             var upgradeColor = canAfford ? ColAmber : ColBad;
-            AddLabel($"Upgrade → {upgradeEntry.TargetName}", 13, upgradeColor);
-            AddLabel($"Cost: ${upgradeEntry.Cost:N0}  (press G then click)", 12,
+            AddLabel($"Melhoria → {upgradeEntry.TargetName}", 13, upgradeColor);
+            AddLabel($"Custo: ${upgradeEntry.Cost:N0}  (tecla G e toque)", 12,
                 canAfford ? new Color(0.80f, 0.70f, 0.35f) : ColBad);
         }
 
@@ -342,7 +342,7 @@ public partial class BuildingInfoPanel : CanvasLayer
         }
 
         AddSeparator();
-        AddLabel("Detailed stats: use standalone mode", 11, ColSubtitle);
+        AddLabel("Estatísticas detalhadas: modo local", 11, ColSubtitle);
 
         // ── Service fatigue (viewer) ──────────────────────────────────────────
         AddServiceFatigueSection(info.X, info.Y, degradedServices, state.Balance);
@@ -466,7 +466,7 @@ public partial class BuildingInfoPanel : CanvasLayer
         var condColor = entry.Capacity <= 0.40 ? ColBad
                       : entry.Capacity < 0.60  ? ColWarn
                                                : ColGood;
-        AddRow("Condition", $"{pct}%", condColor);
+        AddRow("Condição", $"{pct}%", condColor);
 
         // Renovate button (only when NeedsRenovation is true)
         if (entry.NeedsRenovation)
@@ -475,7 +475,7 @@ public partial class BuildingInfoPanel : CanvasLayer
             var canAfford = currentBalance >= RenovationCost;
 
             var btn = new Button();
-            btn.Text = $"Renovate (${RenovationCost:N0})";
+            btn.Text = $"Reformar (${RenovationCost:N0})";
             btn.AddThemeFontSizeOverride("font_size", 13);
             btn.Disabled = !canAfford;
             btn.TooltipText = canAfford
