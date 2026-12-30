@@ -69,7 +69,7 @@ public partial class CityStatsPanel : CanvasLayer
         // ── Card positioned right-of-centre ──────────────────────────────────
         // Use AnchorRight so the card floats at a fixed offset from the right edge,
         // similar to TopBar positioning, without requiring a CenterContainer.
-        var viewportWidth = GetViewportRect().Size.X;
+        var viewportWidth = GetViewport()?.GetVisibleRect().Size.X ?? 1280f;
         var cardWidth = Mathf.Clamp(viewportWidth - 24f, 280f, CardW);
         var sparkWidth = Mathf.Min(SparkW, cardWidth - 48f);
         var card = new PanelContainer();
