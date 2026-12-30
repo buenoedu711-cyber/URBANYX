@@ -125,12 +125,12 @@ public partial class CityStatsPanel : CanvasLayer
         titleLabel.AddThemeFontSizeOverride("font_size", 17);
         titleRow.AddChild(titleLabel);
 
-        var closeHint = new Label();
-        closeHint.Text = "V";
-        closeHint.VerticalAlignment = VerticalAlignment.Center;
-        closeHint.AddThemeColorOverride("font_color", GreyText);
-        closeHint.AddThemeFontSizeOverride("font_size", 11);
-        titleRow.AddChild(closeHint);
+        var closeButton = new Button();
+        closeButton.Text = "✕";
+        closeButton.CustomMinimumSize = new Vector2(44f, 44f);
+        closeButton.FocusMode = Control.FocusModeEnum.None;
+        closeButton.Pressed += Hide;
+        titleRow.AddChild(closeButton);
 
         vbox.AddChild(MakeSpacer(6));
         vbox.AddChild(MakeHRule(PanelBorder));
