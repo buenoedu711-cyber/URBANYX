@@ -500,6 +500,20 @@ public partial class World : Node2D
 
 		var selectedZone = _toolbar.SelectedZone;
 
+		// URBANYX campaign: the City Hall is the mandatory first construction.
+		// It cannot be erased, ensuring the founding milestone remains permanent.
+		if (!_viewerMode && _engine?.ActiveScenario?.Id == "urbanyx")
+		{
+			var cityHallExists = _grid.AllTiles().Any(t => t.Zone == ZoneType.CityHall);
+			if (selectedZone == "Erase" && _grid.GetTile(tileX, tileY).Zone == ZoneType.CityHall)
+				return;
+			if (selectedZone != "Erase" && selectedZone != "CityHall" && !cityHallExists)
+			{
+				_toastSystem.AddToast("🏛 Construa a Prefeitura primeiro para liberar a cidade.", new Color(0.95f, 0.75f, 0.25f), 3f);
+				return;
+			}
+		}
+
 		// Border connection guard: never allow painting or erasing a border connection tile.
 		if (_viewerMode)
 		{
