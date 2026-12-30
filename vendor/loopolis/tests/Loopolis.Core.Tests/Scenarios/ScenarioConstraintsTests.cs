@@ -93,6 +93,51 @@ public class ScenarioConstraintsTests
         Assert.That(engine.IsZoneAllowed(ZoneType.Park),        Is.True);
     }
 
+    // ── URBANYX City Hall founding gate ─────────────────────────────────────
+
+    [Test]
+    public void Urbanyx_CanPlaceScenarioZone_AllowsOnlyCityHall_BeforeFounding()
+    {
+        var scenario = ScenarioLibrary.Find("urbanyx");
+        Assert.That(scenario, Is.Not.Null);
+        var engine = MakeEngine(scenario);
+
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.CityHall), Is.True);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Road), Is.False);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Residential), Is.False);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Commercial), Is.False);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Industrial), Is.False);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.FireStation), Is.False);
+    }
+
+    [Test]
+    public void Urbanyx_CanPlaceScenarioZone_AllowsConstruction_AfterCityHallIsFounded()
+    {
+        var scenario = ScenarioLibrary.Find("urbanyx");
+        Assert.That(scenario, Is.Not.Null);
+        var engine = MakeEngine(scenario);
+
+        engine.Grid.SetZone(5, 5, ZoneType.CityHall);
+
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.CityHall), Is.True);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Road), Is.True);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Residential), Is.True);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Commercial), Is.True);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Industrial), Is.True);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.FireStation), Is.True);
+    }
+
+    [Test]
+    public void OtherScenarios_CanPlaceScenarioZone_RemainsUnrestricted()
+    {
+        var scenario = ScenarioLibrary.Find("fresh_start");
+        Assert.That(scenario, Is.Not.Null);
+        var engine = MakeEngine(scenario);
+
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Road), Is.True);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Residential), Is.True);
+    }
+
     // ── New scenario definitions ──────────────────────────────────────────────
 
     [Test]
