@@ -148,6 +148,24 @@ jobs:
               assert data[25] & 6, f"Sprite has no alpha channel: {path.name}"
           print(f"Validated all {len(files)} transparent 512x512 building sprites.")
           PY
+      - name: Validate imported Brazilian vegetation sprites
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          root = Path("godot/assets/low_poly_city_kit/sprites/vegetation")
+          files = sorted(root.glob("*.png"))
+          expected = {"ipe_amarelo.png", "araucaria.png", "buriti.png", "shrubs.png"}
+          assert {p.name for p in files} == expected, f"Vegetation sprite set mismatch: {[p.name for p in files]}"
+          for path in files:
+              data = path.read_bytes()
+              assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid PNG: {path.name}"
+              width, height = struct.unpack(">II", data[16:24])
+              assert width == 512 and height == 512, f"Unexpected sprite size for {path.name}: {width}x{height}"
+              assert data[25] & 6, f"Sprite has no alpha channel: {path.name}"
+          print(f"Validated {len(files)} transparent Brazilian vegetation sprites.")
+          PY
       - name: Restore complete solution
         run: dotnet restore Loopolis.slnx
       - name: Build complete solution
