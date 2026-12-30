@@ -40,7 +40,7 @@ public partial class GameOverPanel : CanvasLayer
 
         // Title
         _titleLabel = new Label();
-        _titleLabel.Text = "CITY BANKRUPT";
+        _titleLabel.Text = "CIDADE FALIU";
         _titleLabel.HorizontalAlignment = HorizontalAlignment.Center;
         _titleLabel.AddThemeColorOverride("font_color", new Color(1f, 0.15f, 0.15f));
         _titleLabel.AddThemeFontSizeOverride("font_size", 48);
@@ -69,7 +69,7 @@ public partial class GameOverPanel : CanvasLayer
 
         // New Game button
         var newGameBtn = new Button();
-        newGameBtn.Text = "New Game";
+        newGameBtn.Text = "Nova cidade";
         newGameBtn.CustomMinimumSize = new Vector2(180, 52);
         newGameBtn.AddThemeFontSizeOverride("font_size", 20);
         newGameBtn.Pressed += OnNewGamePressed;
@@ -93,16 +93,16 @@ public partial class GameOverPanel : CanvasLayer
     /// <summary>Show the abandoned panel when happiness stayed below 0.3 for 30 consecutive ticks.</summary>
     public void ShowAbandoned(int tick, int population, double happiness)
     {
-        _titleLabel.Text = "CITY ABANDONED";
+        _titleLabel.Text = "CIDADE ABANDONADA";
         _titleLabel.AddThemeColorOverride("font_color", new Color(0.35f, 0.2f, 0.7f));
 
         _statsLabel.Text =
-            $"The citizens of {World.CityName} have abandoned the city.\n" +
-            $"Final tick: {tick:N0}   |   " +
-            $"Population: {population:N0}   |   " +
-            $"Happiness: {(int)(happiness * 100)}%";
+            $"Os moradores de {World.CityName} abandonaram a cidade.\n" +
+            $"Ciclo final: {tick:N0}   |   " +
+            $"População: {population:N0}   |   " +
+            $"Felicidade: {(int)(happiness * 100)}%";
 
-        _hintLabel.Text = "Build Fire/Police/School to maintain happiness";
+        _hintLabel.Text = "Construa bombeiros, polícia e escolas para manter a felicidade.";
 
         _overlay.Visible = true;
     }
@@ -116,17 +116,17 @@ public partial class GameOverPanel : CanvasLayer
         // Swap overlay to a gold-tinted dark background
         ((ColorRect)_overlay).Color = new Color(0.05f, 0.04f, 0f, 0.80f);
 
-        _titleLabel.Text = "🏆  LOOPOLIS  🏆";
+        _titleLabel.Text = "🏆  URBANYX  🏆";
         _titleLabel.AddThemeColorOverride("font_color", new Color(1f, 0.88f, 0.10f)); // gold
         _titleLabel.AddThemeFontSizeOverride("font_size", 52);
 
         _statsLabel.Text =
-            $"{World.CityName} has become a Loopolis!\n" +
-            $"Built in {tick:N0} ticks   |   " +
-            $"Population: {population:N0}   |   Balance: ${balance:N0}";
+            $"{World.CityName} se tornou uma grande metrópole!\n" +
+            $"Construída em {tick:N0} ciclos   |   " +
+            $"População: {population:N0}   |   Saldo: ${balance:N0}";
         _statsLabel.AddThemeColorOverride("font_color", new Color(0.95f, 0.95f, 0.85f));
 
-        _hintLabel.Text = "A city of 100,000 souls. The streets are alive. The lights never go out.";
+        _hintLabel.Text = "Uma cidade com 100 mil habitantes. Ruas movimentadas e energia para continuar crescendo.";
         _hintLabel.AddThemeColorOverride("font_color", new Color(0.7f, 1f, 0.85f)); // teal
 
         _overlay.Visible = true;
@@ -142,9 +142,9 @@ public partial class GameOverPanel : CanvasLayer
     private void PopulateStats(int tick, double balance, int population)
     {
         _statsLabel.Text =
-            $"{World.CityName} has gone bankrupt.\n" +
+            $"{World.CityName} foi à falência.\n" +
             $"Final tick: {tick:N0}   |   " +
-            $"Balance: ${balance:N0}   |   " +
+            $"Saldo: ${balance:N0}   |   " +
             $"Population: {population:N0}";
 
         _hintLabel.Text = BuildHint(balance, population);
@@ -153,10 +153,10 @@ public partial class GameOverPanel : CanvasLayer
     private static string BuildHint(double balance, int population)
     {
         if (balance < -10_000)
-            return "Tip: Build residential zones to grow taxes and offset maintenance costs.";
+            return "Dica: construa áreas residenciais para aumentar a arrecadação e compensar a manutenção.";
         if (population == 0)
-            return "Tip: Connect your zones to a power plant via roads to attract residents.";
-        return "Tip: Balance tax income with maintenance — avoid over-building infrastructure.";
+            return "Dica: conecte suas áreas a uma usina pela rede elétrica para atrair moradores.";
+        return "Dica: equilibre a arrecadação com os custos de manutenção e evite construir infraestrutura em excesso.";
     }
 
     private void OnNewGamePressed()
