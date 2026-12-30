@@ -52,39 +52,39 @@ public partial class Toolbar : CanvasLayer
     {
         // Tab 0 — Zones
         ("🏛 Prefeitura", "CityHall", new Color(0.82f, 0.68f, 0.30f), "City Hall — URBANYX founding building. Place this first to unlock all construction. Cost: $1,200", 0, 0),
-        ("🏠 Residential (R)", "Residential", new Color(0.2f,  0.7f,  0.2f),  "Residential — Place: $50 · Maint: $0.50/tick",          0, 0),
-        ("🏪 Commercial (C)",  "Commercial",  new Color(0.2f,  0.4f,  0.9f),  "Commercial — Place: $100 · Maint: $0.50/tick",          0, 0),
-        ("🏭 Industrial (I)",  "Industrial",  new Color(0.9f,  0.8f,  0.1f),  "Industrial — Place: $75 · Maint: $0.25/tick",           0, 0),
-        ("🛣 Road (W)",        "Road",        new Color(0.5f,  0.5f,  0.5f),  "Road — Place: $25 · Maint: $1.00/tick",                 0, 0),
-        ("⬛ Avenue (A)",      "Avenue",      new Color(0.62f, 0.62f, 0.62f), "Avenue — Place: $60 · Maint: $2.00/tick\nHigher capacity road — Requires Town (500 pop)", 500, 0),
-        ("🌳 Park (P)",        "Park",        new Color(0.30f, 0.72f, 0.25f), "Place parks to boost nearby residential happiness (+0.08 per tile, max +0.20)", 0, 0),
-        ("✂ Erase (E)",       "Erase",       new Color(0.6f,  0.15f, 0.15f), "Erase — no cost",                                       0, 0),
-        ("💰 Upgrade (G)",    "Upgrade",     new Color(0.20f, 0.16f, 0.05f), "Upgrade Tool — click a building to force a tier-up\nSpends money to skip organic growth", 0, 0),
+        ("🏠 Moradia (R)", "Residential", new Color(0.2f,  0.7f,  0.2f),  "Residential — Place: $50 · Maint: $0.50/tick",          0, 0),
+        ("🏪 Comércio (C)",  "Commercial",  new Color(0.2f,  0.4f,  0.9f),  "Commercial — Place: $100 · Maint: $0.50/tick",          0, 0),
+        ("🏭 Indústria (I)",  "Industrial",  new Color(0.9f,  0.8f,  0.1f),  "Industrial — Place: $75 · Maint: $0.25/tick",           0, 0),
+        ("🛣 Rua (W)",        "Road",        new Color(0.5f,  0.5f,  0.5f),  "Road — Place: $25 · Maint: $1.00/tick",                 0, 0),
+        ("⬛ Avenida (A)",      "Avenue",      new Color(0.62f, 0.62f, 0.62f), "Avenue — Place: $60 · Maint: $2.00/tick\nHigher capacity road — Requires Town (500 pop)", 500, 0),
+        ("🌳 Parque (P)",        "Park",        new Color(0.30f, 0.72f, 0.25f), "Place parks to boost nearby residential happiness (+0.08 per tile, max +0.20)", 0, 0),
+        ("✂ Apagar (E)",       "Erase",       new Color(0.6f,  0.15f, 0.15f), "Erase — no cost",                                       0, 0),
+        ("💰 Melhorar (G)",    "Upgrade",     new Color(0.20f, 0.16f, 0.05f), "Upgrade Tool — click a building to force a tier-up\nSpends money to skip organic growth", 0, 0),
 
         // Tab 1 — Services
-        ("Fire St", "FireStation",   new Color(1.0f,  0.4f,  0.1f),  "Fire Station — Place: $300 · Maint: $3.00/tick\nCoverage radius: 4 tiles",                  0,    1),
-        ("Fire HQ", "FireHQ",        new Color(0.718f,0.110f,0.110f),"Fire HQ — Place: $2,000 · Maint: $25.00/tick\nCoverage radius: 10 tiles — Requires City (5,000 pop)", 5000, 1),
-        ("Police",  "PoliceStation", new Color(0.2f,  0.4f,  1.0f),  "Police Station — Place: $300 · Maint: $3.00/tick\nCoverage radius: 4 tiles",                 0,    1),
-        ("Pol HQ",  "PoliceHQ",      new Color(0.102f,0.137f,0.494f),"Police HQ — Place: $2,000 · Maint: $25.00/tick\nCoverage radius: 10 tiles — Requires City (5,000 pop)", 5000, 1),
-        ("School",  "School",        new Color(0.7f,  0.3f,  0.9f),  "School — Place: $400 · Maint: $5.00/tick\nCoverage radius: 5 tiles",                        0,    1),
+        ("Bombeiros", "FireStation",   new Color(1.0f,  0.4f,  0.1f),  "Fire Station — Place: $300 · Maint: $3.00/tick\nCoverage radius: 4 tiles",                  0,    1),
+        ("Bombeiros HQ", "FireHQ",        new Color(0.718f,0.110f,0.110f),"Fire HQ — Place: $2,000 · Maint: $25.00/tick\nCoverage radius: 10 tiles — Requires City (5,000 pop)", 5000, 1),
+        ("Polícia",  "PoliceStation", new Color(0.2f,  0.4f,  1.0f),  "Police Station — Place: $300 · Maint: $3.00/tick\nCoverage radius: 4 tiles",                 0,    1),
+        ("Polícia HQ",  "PoliceHQ",      new Color(0.102f,0.137f,0.494f),"Police HQ — Place: $2,000 · Maint: $25.00/tick\nCoverage radius: 10 tiles — Requires City (5,000 pop)", 5000, 1),
+        ("Escola",  "School",        new Color(0.7f,  0.3f,  0.9f),  "School — Place: $400 · Maint: $5.00/tick\nCoverage radius: 5 tiles",                        0,    1),
         ("Hospital","Hospital",      new Color(0.647f,0.839f,0.647f),"Hospital — Place: $3,000 · Maint: $35.00/tick\nCoverage radius: 8 tiles — Requires City (5,000 pop)", 5000, 1),
 
         // Tab 2 — Utilities
-        ("Coal",    "CoalPlant",    new Color(0.259f,0.259f,0.259f),"Coal Plant — Place: $500 · Maint: $8.00/tick\n500 MW output — emits pollution",           0, 2),
+        ("Carvão",    "CoalPlant",    new Color(0.259f,0.259f,0.259f),"Coal Plant — Place: $500 · Maint: $8.00/tick\n500 MW output — emits pollution",           0, 2),
         ("Nuclear", "NuclearPlant", new Color(0.976f,0.659f,0.145f),"Nuclear Plant — Place: $8,000 · Maint: $50.00/tick\n3,000 MW · clean — Requires Town (500 pop)", 500, 2),
-        ("Pwr Line","PowerLine",    new Color(0.2f,  0.8f,  0.9f),  "Power Line — Place: $10 · Maint: $0.10/tick",          0, 2),
-        ("Trans.",  "Transformer",  new Color(0.8f,  0.7f,  0.2f),  "Transformer — Place: $200 · Maint: $1.00/tick",        0, 2),
+        ("Rede", "PowerLine",    new Color(0.2f,  0.8f,  0.9f),  "Power Line — Place: $10 · Maint: $0.10/tick",          0, 2),
+        ("Transf.",  "Transformer",  new Color(0.8f,  0.7f,  0.2f),  "Transformer — Place: $200 · Maint: $1.00/tick",        0, 2),
     };
 
     private static readonly (string Label, string Level, Color Color)[] TaxButtonDefs =
     {
-        ("Low",  "low",    new Color(0.2f, 0.8f, 0.3f)),
-        ("Norm", "normal", new Color(0.4f, 0.4f, 0.7f)),
-        ("High", "high",   new Color(0.85f, 0.3f, 0.2f)),
+        ("Baixo",  "low",    new Color(0.2f, 0.8f, 0.3f)),
+        ("Normal", "normal", new Color(0.4f, 0.4f, 0.7f)),
+        ("Alto", "high",   new Color(0.85f, 0.3f, 0.2f)),
     };
 
-    private static readonly string[] TabLabels   = { "🏘 Zones [Z]", "🚒 Services [S]", "⚡ Utilities [U]", "🗺 Overlays [X]" };
-    private static readonly string[] TabTooltips = { "Zones — press Z",    "Services — press S",    "Utilities — press U",    "Overlays — press X" };
+    private static readonly string[] TabLabels   = { "🏘 Zonas [Z]", "🚒 Serviços [S]", "⚡ Energia [U]", "🗺 Camadas [X]" };
+    private static readonly string[] TabTooltips = { "Zonas — tecla Z",    "Serviços — tecla S",    "Energia — tecla U",    "Camadas — tecla X" };
 
     // ── _Ready ─────────────────────────────────────────────────────────────────
 
@@ -201,12 +201,12 @@ public partial class Toolbar : CanvasLayer
         // Populate overlays tab (tab 3)
         var overlayDefs = new (string Label, int Mode, Color Color)[]
         {
-            ("None",      0, new Color(0.5f,  0.5f,  0.5f)),
-            ("Happy",     1, new Color(0.3f,  1f,    0.3f)),
-            ("Traffic",   2, new Color(1f,    0.4f,  0.2f)),
-            ("Coverage",  3, new Color(0.3f,  0.6f,  1f)),
-            ("Land Val",  4, new Color(1f,    0.85f, 0.2f)),
-            ("Pollution", 5, new Color(0.7f,  0.3f,  0.3f)),
+            ("Nenhuma",   0, new Color(0.5f,  0.5f,  0.5f)),
+            ("Felicidade",1, new Color(0.3f,  1f,    0.3f)),
+            ("Trânsito",   2, new Color(1f,    0.4f,  0.2f)),
+            ("Cobertura",  3, new Color(0.3f,  0.6f,  1f)),
+            ("Terreno",    4, new Color(1f,    0.85f, 0.2f)),
+            ("Poluição",   5, new Color(0.7f,  0.3f,  0.3f)),
         };
         foreach (var (olabel, omode, ocolor) in overlayDefs)
         {
@@ -223,7 +223,7 @@ public partial class Toolbar : CanvasLayer
 
         // ── Tax row ──────────────────────────────────────────────────────────
 
-        var taxLabel = MakeSmallLabel("Tax:");
+        var taxLabel = MakeSmallLabel("Imposto:");
         outerVBox.AddChild(taxLabel);
 
         var taxRow = new HBoxContainer();
@@ -246,7 +246,7 @@ public partial class Toolbar : CanvasLayer
 
         // ── Speed row ────────────────────────────────────────────────────────
 
-        var speedLabel = MakeSmallLabel("Speed:");
+        var speedLabel = MakeSmallLabel("Velocidade:");
         outerVBox.AddChild(speedLabel);
 
         var speedRow = new GridContainer();
@@ -281,16 +281,16 @@ public partial class Toolbar : CanvasLayer
 
         // ── Bottom action buttons ─────────────────────────────────────────────
 
-        _pauseButton = MakeActionButton("⏸ Pause");
+        _pauseButton = MakeActionButton("⏸ Pausar");
         _pauseButton.Pressed += () => EmitSignal(SignalName.PauseToggled);
         outerVBox.AddChild(_pauseButton);
 
-        var statsBtn = MakeActionButton("📊 Stats");
+        var statsBtn = MakeActionButton("📊 Estatísticas");
         statsBtn.Pressed += () => EmitSignal(SignalName.StatsToggled);
         outerVBox.AddChild(statsBtn);
 
-        var policiesBtn = MakeActionButton("📋 Policies (O)");
-        policiesBtn.TooltipText = "City Policies — press O to open";
+        var policiesBtn = MakeActionButton("📋 Políticas (O)");
+        policiesBtn.TooltipText = "Políticas da cidade — toque para abrir";
         policiesBtn.Pressed += () => World.TogglePolicies();
         outerVBox.AddChild(policiesBtn);
 
