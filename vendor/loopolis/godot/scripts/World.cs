@@ -1405,14 +1405,14 @@ public partial class World : Node2D
 		if (!string.IsNullOrEmpty(milestone) && milestone != _lastLoggedMilestone)
 		{
 			_lastLoggedMilestone = milestone;
-			Log($"[T:{tick}] 🏆 {milestone}");
+			Log($"[Ciclo:{tick}] 🏆 {GetMilestoneDisplayName(milestone)} alcançada");
 		}
 
 		// City events (event banner)
 		if (!string.IsNullOrEmpty(state.LatestEventBanner) && state.LatestEventBanner != _lastLoggedBanner)
 		{
 			_lastLoggedBanner = state.LatestEventBanner;
-			Log($"[T:{tick}] {state.LatestEventBanner}");
+			Log($"[Ciclo:{tick}] {GetEventDisplayName(state.LatestEventBanner)}");
 		}
 
 		// Net income turning negative
