@@ -35,6 +35,8 @@ public partial class Toolbar : CanvasLayer
     private readonly Dictionary<float,  Button> _speedButtons = new();
     private Button? _pauseButton;
     private Label?  _buildModeLabel;
+    private PanelContainer? _sidebarPanel;
+    private bool _compactSidebar;
 
     // 4 tab containers (one per tab)
     private readonly Container[] _tabContainers = new Container[4];
@@ -93,6 +95,7 @@ public partial class Toolbar : CanvasLayer
 
         // Right-side panel: 160px wide, full height
         var panel = new PanelContainer();
+        _sidebarPanel = panel;
         panel.SetAnchorsPreset(Control.LayoutPreset.RightWide);
         panel.GrowHorizontal = Control.GrowDirection.Begin;
         panel.CustomMinimumSize = new Vector2(160, 0);
@@ -293,6 +296,35 @@ public partial class Toolbar : CanvasLayer
         // Apply initial milestone locks and tab highlights
         UpdateMilestoneLocks(0);
         HighlightTabHeaders();
+        GetWindow().SizeChanged += ApplyResponsiveLayout;
+        ApplyResponsiveLayout();
+    }
+
+    /// <summary>
+    /// Keeps the original Loopolis sidebar readable and touch-friendly across
+    /// phone landscape and larger desktop layouts without removing any tools.
+    /// </summary>
+    private void ApplyResponsiveLayout()
+    {
+        if (_sidebarPanel == null || !GodotObject.IsInstanceValid(_sidebarPanel)) return;
+
+        var width = GetWindow().Size.X;
+        _compactSidebar = width < 900;
+        var sidebarWidth = width < 700 ? 152f : width < 1100 ? 168f : width < 1500 ? 176f : 190f;
+        _sidebarPanel.CustomMinimumSize = new Vector2(sidebarWidth, 0);
+
+        var tabFontSize = _compactSidebar ? 11 : 12;
+        foreach (var tab in _tabHeaders)
+            if (tab != null)
+                tab.AddThemeFontSizeOverride("font_size", tabFontSize);
+
+        var toolFontSize = _compactSidebar ? 11 : 12;
+        foreach (var button in _buttons.Values)
+            button.AddThemeFontSizeOverride("font_size", toolFontSize);
+        foreach (var button in _taxButtons.Values)
+            button.AddThemeFontSizeOverride("font_size", toolFontSize);
+        foreach (var button in _overlayButtons.Values)
+            button.AddThemeFontSizeOverride("font_size", toolFontSize);
     }
 
     // ── Public API ──────────────────────────────────────────────────────────────
