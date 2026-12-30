@@ -229,7 +229,7 @@ public partial class PolicyPanel : CanvasLayer
         var viewportWidth = GetViewport()?.GetVisibleRect().Size.X ?? 1280f;
         var compactLayout = viewportWidth < 520f;
         // Stack policy details and actions on narrow phones to avoid horizontal clipping.
-        var row = compactLayout ? new VBoxContainer() : new HBoxContainer();
+        Container row = compactLayout ? new VBoxContainer() : new HBoxContainer();
         row.AddThemeConstantOverride("separation", compactLayout ? 6 : 8);
         parent.AddChild(row);
 
