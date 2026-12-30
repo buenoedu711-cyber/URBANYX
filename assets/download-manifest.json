@@ -7,10 +7,85 @@
   "asset_source": "Grab3D individual model downloads",
   "license_policy": "CC0-1.0 only for committed third-party model assets",
   "assets": [
-    {"name":"Corner Shop Light","source":"https://grab3d.com/models/buildings/corner-shop/","download":"https://grab3d.com/dl/corner-shop/corner-shop-light.glb","license":"CC0-1.0","destination":"assets/buildings/corner-shop-light.glb","status":"downloaded; GLB header validated; Godot import pending"},
-    {"name":"City Hall Light","source":"https://grab3d.com/models/buildings/city-hall/","download":"https://grab3d.com/dl/city-hall/city-hall-light.glb","license":"CC0-1.0","destination":"assets/buildings/city-hall-light.glb","status":"queued"},
-    {"name":"City Plaza Light","source":"https://grab3d.com/models/city/city-plaza/","download":"https://grab3d.com/dl/city-plaza/city-plaza-light.glb","license":"CC0-1.0","destination":"assets/props/city-plaza-light.glb","status":"queued"},
-    {"name":"Straight Road Tile","source":"https://grab3d.com/models/city/road-segment-straight/","download":"https://grab3d.com/dl/road-segment-straight/road-segment-straight.glb","license":"CC0-1.0","destination":"assets/roads/road-segment-straight.glb","status":"queued"},
-    {"name":"Four-Way Intersection","source":"https://grab3d.com/models/city/road-intersection-4way/","download":"https://grab3d.com/dl/road-intersection-4way/road-intersection-4way.glb","license":"CC0-1.0","destination":"assets/roads/road-intersection-4way.glb","status":"queued"}
+    {
+      "name": "Corner Shop Light",
+      "source": "https://grab3d.com/models/buildings/corner-shop/",
+      "download": "https://grab3d.com/dl/corner-shop/corner-shop-light.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/buildings/corner-shop-light.glb",
+      "status": "downloaded; GLB header validated; Godot import pending"
+    },
+    {
+      "name": "City Hall Light",
+      "source": "https://grab3d.com/models/buildings/city-hall/",
+      "download": "https://grab3d.com/dl/city-hall/city-hall-light.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/buildings/city-hall-light.glb",
+      "status": "queued"
+    },
+    {
+      "name": "City Plaza Light",
+      "source": "https://grab3d.com/models/city/city-plaza/",
+      "download": "https://grab3d.com/dl/city-plaza/city-plaza-light.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/props/city-plaza-light.glb",
+      "status": "queued"
+    },
+    {
+      "name": "Straight Road Tile",
+      "source": "https://grab3d.com/models/city/road-segment-straight/",
+      "download": "https://grab3d.com/dl/road-segment-straight/road-segment-straight.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/roads/road-segment-straight.glb",
+      "status": "queued"
+    },
+    {
+      "name": "Four-Way Intersection",
+      "source": "https://grab3d.com/models/city/road-intersection-4way/",
+      "download": "https://grab3d.com/dl/road-intersection-4way/road-intersection-4way.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/roads/road-intersection-4way.glb",
+      "status": "queued"
+    },
+    {
+      "name": "City Park Light",
+      "source": "https://grab3d.com/models/city/city-park/",
+      "download": "https://grab3d.com/dl/city-park/city-park.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/props/city-park.glb",
+      "status": "queued"
+    },
+    {
+      "name": "Street Light",
+      "source": "https://grab3d.com/models/city/street-light/",
+      "download": "https://grab3d.com/dl/street-light/street-light.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/props/street-light.glb",
+      "status": "queued"
+    },
+    {
+      "name": "Traffic Light",
+      "source": "https://grab3d.com/models/city/traffic-light/",
+      "download": "https://grab3d.com/dl/traffic-light/traffic-light.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/props/traffic-light.glb",
+      "status": "queued"
+    },
+    {
+      "name": "City Bus",
+      "source": "https://grab3d.com/models/vehicles/city-bus/",
+      "download": "https://grab3d.com/dl/city-bus/city-bus.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/vehicles/city-bus.glb",
+      "status": "queued"
+    },
+    {
+      "name": "Hatchback",
+      "source": "https://grab3d.com/models/vehicles/hatchback/",
+      "download": "https://grab3d.com/dl/hatchback/hatchback.glb",
+      "license": "CC0-1.0",
+      "destination": "assets/vehicles/hatchback.glb",
+      "status": "queued"
+    }
   ]
 }
