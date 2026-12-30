@@ -624,7 +624,7 @@ public partial class World : Node2D
 			{
 				if (_reader.LastState.DisabledZones.Contains(selectedZone))
 				{
-					_toastSystem.AddToast($"⛔ {selectedZone} zones are disabled in this scenario", new Color(1f, 0.5f, 0.2f), 3f);
+					_toastSystem.AddToast($"⛔ {selectedZone} não está disponível neste cenário", new Color(1f, 0.5f, 0.2f), 3f);
 					return;
 				}
 			}
@@ -702,7 +702,7 @@ public partial class World : Node2D
 				// Scenario zone restriction check (standalone mode)
 				if (System.Enum.TryParse<ZoneType>(selectedZone, out var checkZone) && !_engine!.IsZoneAllowed(checkZone))
 				{
-					_toastSystem.AddToast($"⛔ {selectedZone} zones are disabled in this scenario", new Color(1f, 0.5f, 0.2f), 3f);
+					_toastSystem.AddToast($"⛔ {selectedZone} não está disponível neste cenário", new Color(1f, 0.5f, 0.2f), 3f);
 					GodotLog.Warn($"[zone] {selectedZone} disabled by scenario at ({tileX},{tileY})");
 					return;
 				}
@@ -804,11 +804,11 @@ public partial class World : Node2D
 			if (result.Success)
 			{
 				_renderer.Refresh(_grid);
-				_toastSystem.AddToast($"💰 Upgraded to {GetFriendlyBuildingName(result.NewBuildingTypeId!)} (-${result.Cost:N0})", new Color(1f, 0.85f, 0.2f), 5f);
+				_toastSystem.AddToast($"💰 Edifício melhorado para {GetFriendlyBuildingName(result.NewBuildingTypeId!)} (-${result.Cost:N0})", new Color(1f, 0.85f, 0.2f), 5f);
 			}
 			else
 			{
-				_toastSystem.AddToast($"Can't upgrade: {result.Reason}", new Color(0.9f, 0.4f, 0.2f), 3f);
+				_toastSystem.AddToast($"Não foi possível melhorar: {result.Reason}", new Color(0.9f, 0.4f, 0.2f), 3f);
 			}
 		}
 	}
