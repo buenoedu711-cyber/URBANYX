@@ -119,7 +119,7 @@ public partial class CityStatsPanel : CanvasLayer
         vbox.AddChild(titleRow);
 
         var titleLabel = new Label();
-        titleLabel.Text = "City Statistics";
+        titleLabel.Text = "Estatísticas da cidade";
         titleLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         titleLabel.AddThemeColorOverride("font_color", HeaderColor);
         titleLabel.AddThemeFontSizeOverride("font_size", 17);
@@ -137,43 +137,43 @@ public partial class CityStatsPanel : CanvasLayer
         vbox.AddChild(MakeSpacer(8));
 
         // ── Section: Trends ───────────────────────────────────────────────────
-        AddSectionHeader(vbox, "Trends");
+        AddSectionHeader(vbox, "Tendências");
         vbox.AddChild(MakeSpacer(4));
 
-        (_popValueLabel,   _popTrendLabel)     = AddTrendRow(vbox, "Population");
+        (_popValueLabel,   _popTrendLabel)     = AddTrendRow(vbox, "População");
         vbox.AddChild(MakeSpacer(2));
-        (_happyValueLabel, _happyTrendLabel)   = AddTrendRow(vbox, "Happiness");
+        (_happyValueLabel, _happyTrendLabel)   = AddTrendRow(vbox, "Felicidade");
         vbox.AddChild(MakeSpacer(2));
-        (_balanceValueLabel, _balanceTrendLabel) = AddTrendRow(vbox, "Balance");
+        (_balanceValueLabel, _balanceTrendLabel) = AddTrendRow(vbox, "Saldo");
 
         vbox.AddChild(MakeSpacer(10));
         vbox.AddChild(MakeHRule(new Color(0.20f, 0.22f, 0.28f, 0.80f)));
         vbox.AddChild(MakeSpacer(8));
 
         // ── Section: Peak Records ─────────────────────────────────────────────
-        AddSectionHeader(vbox, "Peak Records");
+        AddSectionHeader(vbox, "Recordes");
         vbox.AddChild(MakeSpacer(4));
 
-        _peakPopLabel = AddStatRow(vbox, "Peak Population:");
+        _peakPopLabel = AddStatRow(vbox, "População máxima:");
         vbox.AddChild(MakeSpacer(2));
-        _peakBalLabel = AddStatRow(vbox, "Peak Balance:");
+        _peakBalLabel = AddStatRow(vbox, "Saldo máximo:");
 
         vbox.AddChild(MakeSpacer(10));
         vbox.AddChild(MakeHRule(new Color(0.20f, 0.22f, 0.28f, 0.80f)));
         vbox.AddChild(MakeSpacer(8));
 
         // ── Section: Growth Rate ──────────────────────────────────────────────
-        AddSectionHeader(vbox, "Growth");
+        AddSectionHeader(vbox, "Crescimento");
         vbox.AddChild(MakeSpacer(4));
 
-        _growthRateLabel = AddStatRow(vbox, "Pop Growth:");
+        _growthRateLabel = AddStatRow(vbox, "Crescimento populacional:");
 
         vbox.AddChild(MakeSpacer(10));
         vbox.AddChild(MakeHRule(new Color(0.20f, 0.22f, 0.28f, 0.80f)));
         vbox.AddChild(MakeSpacer(8));
 
         // ── Section: Sparkline ────────────────────────────────────────────────
-        AddSectionHeader(vbox, "Population History");
+        AddSectionHeader(vbox, "Histórico populacional");
         vbox.AddChild(MakeSpacer(6));
 
         _sparkline = new SparklineControl(sparkWidth, SparkH, SparkBg, SparkLine);
@@ -191,7 +191,7 @@ public partial class CityStatsPanel : CanvasLayer
         hintRow.AddChild(hintSpacer);
 
         var hintLbl = new Label();
-        hintLbl.Text = "Press V to close";
+        hintLbl.Text = "Toque em ✕ para fechar";
         hintLbl.AddThemeColorOverride("font_color", GreyText);
         hintLbl.AddThemeFontSizeOverride("font_size", 10);
         hintRow.AddChild(hintLbl);
