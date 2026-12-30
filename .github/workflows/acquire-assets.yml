@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/acquire-assets.yml"
-      - "assets/download-manifest.json"
   workflow_dispatch:
 
 permissions:
@@ -52,6 +51,11 @@ jobs:
           fetch_glb "https://grab3d.com/dl/city-plaza/city-plaza-light.glb" "assets/props/city-plaza-light.glb"
           fetch_glb "https://grab3d.com/dl/road-segment-straight/road-segment-straight.glb" "assets/roads/road-segment-straight.glb"
           fetch_glb "https://grab3d.com/dl/road-intersection-4way/road-intersection-4way.glb" "assets/roads/road-intersection-4way.glb"
+          fetch_glb "https://grab3d.com/dl/city-park/city-park.glb" "assets/props/city-park.glb"
+          fetch_glb "https://grab3d.com/dl/street-light/street-light.glb" "assets/props/street-light.glb"
+          fetch_glb "https://grab3d.com/dl/traffic-light/traffic-light.glb" "assets/props/traffic-light.glb"
+          fetch_glb "https://grab3d.com/dl/city-bus/city-bus.glb" "assets/vehicles/city-bus.glb"
+          fetch_glb "https://grab3d.com/dl/hatchback/hatchback.glb" "assets/vehicles/hatchback.glb"
 
       - name: Record asset sources and licenses
         shell: bash
@@ -68,6 +72,11 @@ jobs:
           | City Plaza Light | https://grab3d.com/models/city/city-plaza/ | CC0 1.0 | Light GLB, approx. 1K textures, 20,796 triangles |
           | Straight Road Tile | https://grab3d.com/models/city/road-segment-straight/ | CC0 1.0 | GLB, 4,220 triangles; source lists 4K textures |
           | Four-Way Intersection | https://grab3d.com/models/city/road-intersection-4way/ | CC0 1.0 | GLB, 6,918 triangles; source lists 4K textures |
+          | City Park Light | https://grab3d.com/models/city/city-park/ | CC0 1.0 | Light GLB, 20,556 triangles, 1K textures |
+          | Street Light | https://grab3d.com/models/city/street-light/ | CC0 1.0 | GLB, 5,280 triangles, 2K textures |
+          | Traffic Light | https://grab3d.com/models/city/traffic-light/ | CC0 1.0 | GLB, 8,380 triangles, 2K textures |
+          | City Bus | https://grab3d.com/models/vehicles/city-bus/ | CC0 1.0 | GLB, 29,866 triangles, 2K textures |
+          | Hatchback | https://grab3d.com/models/vehicles/hatchback/ | CC0 1.0 | GLB, 33,636 triangles, 2K textures |
 
           Download endpoints:
           - https://grab3d.com/dl/corner-shop/corner-shop-light.glb
@@ -75,6 +84,11 @@ jobs:
           - https://grab3d.com/dl/city-plaza/city-plaza-light.glb
           - https://grab3d.com/dl/road-segment-straight/road-segment-straight.glb
           - https://grab3d.com/dl/road-intersection-4way/road-intersection-4way.glb
+          - https://grab3d.com/dl/city-park/city-park.glb
+          - https://grab3d.com/dl/street-light/street-light.glb
+          - https://grab3d.com/dl/traffic-light/traffic-light.glb
+          - https://grab3d.com/dl/city-bus/city-bus.glb
+          - https://grab3d.com/dl/hatchback/hatchback.glb
 
           Validation performed by GitHub Actions: each downloaded file is checked for a GLB magic header and a minimum size. This does not replace Godot import validation, visual review, or Android performance testing.
           EOF
@@ -85,7 +99,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/buildings/corner-shop-light.glb assets/buildings/city-hall-light.glb assets/props/city-plaza-light.glb assets/roads/road-segment-straight.glb assets/roads/road-intersection-4way.glb assets/ASSET_SOURCES.md
+          git add assets/buildings/corner-shop-light.glb assets/buildings/city-hall-light.glb assets/props/city-plaza-light.glb assets/roads/road-segment-straight.glb assets/roads/road-intersection-4way.glb assets/props/city-park.glb assets/props/street-light.glb assets/props/traffic-light.glb assets/vehicles/city-bus.glb assets/vehicles/hatchback.glb assets/ASSET_SOURCES.md
           if git diff --cached --quiet; then
             echo "No asset changes to commit."
             exit 0
