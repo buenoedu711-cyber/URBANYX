@@ -26,7 +26,7 @@ public partial class Toolbar : CanvasLayer
     private float  _selectedSpeed = 2.0f;
     private int    _activeTab     = 0;   // 0=Zones 1=Services 2=Utilities 3=Overlays
     private int    _lastKnownPop  = -1;
-    private bool   _cityHallFounded = true;
+    private bool   _cityHallFounded = false;
     private int    _activeOverlayMode = 0;
     private System.Collections.Generic.List<string>? _disabledZones = null;
 
