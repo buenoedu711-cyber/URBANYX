@@ -50,12 +50,15 @@ public partial class PetitionInboxPanel : CanvasLayer
         AddChild(_backdrop);
 
         // ── Card anchored to top-right, below TopBar ──────────────────────────
+        var viewportSize = GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f);
+        var responsiveWidth = Mathf.Min(CardW, Mathf.Max(280f, viewportSize.X - 24f));
+        var responsiveHeight = Mathf.Max(180f, viewportSize.Y - 64f);
         var card = new PanelContainer();
-        card.CustomMinimumSize = new Vector2(CardW, 0f);
+        card.CustomMinimumSize = new Vector2(responsiveWidth, responsiveHeight);
         card.AnchorRight  = 1f;
         card.AnchorBottom = 0f;
-        card.OffsetRight  = -20f;
-        card.OffsetLeft   = -(CardW + 20f);
+        card.OffsetRight  = -12f;
+        card.OffsetLeft   = -(responsiveWidth + 12f);
         card.OffsetTop    = 48f;
         card.OffsetBottom = 0f;
 
@@ -76,9 +79,15 @@ public partial class PetitionInboxPanel : CanvasLayer
         _backdrop.AddChild(card);
 
         // ── Card content ──────────────────────────────────────────────────────
+        var scroll = new ScrollContainer();
+        scroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        card.AddChild(scroll);
+
         var vbox = new VBoxContainer();
+        vbox.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         vbox.AddThemeConstantOverride("separation", 0);
-        card.AddChild(vbox);
+        scroll.AddChild(vbox);
 
         // Title row: "Petition Inbox" + [X] close + key hint
         var titleRow = new HBoxContainer();
