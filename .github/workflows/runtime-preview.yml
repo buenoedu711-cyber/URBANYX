@@ -8,7 +8,7 @@ on:
 jobs:
   runtime-preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -27,10 +27,6 @@ jobs:
       - name: Remove unsupported source-only Blender file
         run: rm -f assets/materials/asphalt001/Asphalt001_1K-JPG.blend
 
-      - name: Import project
-        run: |
-          godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --import --path . --quit
-
       - name: Launch the actual game and capture its window
         run: |
           mkdir -p artifacts
@@ -38,7 +34,7 @@ jobs:
             godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --resolution 1600x900 --position 0,0 --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy > artifacts/runtime.log 2>&1 &
             GAME_PID=$!
             trap "kill $GAME_PID 2>/dev/null || true" EXIT
-            sleep 20
+            sleep 45
             if ! kill -0 "$GAME_PID" 2>/dev/null; then
               cat artifacts/runtime.log
               exit 1
