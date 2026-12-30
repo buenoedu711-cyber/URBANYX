@@ -1,0 +1,74 @@
+name: Acquire first free city asset
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/acquire-assets.yml"
+      - "assets/download-manifest.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: urbanyx-asset-acquisition
+  cancel-in-progress: false
+
+jobs:
+  download-first-asset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Corner Shop (CC0, lightweight GLB)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/buildings
+          if [ -s assets/buildings/corner-shop-light.glb ]; then
+            echo "Corner Shop Light already exists; nothing to download."
+            exit 0
+          fi
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://grab3d.com/dl/corner-shop/corner-shop-light.glb" \
+            --output assets/buildings/corner-shop-light.glb
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("assets/buildings/corner-shop-light.glb")
+          data = p.read_bytes()
+          if len(data) < 1000 or data[:4] != b"glTF":
+              raise SystemExit("Downloaded file is not a valid GLB (missing glTF header).")
+          print(f"Validated GLB header: {p} ({len(data)} bytes)")
+          PY
+
+      - name: Record source and license
+        shell: bash
+        run: |
+          cat > assets/buildings/CORNER_SHOP_SOURCE.md <<'EOF'
+          # Corner Shop — source and license
+
+          - Source page: https://grab3d.com/models/buildings/corner-shop/
+          - Download: https://grab3d.com/dl/corner-shop/corner-shop-light.glb
+          - Author/source: Grab3D
+          - License: CC0 1.0 (public domain dedication), as stated on the model page.
+          - Format: GLB / glTF 2.0
+          - Selected variant: Light, approximately 1K textures and 20,389 triangles according to the source page.
+          - Intended use: URBANYX Android city-builder prototype.
+          - Validation status: downloaded and GLB header checked by this workflow; Godot 4.8 import and Android performance still require separate testing.
+          EOF
+
+      - name: Commit downloaded asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/buildings/corner-shop-light.glb assets/buildings/CORNER_SHOP_SOURCE.md
+          if git diff --cached --quiet; then
+            echo "No asset changes to commit."
+            exit 0
+          fi
+          git commit -m "Add first free CC0 city building asset"
+          git push
