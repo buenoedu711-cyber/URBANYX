@@ -478,7 +478,7 @@ public partial class TopBar : CanvasLayer
         {
             // Left: name + goal
             var targetPop = state.ScenarioTargetPopulation;
-            _scenarioStripLeft.Text = $"📍 {GetScenarioDisplayName(state.ActiveScenarioName)}  →  {targetPop:N0} habitantes";
+            _scenarioStripLeft.Text = $"📍 {GetScenarioDisplayName(state.ActiveScenarioName ?? string.Empty)}  →  {targetPop:N0} habitantes";
 
             // Center: tick / limit
             if (state.ScenarioTickLimit > 0)
