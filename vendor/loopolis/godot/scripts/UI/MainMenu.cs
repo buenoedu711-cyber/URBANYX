@@ -101,16 +101,30 @@ public partial class MainMenu : Control
         // City name input row
         vbox.AddChild(BuildCityNameRow(_cityNameEdit));
 
+        // Continue the last city when an autosave exists on this device.
+        var savePath = System.IO.Path.Combine(OS.GetUserDataDir(), "autosave.json");
+        var continueBtn = MakeMenuButton("Continuar cidade");
+        continueBtn.Visible = File.Exists(savePath);
+        continueBtn.Pressed += () =>
+        {
+            World.PendingScenarioId = null;
+            World.LoadSavedGameOnStart = true;
+            GetTree().ChangeSceneToFile("res://scenes/World.tscn");
+        };
+        vbox.AddChild(continueBtn);
+
         // Tutorial button — recommended for new players, amber styling
         var tutorialBtn = MakeMenuButton("Tutorial — Comece aqui!");
         ApplyAmberButtonStyle(tutorialBtn);
         tutorialBtn.Pressed += () =>
         {
             ApplyCityName();
+            World.LoadSavedGameOnStart = false;
             // Default the city name to "My First City" if the player left it blank
             if (string.IsNullOrWhiteSpace(_cityNameEdit.Text))
                 World.CityName = "Minha primeira cidade";
             World.PendingScenarioId = "tutorial";
+            World.LoadSavedGameOnStart = false;
             GetTree().ChangeSceneToFile("res://scenes/World.tscn");
         };
         vbox.AddChild(tutorialBtn);
@@ -120,6 +134,7 @@ public partial class MainMenu : Control
         newGameBtn.Pressed += () =>
         {
             ApplyCityName();
+            World.LoadSavedGameOnStart = false;
             _mainPanel.Visible    = false;
             _scenarioPanel.Visible = true;
         };
@@ -292,6 +307,7 @@ public partial class MainMenu : Control
         {
             ApplyCityName();
             World.PendingScenarioId = null; // sandbox = no scenario
+            World.LoadSavedGameOnStart = false;
             GetTree().ChangeSceneToFile("res://scenes/World.tscn");
         };
         rightVbox.AddChild(btn);
@@ -420,6 +436,7 @@ public partial class MainMenu : Control
         {
             ApplyCityName();
             World.PendingScenarioId = scenarioId;
+            World.LoadSavedGameOnStart = false;
             GetTree().ChangeSceneToFile("res://scenes/World.tscn");
         };
         rightVbox.AddChild(playBtn);
