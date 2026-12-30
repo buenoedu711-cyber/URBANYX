@@ -29,8 +29,13 @@ public class MilestoneSystem
         (100_000, "Loopolis",   "🏆", GameState.Loopolis),
     };
 
+    private static readonly (int Level, int RequiredXp)[] LevelThresholds = { (1, 0), (2, 100), (3, 350), (4, 850), (5, 1850) };
+
     public GameState CurrentState { get; private set; } = GameState.Active;
     public List<MilestoneReached> Reached { get; } = new();
+    public int ExperiencePoints { get; private set; }
+    public int Level => LevelThresholds.Last(t => ExperiencePoints >= t.RequiredXp).Level;
+    public int ExperienceForNextLevel => LevelThresholds.FirstOrDefault(t => t.Level == Level + 1).RequiredXp;
     public MilestoneReached? LatestMilestone => Reached.Count > 0 ? Reached[^1] : null;
 
     public void Check(int population, double balance, double netPerTick, int tick)
@@ -49,6 +54,7 @@ public class MilestoneSystem
             if (population >= req && !Reached.Any(r => r.Name == name))
             {
                 Reached.Add(new MilestoneReached(name, emoji, req, tick));
+                AddExperience(ExperienceRewardFor(name));
                 CurrentState = state;
             }
         }
@@ -73,6 +79,16 @@ public class MilestoneSystem
 
     public bool IsOver => CurrentState == GameState.Bankrupt || CurrentState == GameState.Abandoned || CurrentState == GameState.Loopolis;
 
+    public void AddExperience(int amount)
+    {
+        if (amount > 0) ExperiencePoints = checked(ExperiencePoints + amount);
+    }
+
+    private static int ExperienceRewardFor(string name) => name switch
+    {
+        "Town" => 100, "City" => 250, "Metropolis" => 500, "Loopolis" => 1000, _ => 0
+    };
+
     // ── Save / restore ────────────────────────────────────────────────────────
 
     /// <summary>
@@ -88,11 +104,12 @@ public class MilestoneSystem
     /// </para>
     /// Safe to call multiple times — resets state before applying.
     /// </summary>
-    public void RestoreFromSave(string gameState, string[]? reachedNames)
+    public void RestoreFromSave(string gameState, string[]? reachedNames, int? experiencePoints = null)
     {
         // Reset
         CurrentState = GameState.Active;
         Reached.Clear();
+        ExperiencePoints = 0;
 
         // Restore Reached list
         if (reachedNames != null)
@@ -121,6 +138,7 @@ public class MilestoneSystem
         // Apply CurrentState from saved string
         if (Enum.TryParse<GameState>(gameState, out var parsedState))
             CurrentState = parsedState;
+        ExperiencePoints = experiencePoints ?? Reached.Sum(m => ExperienceRewardFor(m.Name));
     }
 
     /// <summary>
@@ -136,16 +154,16 @@ public class MilestoneSystem
 
         if (zone == ZoneType.NuclearPlant)
         {
-            if (currentPopulation >= TownMilestonePopulation) return (true, null);
-            return (false, "NuclearPlant requires Town milestone (500 population)");
+            if (Level >= 2) return (true, null);
+            return (false, "NuclearPlant requires Level 2 — Town milestone (500 population)");
         }
 
         var isCityGated = zone is ZoneType.PoliceHQ or ZoneType.FireHQ or ZoneType.Hospital;
         if (!isCityGated) return (true, null);
 
-        if (currentPopulation >= CityMilestonePopulation) return (true, null);
+        if (Level >= 3) return (true, null);
 
         var zoneName = zone.ToString();
-        return (false, $"{zoneName} requires City milestone (5,000 population)");
+        return (false, $"{zoneName} requires Level 3 — City milestone (5,000 population)");
     }
 }
