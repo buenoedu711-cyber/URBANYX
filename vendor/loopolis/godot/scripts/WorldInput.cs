@@ -623,6 +623,14 @@ public partial class World : Node2D
 					return;
 				}
 
+				// Milestone progression is authoritative in Core; the toolbar mirrors these locks.
+				var (milestoneAllowed, milestoneError) = _engine.MilestoneSystem.CanPlace(checkZone, _population?.Population ?? 0);
+				if (!milestoneAllowed)
+				{
+					_toastSystem.AddToast($"🔒 {milestoneError}", new Color(0.95f, 0.75f, 0.25f), 3f);
+					return;
+				}
+
 				var terrain = _grid.GetTerrain(tileX, tileY);
 				var placementCost = BudgetSystem.GetPlacementCost(selectedZone, terrain);
 				if (_budget != null && !_budget.CanAfford(placementCost))
