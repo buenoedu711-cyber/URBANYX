@@ -53,7 +53,15 @@ for type_id, relative_path in models.items():
         max_extent = max(extent.x, extent.y, extent.z, 0.5)
 
         scene = bpy.context.scene
-        scene.render.engine = "BLENDER_EEVEE"
+        # Workbench is deterministic in headless CI and renders GLB material colors
+        # without depending on a GPU-backed EEVEE context.
+        scene.render.engine = "BLENDER_WORKBENCH"
+        scene.display.shading.light = "STUDIO"
+        scene.display.shading.color_type = "MATERIAL"
+        scene.display.shading.show_shadows = True
+        scene.display.shading.show_cavity = True
+        scene.display.shading.cavity_type = "WORLD"
+        scene.display.shading.background_type = "WORLD"
         scene.render.resolution_x = 512
         scene.render.resolution_y = 512
         scene.render.resolution_percentage = 100
@@ -104,13 +112,13 @@ for type_id, relative_path in models.items():
         if not os.path.isfile(destination) or os.path.getsize(destination) < 1000:
             raise RuntimeError("render output missing or unexpectedly small")
         rendered += 1
-        print("URBANYX_SPRITE_OK", type_id, os.path.getsize(destination))
+        print("URBANYX_SPRITE_OK", type_id, os.path.getsize(destination), flush=True)
     except Exception as exc:
         failed.append(type_id + ": " + str(exc))
-        print("URBANYX_SPRITE_FAILED", type_id, repr(exc))
+        print("URBANYX_SPRITE_FAILED", type_id, repr(exc), flush=True)
 
-print("URBANYX_SPRITES_RENDERED", rendered)
-print("URBANYX_SPRITES_FAILED", len(failed))
+print("URBANYX_SPRITES_RENDERED", rendered, flush=True)
+print("URBANYX_SPRITES_FAILED", len(failed), flush=True)
 for item in failed:
     print("URBANYX_SPRITE_ERROR", item)
 if rendered < 1:
