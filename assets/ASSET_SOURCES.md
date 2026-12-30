@@ -9,6 +9,11 @@ All models below are individual free downloads from Grab3D and are marked CC0 1.
 | City Plaza Light | https://grab3d.com/models/city/city-plaza/ | CC0 1.0 | Light GLB, approx. 1K textures, 20,796 triangles |
 | Straight Road Tile | https://grab3d.com/models/city/road-segment-straight/ | CC0 1.0 | GLB, 4,220 triangles; source lists 4K textures |
 | Four-Way Intersection | https://grab3d.com/models/city/road-intersection-4way/ | CC0 1.0 | GLB, 6,918 triangles; source lists 4K textures |
+| City Park Light | https://grab3d.com/models/city/city-park/ | CC0 1.0 | Light GLB, 20,556 triangles, 1K textures |
+| Street Light | https://grab3d.com/models/city/street-light/ | CC0 1.0 | GLB, 5,280 triangles, 2K textures |
+| Traffic Light | https://grab3d.com/models/city/traffic-light/ | CC0 1.0 | GLB, 8,380 triangles, 2K textures |
+| City Bus | https://grab3d.com/models/vehicles/city-bus/ | CC0 1.0 | GLB, 29,866 triangles, 2K textures |
+| Hatchback | https://grab3d.com/models/vehicles/hatchback/ | CC0 1.0 | GLB, 33,636 triangles, 2K textures |
 
 Download endpoints:
 - https://grab3d.com/dl/corner-shop/corner-shop-light.glb
@@ -16,5 +21,10 @@ Download endpoints:
 - https://grab3d.com/dl/city-plaza/city-plaza-light.glb
 - https://grab3d.com/dl/road-segment-straight/road-segment-straight.glb
 - https://grab3d.com/dl/road-intersection-4way/road-intersection-4way.glb
+- https://grab3d.com/dl/city-park/city-park.glb
+- https://grab3d.com/dl/street-light/street-light.glb
+- https://grab3d.com/dl/traffic-light/traffic-light.glb
+- https://grab3d.com/dl/city-bus/city-bus.glb
+- https://grab3d.com/dl/hatchback/hatchback.glb
 
 Validation performed by GitHub Actions: each downloaded file is checked for a GLB magic header and a minimum size. This does not replace Godot import validation, visual review, or Android performance testing.
