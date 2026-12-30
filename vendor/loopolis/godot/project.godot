@@ -1,10 +1,6 @@
 ; Engine configuration file.
 ; It's best edited using the editor UI and not directly,
-; since the parameters that go here are not all obvious.
-;
-; Format:
-;   [section] ; section goes between []
-;   param=value ; assign values to parameters
+; since the parameters here are not all obvious.
 
 config_version=5
 
@@ -12,7 +8,7 @@ config_version=5
 
 config/name="URBANYX"
 run/main_scene="res://scenes/MainMenu.tscn"
-config/features=PackedStringArray("4.4", "C#", "Forward Plus")
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 config/icon="res://icon.svg"
 config/run/main_scene="res://scenes/MainMenu.tscn"
 
