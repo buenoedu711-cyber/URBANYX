@@ -24,13 +24,13 @@ jobs:
         with:
           repository: codewithagents/loopolis-city-builder
           ref: main
-          path: vendor/loopolis-upstream
+          path: upstream-loopolis
 
       - name: Import every upstream project file without deleting URBANYX history
         shell: bash
         run: |
           mkdir -p vendor/loopolis
-          rsync -a --delete --exclude='.git' vendor/loopolis-upstream/ vendor/loopolis/
+          rsync -a --delete --exclude='.git' upstream-loopolis/ vendor/loopolis/
           cat > LOOPOLIS_MIGRATION.md <<'EOF'
           # URBANYX — full Loopolis foundation
 
