@@ -53,7 +53,7 @@ for type_id, relative_path in models.items():
         max_extent = max(extent.x, extent.y, extent.z, 0.5)
 
         scene = bpy.context.scene
-        scene.render.engine = "BLENDER_EEVEE_NEXT"
+        scene.render.engine = "BLENDER_EEVEE"
         scene.render.resolution_x = 512
         scene.render.resolution_y = 512
         scene.render.resolution_percentage = 100
