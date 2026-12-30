@@ -505,9 +505,11 @@ public partial class World : Node2D
 	private Vector2I GetTileAtScreenPosition(Vector2 screenPosition)
 	{
 		var localPos = _renderer.GetGlobalTransformWithCanvas().AffineInverse() * screenPosition;
+		// Floor (rather than integer truncation) keeps negative coordinates outside
+		// the map, preventing edge taps from being rounded into tile 0.
 		return new Vector2I(
-			(int)(localPos.X / TilemapRenderer.TileSize),
-			(int)(localPos.Y / TilemapRenderer.TileSize));
+			Mathf.FloorToInt(localPos.X / TilemapRenderer.TileSize),
+			Mathf.FloorToInt(localPos.Y / TilemapRenderer.TileSize));
 	}
 
 	private void CommitTouchPlacement()
@@ -529,8 +531,8 @@ public partial class World : Node2D
 	{
 		var localPos = _renderer.GetLocalMousePosition();
 		return new Vector2I(
-			(int)(localPos.X / TilemapRenderer.TileSize),
-			(int)(localPos.Y / TilemapRenderer.TileSize)
+			Mathf.FloorToInt(localPos.X / TilemapRenderer.TileSize),
+			Mathf.FloorToInt(localPos.Y / TilemapRenderer.TileSize)
 		);
 	}
 
