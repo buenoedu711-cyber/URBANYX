@@ -142,7 +142,7 @@ jobs:
           assert len(files) == 20, f"Expected exactly 20 mapped building sprites, found {len(files)}"
           for path in files:
               data = path.read_bytes()
-              assert data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"Invalid PNG: {path.name}"
+              assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid PNG: {path.name}"
               width, height = struct.unpack(">II", data[16:24])
               assert width == 512 and height == 512, f"Unexpected sprite size for {path.name}: {width}x{height}"
               assert data[25] & 6, f"Sprite has no alpha channel: {path.name}"
