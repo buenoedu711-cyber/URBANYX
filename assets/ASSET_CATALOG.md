@@ -14,6 +14,19 @@ Budget: free only
 
 ## 1. Primary 3D art source — Grab3D City Builder Pack
 
+**Starter district shortlist (individual free downloads):**
+- Corner Shop — https://grab3d.com/models/buildings/corner-shop/ — 2.8 MB GLB full / 1.4 MB Light, 39,976 / 20,389 triangles.
+- Art Deco Skyscraper, City Hall, City Park and City Plaza — available individually from the Cozy Downtown kit; City Hall 2.5 MB, Park 2.4 MB, Plaza 2.3 MB GLB full.
+- Shopping Street — https://grab3d.com/models/buildings/shopping-street/ — 3.5 MB GLB full.
+- Roads: Straight Road Tile, Road Segment, Road Curve, Four-Way Intersection, T-Junction, Curb and Sidewalk, Street Light, Traffic Light, Bus Stop Shelter and Park Bench. Browse https://grab3d.com/kits/urban-street/ and download individually.
+- Vehicles: choose compact car, city bus and service vehicle from https://grab3d.com/kits/cozy-vehicles/.
+- Citizens: choose at least three rigged variants from https://grab3d.com/kits/cozy-villagers/. Animated Baker example: https://grab3d.com/models/characters/cozy-villager-baker/?anim=walk
+- Vegetation: compare oak, birch and pine variants before approval. Oak: https://grab3d.com/models/nature/oak-tree/ (Light: 10,489 triangles / 1K; Full: 20,978 / 2K).
+
+**Selection caution:** do not assume trees from different Grab3D themed kits match the Cozy Downtown style. Compare previews before acquisition.
+
+
+
 **Status: SELECTED SOURCE / NOT ACQUIRED**
 
 Source: https://grab3d.com/packs/city-builder-pack/  
