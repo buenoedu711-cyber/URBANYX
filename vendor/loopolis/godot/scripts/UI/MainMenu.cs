@@ -2,7 +2,8 @@ using Godot;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Loopolis.Core.Scenarios;\nusing Loopolis.Core.Grid;
+using Loopolis.Core.Scenarios;
+using Loopolis.Core.Grid;
 
 namespace LoopolisGodot;
 
