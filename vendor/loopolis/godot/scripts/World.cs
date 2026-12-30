@@ -21,9 +21,9 @@ public partial class World : Node2D
 
 	/// <summary>
 	/// Player-chosen city name. Set from MainMenu before loading World.tscn.
-	/// Defaults to "My City" if the player leaves the name field empty.
+	/// Defaults to "Minha cidade" if the player leaves the name field empty.
 	/// </summary>
-	public static string CityName { get; set; } = "My City";
+	public static string CityName { get; set; } = "Minha cidade";
 
 	/// <summary>
 	/// True when the Upgrade tool is active (G key or Toolbar button).
