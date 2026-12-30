@@ -49,11 +49,11 @@ public partial class World : Node2D
 
 			string text;
 			if (count >= 3)
-				text = $"{emoji} {count}\xd7 {friendlyName} built!";
+				text = $"{emoji} {count}\xd7 {friendlyName} construídos!";
 			else if (count == 2)
-				text = $"{emoji} {friendlyName} (×2) built!";
+				text = $"{emoji} {friendlyName} (×2) construídos!";
 			else
-				text = $"{emoji} {friendlyName} built!";
+				text = $"{emoji} {friendlyName} construído!";
 
 			_toastSystem.AddToast(text, color, 5f);
 		}
@@ -77,21 +77,21 @@ public partial class World : Node2D
 	/// <summary>Maps a building typeId to a friendly display name.</summary>
 	private static string GetFriendlyBuildingName(string typeId) => typeId switch
 	{
-		"res_house_1x1"      => "Cottage",
-		"res_townhouse_2x2"  => "Townhouse",
-		"res_villa_2x3"      => "Villa",
+		"res_house_1x1"      => "Casa simples",
+		"res_townhouse_2x2"  => "Sobrado",
+		"res_villa_2x3"      => "Vila residencial",
 		"res_villa_3x2"      => "Villa",
-		"res_apartment_4x4"  => "Apartment Block",
-		"com_shop_1x1"       => "Shop",
-		"com_strip_1x3"      => "Strip Mall",
+		"res_apartment_4x4"  => "Conjunto de apartamentos",
+		"com_shop_1x1"       => "Loja",
+		"com_strip_1x3"      => "Centro comercial",
 		"com_strip_3x1"      => "Strip Mall",
-		"com_shopping_3x3"   => "Shopping Center",
-		"ind_factory_1x1"    => "Factory",
-		"ind_warehouse_2x2"  => "Warehouse",
-		"ind_park_4x2"       => "Industrial Park",
+		"com_shopping_3x3"   => "Shopping",
+		"ind_factory_1x1"    => "Fábrica",
+		"ind_warehouse_2x2"  => "Armazém",
+		"ind_park_4x2"       => "Parque industrial",
 		"ind_park_2x4"       => "Industrial Park",
-		"ind_mill_2x2"       => "Timber Mill",
-		"ind_quarry_2x2"     => "Quarry",
+		"ind_mill_2x2"       => "Serraria",
+		"ind_quarry_2x2"     => "Pedreira",
 		_                    => typeId
 	};
 
@@ -120,13 +120,13 @@ public partial class World : Node2D
 				if (int.TryParse(parts[2], out var cost))
 				{
 					var name = GetFriendlyBuildingName(typeId);
-					_toastSystem.AddToast($"Upgraded to {name} (-${System.Math.Abs(cost):N0})", new Color(1f, 0.85f, 0.2f), 5f);
+					_toastSystem.AddToast($"Edifício melhorado para {name} (-${System.Math.Abs(cost):N0})", new Color(1f, 0.85f, 0.2f), 5f);
 				}
 			}
 		}
 		else if (result.StartsWith("err:"))
 		{
-			var reason = result.Length > 4 ? result[4..] : "Unknown error";
+			var reason = result.Length > 4 ? result[4..] : "Erro desconhecido";
 			_toastSystem.AddToast($"Can't upgrade: {reason}", new Color(0.8f, 0.5f, 0.2f), 4f);
 		}
 	}
@@ -147,7 +147,7 @@ public partial class World : Node2D
 				WriteCommand($"{{\"cmd\":\"event_respond\",\"sessionId\":\"{sid}\"}}");
 			_audio?.PlayIntervene();
 			// Show a generic toast — we don't know the cost in viewer mode until next state tick
-			_toastSystem.AddToast("Crisis intervention requested!", new Color(1f, 0.72f, 0.18f), 5f);
+			_toastSystem.AddToast("Intervenção na crise solicitada!", new Color(1f, 0.72f, 0.18f), 5f);
 		}
 		else
 		{
@@ -161,18 +161,18 @@ public partial class World : Node2D
 				_audio?.PlayIntervene();
 				var label = eventType switch
 				{
-					"FireBreak"   => "Fire contained",
-					"CrimeWave"   => "Crime suppressed",
-					"PowerOutage" => "Grid restored",
-					"DemandSlump" => "Businesses subsidised",
-					_             => "Crisis resolved",
+					"FireBreak"   => "Incêndio controlado",
+					"CrimeWave"   => "Criminalidade controlada",
+					"PowerOutage" => "Energia restabelecida",
+					"DemandSlump" => "Comércios subsidiados",
+					_             => "Crise resolvida",
 				};
 				_toastSystem.AddToast($"{label}! (-${cost:N0})", new Color(1f, 0.72f, 0.18f), 6f);
 				_eventLog?.AddEntry($"Player intervened: {label} (-${cost:N0})");
 			}
 			else
 			{
-				_toastSystem.AddToast("Cannot afford intervention!", new Color(0.9f, 0.3f, 0.2f), 4f);
+				_toastSystem.AddToast("Saldo insuficiente para intervir!", new Color(0.9f, 0.3f, 0.2f), 4f);
 			}
 		}
 	}
@@ -230,7 +230,7 @@ public partial class World : Node2D
 	/// </summary>
 	private static string FormatCrumbleText(string typeId)
 	{
-		if (string.IsNullOrEmpty(typeId)) return "⚠ Building crumbled";
+		if (string.IsNullOrEmpty(typeId)) return "⚠ Edifício desmoronou";
 
 		// Strip zone prefix
 		var s = typeId;
@@ -253,7 +253,7 @@ public partial class World : Node2D
 		var name = string.Join(" ", System.Array.ConvertAll(nameParts,
 			p => p.Length == 0 ? p : char.ToUpper(p[0]) + p[1..]));
 
-		return $"⚠ {name} crumbled";
+		return $"⚠ {name} desmoronou";
 	}
 
 	/// <summary>
@@ -302,15 +302,15 @@ public partial class World : Node2D
 	{
 		var friendlyName = charterKey switch
 		{
-			"Merchant"        => "Merchant Charter",
-			"Industrial"      => "Industrial Charter",
-			"Civic"           => "Civic Charter",
-			"InnovationHub"   => "Innovation Hub",
-			"GreenCanopy"     => "Green Canopy",
-			"TradeCorridors"  => "Trade Corridors",
-			"NexusCity"       => "Nexus City",
-			"GreenUtopia"     => "Green Utopia",
-			"EmpireOfSteel"   => "Empire of Steel",
+			"Merchant"        => "Diretriz Comercial",
+			"Industrial"      => "Diretriz Industrial",
+			"Civic"           => "Diretriz Cívica",
+			"InnovationHub"   => "Centro de Inovação",
+			"GreenCanopy"     => "Cobertura Verde",
+			"TradeCorridors"  => "Corredores Comerciais",
+			"NexusCity"       => "Cidade Conectada",
+			"GreenUtopia"     => "Utopia Verde",
+			"EmpireOfSteel"   => "Império de Aço",
 			_                 => charterKey,
 		};
 
@@ -340,7 +340,7 @@ public partial class World : Node2D
 			}
 		}
 
-		_toastSystem?.AddMilestone($"Charter chosen: {friendlyName}");
+		_toastSystem?.AddMilestone($"Diretriz escolhida: {friendlyName}");
 		_audio?.PlayMilestone();
 
 		// Panel hides itself on click; World._Process will QueueFree it next tick
@@ -360,7 +360,7 @@ public partial class World : Node2D
 			var sid = _reader?.SessionId;
 			if (sid != null)
 				WriteCommand($"{{\"cmd\":\"renovate_service\",\"x\":{tileX},\"y\":{tileY},\"sessionId\":\"{sid}\"}}");
-			_toastSystem.AddToast("Service renovated! (-$500)", new Color(0.40f, 0.85f, 0.40f), 5f);
+			_toastSystem.AddToast("Serviço reformado! (-$500)", new Color(0.40f, 0.85f, 0.40f), 5f);
 		}
 		else
 		{
@@ -373,7 +373,7 @@ public partial class World : Node2D
 			}
 			else
 			{
-				_toastSystem.AddToast("Cannot renovate — insufficient funds ($500)", new Color(0.9f, 0.3f, 0.2f), 4f);
+				_toastSystem.AddToast("Não é possível reformar — saldo insuficiente ($500)", new Color(0.9f, 0.3f, 0.2f), 4f);
 			}
 		}
 	}
@@ -391,7 +391,7 @@ public partial class World : Node2D
 
 		_lastFatigueWarnTick = state.Tick;
 		var count = state.DegradedServices.Length;
-		_toastSystem.AddAlert($"{count} service building(s) need renovation — click to repair ($500 each)");
+		_toastSystem.AddAlert($"{count} edifício(s) de serviço precisam de reforma — toque para reparar ($500 cada)");
 	}
 
 	// ── Petition toasts ────────────────────────────────────────────────────────
