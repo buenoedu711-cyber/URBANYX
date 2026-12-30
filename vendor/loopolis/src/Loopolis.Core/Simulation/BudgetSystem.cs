@@ -28,6 +28,7 @@ public class BudgetSystem
             { ZoneType.FireHQ,       15.0 },   // was 25.0
             { ZoneType.Hospital,     20.0 },   // was 35.0
             { ZoneType.Park,          3.0 },   // green space — costs more to maintain than basic infrastructure
+            { ZoneType.CityHall,       0.0 },   // URBANYX founding building — no recurring maintenance
         };
 
     /// <summary>
@@ -53,6 +54,7 @@ public class BudgetSystem
             { "FireHQ",      2_000.0 },
             { "Hospital",    3_000.0 },
             { "Park",           50.0 },
+            { "CityHall",     1_200.0 },
             { "Erase",           0.0 },
         };
 
