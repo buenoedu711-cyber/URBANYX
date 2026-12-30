@@ -215,3 +215,27 @@ jobs:
             echo "Godot runtime reported scene or script errors."
             exit 1
           fi
+      - name: Capture URBANYX main menu on virtual display
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb imagemagick
+          xvfb-run -a bash -euo pipefail -c '
+            "$GODOT_BIN" --path godot --quit-after 600 > /tmp/urbanyx-gui.log 2>&1 &
+            GAME_PID=$!
+            sleep 4
+            import -window root /tmp/urbanyx-main-menu.png
+            wait "$GAME_PID"
+          '
+          test -s /tmp/urbanyx-main-menu.png
+          if grep -E '^(ERROR|SCRIPT ERROR):|Cannot instantiate C# script' /tmp/urbanyx-gui.log; then
+            echo "Godot graphical runtime reported scene or script errors."
+            cat /tmp/urbanyx-gui.log
+            exit 1
+          fi
+      - name: Upload URBANYX visual verification screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: urbanyx-main-menu-screenshot
+          path: /tmp/urbanyx-main-menu.png
+          if-no-files-found: error
