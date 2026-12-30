@@ -32,6 +32,7 @@ jobs:
           grep -q 'touch.Canceled' godot/scripts/WorldInput.cs
           grep -q 'public override void _Input(InputEvent @event)' godot/scripts/Camera.cs
           grep -q 'InputEventScreenTouch' godot/scripts/Camera.cs
+          grep -q 'IsMapGesturePosition' godot/scripts/Camera.cs
           grep -q 'Mathf.FloorToInt' godot/scripts/WorldInput.cs
           grep -q 'pointing/emulate_mouse_from_touch=false' godot/project.godot
       - uses: actions/setup-dotnet@v4
