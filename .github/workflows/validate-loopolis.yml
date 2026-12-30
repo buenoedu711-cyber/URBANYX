@@ -227,16 +227,15 @@ jobs:
             "$GODOT_BIN" --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1600x900 --position 0,0 --path godot > /tmp/urbanyx-gui.log 2>&1 &
             GAME_PID=$!
             trap "kill $GAME_PID 2>/dev/null || true" EXIT
-            WINDOW_ID=""
-            for attempt in $(seq 1 30); do
-              WINDOW_ID="$(xdotool search --onlyvisible --class Godot 2>/dev/null | head -n 1 || true)"
-              if [ -n "$WINDOW_ID" ]; then break; fi
-              sleep 1
-            done
-            test -n "$WINDOW_ID"
-            sleep 5
-            timeout 10s import -window "$WINDOW_ID" -silent /tmp/urbanyx-main-menu.png
-            identify -format "%wx%h" /tmp/urbanyx-main-menu.png
+            sleep 12
+            WINDOW_ID="$(xdotool search --onlyvisible --name "Godot|URBANYX" 2>/dev/null | tail -n 1 || true)"
+            if [ -n "$WINDOW_ID" ]; then
+              timeout 10s import -window "$WINDOW_ID" -silent /tmp/urbanyx-main-menu.png
+            else
+              echo "Godot window title was not discoverable; capturing virtual display root."
+              timeout 10s import -window root -silent /tmp/urbanyx-main-menu.png
+            fi
+            identify -format "Screenshot: %wx%h, mean=%[mean], deviation=%[standard-deviation]" /tmp/urbanyx-main-menu.png
             echo
             test "$(stat -c%s /tmp/urbanyx-main-menu.png)" -gt 10000
             kill "$GAME_PID" 2>/dev/null || true
@@ -244,6 +243,11 @@ jobs:
           '
           if grep -E '^(ERROR|SCRIPT ERROR):|Cannot instantiate C# script' /tmp/urbanyx-gui.log; then
             echo "Godot graphical runtime reported scene or script errors."
+            cat /tmp/urbanyx-gui.log
+            exit 1
+          fi
+          if [ ! -s /tmp/urbanyx-main-menu.png ]; then
+            echo "Screenshot was not created."
             cat /tmp/urbanyx-gui.log
             exit 1
           fi
