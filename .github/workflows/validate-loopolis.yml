@@ -202,3 +202,7 @@ jobs:
           python3 -c "import json; d=json.load(open('/tmp/loopolis-default.json')); print(json.dumps({k:d.get(k) for k in ('Scenario','Survived','GameState','FinalPopulation','FinalBalance')}, indent=2)); assert d.get('Survived') is True"
       - name: Smoke-test Godot C# project
         run: dotnet build godot/Loopolis.Godot.csproj --configuration Release
+      - name: Smoke-test URBANYX main scene in headless Godot
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path godot --quit-after 120
