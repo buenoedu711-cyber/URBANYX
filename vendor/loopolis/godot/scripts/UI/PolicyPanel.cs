@@ -382,6 +382,24 @@ public partial class PolicyPanel : CanvasLayer
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    private static string GetPolicyName(PolicyType type) => type switch
+    {
+        PolicyType.GreenCity       => "Cidade Verde",
+        PolicyType.IndustrialHub   => "Polo Industrial",
+        PolicyType.CommercialBoost => "Incentivo ao Comércio",
+        PolicyType.OpenCity        => "Cidade Aberta",
+        _                          => type.ToString(),
+    };
+
+    private static string GetPolicyDescription(PolicyType type) => type switch
+    {
+        PolicyType.GreenCity       => "Investe em infraestrutura limpa. Reduz a poluição industrial em 35% e aumenta a felicidade da cidade em +0,10.",
+        PolicyType.IndustrialHub   => "Atrai investimentos industriais. Aumenta o crescimento industrial em 25% e adiciona 8 empregos por área industrial.",
+        PolicyType.CommercialBoost => "Oferece incentivos aos negócios. Acelera o crescimento da atividade comercial em 25%.",
+        PolicyType.OpenCity        => "Facilita a ocupação urbana. Aumenta em 12% a capacidade das moradias.",
+        _                          => "",
+    };
+
     private static bool GetPolicyActive(PolicyType type, bool standalone,
         SimulationEngine? engine, SharedState? viewerState)
     {
