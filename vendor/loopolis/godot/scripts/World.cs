@@ -1278,7 +1278,7 @@ public partial class World : Node2D
 		_cityHealth.UpdateWarnings(state);
 		_renderer.SetBrownout(pcs.IsBrownout);
 		_renderer.SetFireTile(_engine.EventSystem.FireTileX, _engine.EventSystem.FireTileY);
-		_toolbar.UpdateMilestoneLocks(_population.Population);
+		_toolbar.UpdateMilestoneLocks(_population.Population, _engine.CanPlaceScenarioZone(ZoneType.Road));
 		UpdateEventLog(state, milestone);
 		_audio.SetAmbientLevel(Math.Clamp((float)state.Population / 5000f, 0f, 1f));
 
