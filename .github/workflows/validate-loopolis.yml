@@ -27,6 +27,12 @@ jobs:
           grep -q 'Nova cidade' godot/scripts/UI/TopBar.cs
           grep -q 'Felicidade' godot/scripts/UI/BuildingInfoPanel.cs
           grep -q 'Casa simples' godot/scripts/UI/BuildingInfoPanel.cs
+          grep -q 'OS.GetUserDataDir()' godot/scripts/World.cs
+          grep -q '_standaloneTick - _lastAutosaveTick >= 10' godot/scripts/World.cs
+          grep -q 'LoadSavedGameOnStart' godot/scripts/World.cs
+          grep -q 'Continuar cidade' godot/scripts/UI/MainMenu.cs
+          grep -q 'ScenarioId:                scenarioId' ../src/Loopolis.Core/Persistence/SaveSystem.cs
+          grep -q 'CityName:                  cityName' ../src/Loopolis.Core/Persistence/SaveSystem.cs
           grep -q 'width < 700 ? 128f' godot/scripts/UI/Toolbar.cs
           grep -q 'tabBtn.CustomMinimumSize = new Vector2(0, 44)' godot/scripts/UI/Toolbar.cs
           grep -q 'private int _mapDisplaySize = 128' godot/scripts/UI/Minimap.cs
