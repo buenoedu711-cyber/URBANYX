@@ -53,9 +53,9 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable.mono" /tmp/godot-templates
           curl -L --fail --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_mono_export_templates.tpz -o /tmp/godot-templates/templates.tpz
           unzip -q /tmp/godot-templates/templates.tpz -d /tmp/godot-templates/unpacked
-          cp -a /tmp/godot-templates/unpacked/templates/. "$HOME/.local/share/godot/export_templates/4.8.stable/"
-          test -f "$HOME/.local/share/godot/export_templates/4.8.stable/android_debug.apk"
-          test -f "$HOME/.local/share/godot/export_templates/4.8.stable/android_release.apk"
+          cp -a /tmp/godot-templates/unpacked/templates/. "$HOME/.local/share/godot/export_templates/4.8.stable.mono/"
+          test -f "$HOME/.local/share/godot/export_templates/4.8.stable.mono/android_debug.apk"
+          test -f "$HOME/.local/share/godot/export_templates/4.8.stable.mono/android_release.apk"
 
       - name: Configure Android debug signing
         run: |
