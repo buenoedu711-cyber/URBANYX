@@ -2,7 +2,7 @@ using Godot;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Loopolis.Core.Scenarios;
+using Loopolis.Core.Scenarios;\nusing Loopolis.Core.Grid;
 
 namespace LoopolisGodot;
 
@@ -248,13 +248,13 @@ public partial class MainMenu : Control
         hbox.AddChild(leftVbox);
 
         var nameLabel = new Label();
-        nameLabel.Text = "Sandbox";
+        nameLabel.Text = "Modo livre";
         nameLabel.AddThemeColorOverride("font_color", new Color(1f, 0.9f, 0.55f));
         nameLabel.AddThemeFontSizeOverride("font_size", 18);
         leftVbox.AddChild(nameLabel);
 
         var descLabel = new Label();
-        descLabel.Text = "No goal. No time limit. Build freely.";
+        descLabel.Text = "Sem objetivos ou limite de tempo. Construa livremente.";
         descLabel.AddThemeColorOverride("font_color", new Color(0.70f, 0.70f, 0.70f));
         descLabel.AddThemeFontSizeOverride("font_size", 13);
         descLabel.AutowrapMode = TextServer.AutowrapMode.Word;
@@ -265,14 +265,14 @@ public partial class MainMenu : Control
         hbox.AddChild(rightVbox);
 
         var goalLabel = new Label();
-        goalLabel.Text = "Free Play";
+        goalLabel.Text = "Construção livre";
         goalLabel.HorizontalAlignment = HorizontalAlignment.Right;
         goalLabel.AddThemeColorOverride("font_color", new Color(0.5f, 0.9f, 0.5f));
         goalLabel.AddThemeFontSizeOverride("font_size", 13);
         rightVbox.AddChild(goalLabel);
 
         var limLabel = new Label();
-        limLabel.Text = "No limit";
+        limLabel.Text = "Sem limite";
         limLabel.HorizontalAlignment = HorizontalAlignment.Right;
         limLabel.AddThemeColorOverride("font_color", new Color(0.55f, 0.55f, 0.55f));
         limLabel.AddThemeFontSizeOverride("font_size", 12);
@@ -280,7 +280,7 @@ public partial class MainMenu : Control
 
         // Click to start sandbox
         var btn = new Button();
-        btn.Text = "Play";
+        btn.Text = "Jogar";
         btn.CustomMinimumSize = new Vector2(72, 32);
         btn.AddThemeFontSizeOverride("font_size", 14);
         ApplyButtonStyle(btn, new Color(0.15f, 0.30f, 0.15f));
@@ -315,13 +315,13 @@ public partial class MainMenu : Control
         hbox.AddChild(leftVbox);
 
         var nameLabel = new Label();
-        nameLabel.Text = scenario.Name;
+        nameLabel.Text = GetScenarioName(scenario);
         nameLabel.AddThemeColorOverride("font_color", new Color(1f, 0.9f, 0.55f));
         nameLabel.AddThemeFontSizeOverride("font_size", 18);
         leftVbox.AddChild(nameLabel);
 
         var descLabel = new Label();
-        descLabel.Text = scenario.Description;
+        descLabel.Text = GetScenarioDescription(scenario);
         descLabel.AddThemeColorOverride("font_color", new Color(0.70f, 0.70f, 0.70f));
         descLabel.AddThemeFontSizeOverride("font_size", 13);
         descLabel.AutowrapMode = TextServer.AutowrapMode.Word;
@@ -331,7 +331,7 @@ public partial class MainMenu : Control
         var medalsLabel = new Label();
         if (scenario.Id == "tutorial")
         {
-            medalsLabel.Text = "Recommended for new players";
+            medalsLabel.Text = "Recomendado para novos jogadores";
             medalsLabel.AddThemeColorOverride("font_color", new Color(0.90f, 0.72f, 0.20f));
         }
         else
@@ -346,8 +346,8 @@ public partial class MainMenu : Control
         if (scenario.DisabledZones != null && scenario.DisabledZones.Count > 0)
         {
             var constraintLabel = new Label();
-            var names = string.Join(", ", scenario.DisabledZones.Select(z => z.ToString()));
-            constraintLabel.Text = $"⛔ No {names}";
+            var names = string.Join(", ", scenario.DisabledZones.Select(GetZoneName));
+            constraintLabel.Text = $"⛔ Não permite: {names}";
             constraintLabel.AddThemeColorOverride("font_color", new Color(0.90f, 0.55f, 0.20f));
             constraintLabel.AddThemeFontSizeOverride("font_size", 11);
             leftVbox.AddChild(constraintLabel);
@@ -361,8 +361,8 @@ public partial class MainMenu : Control
             {
                 var (medalEmoji, medalName, medalColor) = best.Medal switch
                 {
-                    "Gold"   => ("🥇", "Gold",   new Color(1.0f, 0.82f, 0.15f)),
-                    "Silver" => ("🥈", "Silver", new Color(0.80f, 0.82f, 0.88f)),
+                    "Gold"   => ("🥇", "Ouro",   new Color(1.0f, 0.82f, 0.15f)),
+                    "Silver" => ("🥈", "Prata", new Color(0.80f, 0.82f, 0.88f)),
                     _        => ("🥉", "Bronze", new Color(0.80f, 0.55f, 0.25f)),
                 };
                 pbLabel.Text = $"{medalEmoji} {medalName} · T:{best.Tick}";
@@ -370,7 +370,7 @@ public partial class MainMenu : Control
             }
             else
             {
-                pbLabel.Text = "Not yet played";
+                pbLabel.Text = "Ainda não jogado";
                 pbLabel.AddThemeColorOverride("font_color", new Color(0.45f, 0.45f, 0.45f));
             }
             pbLabel.AddThemeFontSizeOverride("font_size", 12);
@@ -384,15 +384,15 @@ public partial class MainMenu : Control
 
         var goalLabel = new Label();
         goalLabel.Text = scenario.Id == "tutorial"
-            ? "Guided tutorial"
-            : $"Goal: {scenario.Goal.TargetPopulation:N0} pop";
+            ? "Tutorial guiado"
+            : $"Objetivo: {scenario.Goal.TargetPopulation:N0} habitantes";
         goalLabel.HorizontalAlignment = HorizontalAlignment.Right;
         goalLabel.AddThemeColorOverride("font_color", new Color(0.5f, 0.9f, 0.5f));
         goalLabel.AddThemeFontSizeOverride("font_size", 13);
         rightVbox.AddChild(goalLabel);
 
         var limitLabel = new Label();
-        limitLabel.Text = scenario.TickLimit > 0 ? $"{scenario.TickLimit}t limit" : "No limit";
+        limitLabel.Text = scenario.TickLimit > 0 ? $"Limite: {scenario.TickLimit} ciclos" : "Sem limite";
         limitLabel.HorizontalAlignment = HorizontalAlignment.Right;
         limitLabel.AddThemeColorOverride("font_color", new Color(0.55f, 0.55f, 0.55f));
         limitLabel.AddThemeFontSizeOverride("font_size", 12);
@@ -406,7 +406,7 @@ public partial class MainMenu : Control
         rightVbox.AddChild(mapLabel);
 
         var playBtn = new Button();
-        playBtn.Text = "Play";
+        playBtn.Text = "Jogar";
         playBtn.CustomMinimumSize = new Vector2(72, 32);
         playBtn.AddThemeFontSizeOverride("font_size", 14);
         ApplyButtonStyle(playBtn, new Color(0.12f, 0.20f, 0.35f));
@@ -425,6 +425,60 @@ public partial class MainMenu : Control
 
         return card;
     }
+
+    private static string GetScenarioName(ScenarioDefinition scenario) => scenario.Id switch
+    {
+        "urbanyx" => "URBANYX — Novos Começos",
+        "tutorial" => "Tutorial — Sua primeira cidade",
+        "fresh_start" => "Novo começo",
+        "river_valley" => "Vale do rio",
+        "hill_town" => "Cidade nas colinas",
+        "city_challenge" => "Desafio da cidade",
+        "metro_run" => "Corrida da metrópole",
+        "coastal_town" => "Cidade litorânea",
+        "polluted_legacy" => "Legado poluído",
+        "forest_reserve" => "Reserva florestal",
+        "boom_town" => "Cidade em expansão",
+        "founders_challenge" => "Desafio dos fundadores",
+        "island_chain" => "Arquipélago",
+        "narrow_valley" => "Vale estreito",
+        "river_delta" => "Delta do rio",
+        "green_city" => "Cidade verde",
+        "service_first" => "Serviços em primeiro lugar",
+        _ => scenario.Name,
+    };
+
+    private static string GetScenarioDescription(ScenarioDefinition scenario) => scenario.Id switch
+    {
+        "urbanyx" => "Comece em um terreno vazio, com recursos limitados. Erga sua cidade desde o início.",
+        "tutorial" => "Aprenda o básico: construa ruas, zonas e energia para iniciar sua cidade.",
+        "fresh_start" => "Um novo começo. Construa as bases de uma cidade próspera.",
+        "river_valley" => "Um vale verdejante com florestas e rios. Aproveite o terreno com sabedoria.",
+        "hill_town" => "Construa entre as colinas. As pedreiras podem financiar seu crescimento.",
+        "city_challenge" => "Recursos limitados. Alcance o status de cidade antes de ficar sem dinheiro.",
+        "metro_run" => "O grande desafio: construa uma verdadeira metrópole.",
+        "coastal_town" => "Uma cidade cercada pela água. Desenvolva a costa e conecte as ilhas.",
+        "polluted_legacy" => "Uma indústria em dificuldades. Reduza a poluição e construa uma cidade melhor para seus moradores.",
+        "forest_reserve" => "Uma floresta densa. Use as madeireiras com cuidado e proteja a natureza.",
+        "boom_town" => "Orçamento alto e grandes ambições. Quão rápido você consegue construir uma cidade?",
+        "founders_challenge" => "Mapa pequeno e quase nenhum dinheiro. Mostre o que consegue fazer com pouco.",
+        "island_chain" => "Um arquipélago de ilhas. Conecte-as e construa sua cidade sobre as águas.",
+        "narrow_valley" => "Montanhas dos dois lados. Planeje bem: o vale é todo o espaço disponível.",
+        "river_delta" => "Um delta fértil cortado por canais. Planeje cuidadosamente as travessias.",
+        "green_city" => "Indústrias proibidas. Construa uma cidade limpa usando áreas residenciais e comerciais.",
+        "service_first" => "Sem comércio. Mostre que consegue crescer com impostos residenciais e industriais.",
+        _ => scenario.Description,
+    };
+
+    private static string GetZoneName(ZoneType zone) => zone switch
+    {
+        ZoneType.Residential => "Residencial",
+        ZoneType.Commercial => "Comercial",
+        ZoneType.Industrial => "Industrial",
+        ZoneType.Road => "Ruas",
+        ZoneType.Avenue => "Avenidas",
+        _ => zone.ToString(),
+    };
 
     // ── Card factory ──────────────────────────────────────────────────────
 
@@ -490,7 +544,7 @@ public partial class MainMenu : Control
     private static LineEdit BuildCityNameEdit()
     {
         var edit = new LineEdit();
-        edit.PlaceholderText = "My City";
+        edit.PlaceholderText = "Minha cidade";
         edit.MaxLength = 24;
         edit.CustomMinimumSize = new Vector2(200, 0);
 
@@ -518,7 +572,7 @@ public partial class MainMenu : Control
         row.AddThemeConstantOverride("separation", 10);
 
         var lbl = new Label();
-        lbl.Text = "City Name:";
+        lbl.Text = "Nome da cidade:";
         lbl.VerticalAlignment = VerticalAlignment.Center;
         lbl.AddThemeColorOverride("font_color", new Color(0.8f, 0.8f, 0.8f));
         lbl.AddThemeFontSizeOverride("font_size", 16);
