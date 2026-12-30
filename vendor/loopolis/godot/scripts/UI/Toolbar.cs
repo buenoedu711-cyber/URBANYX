@@ -107,9 +107,17 @@ public partial class Toolbar : CanvasLayer
         panel.AddThemeStyleboxOverride("panel", panelStyle);
         AddChild(panel);
 
+        // Scrollable content keeps every tool reachable on short landscape phone screens.
+        var scroll = new ScrollContainer();
+        scroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        panel.AddChild(scroll);
+
         var outerVBox = new VBoxContainer();
         outerVBox.AddThemeConstantOverride("separation", 4);
-        panel.AddChild(outerVBox);
+        outerVBox.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.AddChild(outerVBox);
 
         // BUILD MODE label — shown when a tool is active
         _buildModeLabel = new Label();
@@ -135,7 +143,7 @@ public partial class Toolbar : CanvasLayer
             tabBtn.FocusMode = Control.FocusModeEnum.None;
             tabBtn.Text = TabLabels[i];
             tabBtn.TooltipText = TabTooltips[i];
-            tabBtn.CustomMinimumSize = new Vector2(74, 30);
+            tabBtn.CustomMinimumSize = new Vector2(74, 40);
             tabBtn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             tabBtn.AddThemeFontSizeOverride("font_size", 13);
             tabBtn.Pressed += () => SwitchTab(capturedTab);
@@ -223,7 +231,7 @@ public partial class Toolbar : CanvasLayer
         foreach (var (tlabel, level, color) in TaxButtonDefs)
         {
             var taxBtn = MakeSidebarButton(tlabel, color, "");
-            taxBtn.CustomMinimumSize = new Vector2(44, 30);
+            taxBtn.CustomMinimumSize = new Vector2(44, 38);
             var capturedLevel = level;
             taxBtn.Pressed += () => SelectTaxLevel(capturedLevel);
             taxRow.AddChild(taxBtn);
@@ -252,7 +260,7 @@ public partial class Toolbar : CanvasLayer
             var btn = new Button();
             btn.FocusMode = Control.FocusModeEnum.None;
             btn.Text = slabel;
-            btn.CustomMinimumSize = new Vector2(32, 28);
+            btn.CustomMinimumSize = new Vector2(32, 36);
             btn.AddThemeFontSizeOverride("font_size", 11);
             var style = MakeSpeedButtonStyle(false);
             btn.AddThemeStyleboxOverride("normal", style);
@@ -662,7 +670,7 @@ public partial class Toolbar : CanvasLayer
         btn.FocusMode = Control.FocusModeEnum.None;
         btn.Text = label;
         btn.TooltipText = tooltip;
-        btn.CustomMinimumSize = new Vector2(70, 36);
+        btn.CustomMinimumSize = new Vector2(70, 42);
         btn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         btn.AddThemeFontSizeOverride("font_size", 12);
 
