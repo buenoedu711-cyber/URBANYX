@@ -107,13 +107,25 @@ public partial class PolicyPanel : CanvasLayer
         vbox.AddThemeConstantOverride("separation", 0);
         scroll.AddChild(vbox);
 
-        // Title
+        // Title row with a touch-friendly close action.
+        var titleRow = new HBoxContainer();
+        titleRow.AddThemeConstantOverride("separation", 8);
+        vbox.AddChild(titleRow);
+
         var title = new Label();
         title.Text = "City Policies";
-        title.HorizontalAlignment = HorizontalAlignment.Center;
+        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        title.VerticalAlignment = VerticalAlignment.Center;
         title.AddThemeColorOverride("font_color", AmberColor);
         title.AddThemeFontSizeOverride("font_size", 18);
-        vbox.AddChild(title);
+        titleRow.AddChild(title);
+
+        var closeButton = new Button();
+        closeButton.Text = "✕";
+        closeButton.CustomMinimumSize = new Vector2(44f, 44f);
+        closeButton.FocusMode = Control.FocusModeEnum.None;
+        closeButton.Pressed += Hide;
+        titleRow.AddChild(closeButton);
 
         // Subtitle (live cost — updated in Update())
         _subtitleLabel = new Label();
