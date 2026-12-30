@@ -25,16 +25,20 @@ jobs:
           chmod +x godot-bin/Godot_v4.8-stable_linux.x86_64
 
       - name: Import project
-        run: godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+        run: godot-bin/Godot_v4.8-stable_linux.x86_64 --headless --editor --import --path . --quit
+          test -d .godot/imported
+          COUNT=$(find .godot/imported -type f | wc -l)
+          echo "Imported Godot resources: $COUNT"
+          test "$COUNT" -gt 0
 
       - name: Launch the actual game and capture its window
         run: |
           mkdir -p artifacts
           xvfb-run -a -s "-screen 0 1600x900x24" bash -lc '
-            godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --resolution 1600x900 --position 0,0 --rendering-method gl_compatibility --rendering-driver opengl3 > artifacts/runtime.log 2>&1 &
+            godot-bin/Godot_v4.8-stable_linux.x86_64 --path . --resolution 1600x900 --position 0,0 --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy > artifacts/runtime.log 2>&1 &
             GAME_PID=$!
             trap "kill $GAME_PID 2>/dev/null || true" EXIT
-            sleep 15
+            sleep 20
             if ! kill -0 "$GAME_PID" 2>/dev/null; then
               cat artifacts/runtime.log
               exit 1
@@ -42,6 +46,7 @@ jobs:
             import -window root -silent artifacts/urbanyx-runtime.png
             identify -format "%wx%h" artifacts/urbanyx-runtime.png
             echo
+            test $(stat -c%s artifacts/urbanyx-runtime.png) -gt 50000
           '
 
       - name: Upload runtime screenshot and log
