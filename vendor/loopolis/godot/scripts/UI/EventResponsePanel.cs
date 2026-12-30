@@ -30,7 +30,7 @@ public partial class EventResponsePanel : CanvasLayer
     private int    _currentCost      = 0;
 
     /// <summary>
-    /// Raised when the player clicks "Intervene".
+    /// Raised when the player clicks "Intervir".
     /// Caller (World.cs) must call engine.RespondToCurrentEvent() and show a toast.
     /// </summary>
     public event Action? InterveneRequested;
@@ -58,7 +58,7 @@ public partial class EventResponsePanel : CanvasLayer
         _titleLbl.Text = EventTitle(eventType);
         _descLbl.Text  = EventDesc(eventType);
 
-        var btnText = $"Intervene (${cost:N0})";
+        var btnText = $"Intervir (${cost:N0})";
         _intervene.Text     = btnText;
         _intervene.Disabled = !canAfford;
         _intervene.Modulate = canAfford ? Colors.White : new Color(1f, 1f, 1f, 0.45f);
@@ -167,7 +167,7 @@ public partial class EventResponsePanel : CanvasLayer
 
         // Dismiss button (grey)
         _dismiss = new Button();
-        _dismiss.Text = "Let it play out";
+        _dismiss.Text = "Deixar acontecer";
         _dismiss.CustomMinimumSize = new Vector2(140f, 40f);
         var dismissStyle = new StyleBoxFlat();
         dismissStyle.BgColor  = new Color(0.22f, 0.20f, 0.18f, 1f);
@@ -201,19 +201,19 @@ public partial class EventResponsePanel : CanvasLayer
 
     private static string EventTitle(string eventType) => eventType switch
     {
-        "FireBreak"    => "Fire Emergency!",
-        "CrimeWave"    => "Crime Wave!",
-        "PowerOutage"  => "Power Failure!",
-        "DemandSlump"  => "Demand Slump!",
+        "FireBreak"    => "Emergência de incêndio!",
+        "CrimeWave"    => "Onda de criminalidade!",
+        "PowerOutage"  => "Falha no fornecimento de energia!",
+        "DemandSlump"  => "Queda na demanda!",
         _              => eventType,
     };
 
     private static string EventDesc(string eventType) => eventType switch
     {
-        "FireBreak"    => "A building is at risk of demolition.",
-        "CrimeWave"    => "Happiness dropping in affected areas.",
-        "PowerOutage"  => "Some areas losing power.",
-        "DemandSlump"  => "Commercial growth stalled.",
-        _              => "An event is affecting your city.",
+        "FireBreak"    => "Um edifício corre risco de ser destruído.",
+        "CrimeWave"    => "A felicidade está caindo nas áreas afetadas.",
+        "PowerOutage"  => "Algumas áreas estão ficando sem energia.",
+        "DemandSlump"  => "O crescimento comercial foi interrompido.",
+        _              => "Um acontecimento está afetando sua cidade.",
     };
 }
