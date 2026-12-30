@@ -1027,6 +1027,34 @@ public partial class TilemapRenderer : Node2D
 	/// Delegates all per-type pixel geometry to <see cref="BuildingDrawer.Draw"/>.
 	/// </summary>
 	private static readonly Dictionary<string, Texture2D?> _buildingAssetTextures = new();
+	private static readonly Dictionary<string, Texture2D?> _roadAssetTextures = new();
+
+	/// <summary>Loads a pre-rendered road tile once and caches missing assets as well.</summary>
+	private Texture2D? GetRoadTexture(string assetId)
+	{
+		if (!_roadAssetTextures.TryGetValue(assetId, out var texture))
+		{
+			var path = $"res://assets/low_poly_city_kit/sprites/road/{assetId}.png";
+			texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+			_roadAssetTextures[assetId] = texture;
+		}
+		return texture;
+	}
+
+	/// <summary>
+	/// Draws a top-down road kit tile. The source straight/avenue sprites are vertical;
+	/// rotate them for horizontal links while keeping the grid tile centred.
+	/// </summary>
+	private bool TryDrawRoadAsset(string assetId, float px, float py, bool horizontal = false)
+	{
+		var texture = GetRoadTexture(assetId);
+		if (texture == null) return false;
+		DrawSetTransform(new Vector2(px + TileSize * 0.5f, py + TileSize * 0.5f),
+			horizontal ? Mathf.Pi * 0.5f : 0f, Vector2.One);
+		DrawTextureRect(texture, new Rect2(-TileSize * 0.5f, -TileSize * 0.5f, TileSize, TileSize), false);
+		DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
+		return true;
+	}
 	private static readonly string[] ForestSpriteIds = { "ipe_amarelo", "araucaria", "buriti", "shrubs" };
 	private static readonly Dictionary<string, Texture2D?> _vegetationAssetTextures = new();
 
@@ -1468,22 +1496,38 @@ public partial class TilemapRenderer : Node2D
 				{
 					var roadColor = tile.Zone == ZoneType.Avenue ? ColorAvenue : ColorRoad;
 					var roadFull = new Rect2(px, py, TileSize, TileSize);
-					DrawRect(roadFull, roadColor);
 
-					// Darker border only on non-road/avenue edges
+					// Resolve the actual road topology before choosing a visual tile.
 					bool rLeft  = IsSameZone(ZoneType.Road, tile.X - 1, tile.Y) || IsSameZone(ZoneType.Avenue, tile.X - 1, tile.Y);
 					bool rRight = IsSameZone(ZoneType.Road, tile.X + 1, tile.Y) || IsSameZone(ZoneType.Avenue, tile.X + 1, tile.Y);
 					bool rUp    = IsSameZone(ZoneType.Road, tile.X,     tile.Y - 1) || IsSameZone(ZoneType.Avenue, tile.X, tile.Y - 1);
 					bool rDown  = IsSameZone(ZoneType.Road, tile.X,     tile.Y + 1) || IsSameZone(ZoneType.Avenue, tile.X, tile.Y + 1);
+					bool hasHoriz = rLeft || rRight;
+					bool hasVert = rUp || rDown;
+					bool assetDrawn = false;
+
+					// Use kit-authored top-down sprites only for shapes with validated orientation.
+					// Complex corners/T junctions retain the existing topology-aware renderer.
+					if (tile.Zone == ZoneType.Avenue && (hasVert ^ hasHoriz))
+						assetDrawn = TryDrawRoadAsset("avenue_median", px, py, horizontal: hasHoriz);
+					else if (tile.Zone == ZoneType.Road && hasVert && hasHoriz)
+						assetDrawn = TryDrawRoadAsset("crossroads", px, py);
+					else if (tile.Zone == ZoneType.Road && (hasVert ^ hasHoriz))
+						assetDrawn = TryDrawRoadAsset("straight", px, py, horizontal: hasHoriz);
+
+					if (!assetDrawn)
+						DrawRect(roadFull, roadColor);
+
+					// Darker border only on non-road/avenue edges
 					var roadEdge = roadColor * 0.55f;
 
-					if (!rLeft)  DrawRect(new Rect2(px,                  py, 2, TileSize), roadEdge);
-					if (!rRight) DrawRect(new Rect2(px + TileSize - 2,   py, 2, TileSize), roadEdge);
-					if (!rUp)    DrawRect(new Rect2(px, py,               TileSize, 2),    roadEdge);
-					if (!rDown)  DrawRect(new Rect2(px, py + TileSize - 2, TileSize, 2),   roadEdge);
+					if (!assetDrawn && !rLeft)  DrawRect(new Rect2(px,                  py, 2, TileSize), roadEdge);
+					if (!assetDrawn && !rRight) DrawRect(new Rect2(px + TileSize - 2,   py, 2, TileSize), roadEdge);
+					if (!assetDrawn && !rUp)    DrawRect(new Rect2(px, py,               TileSize, 2),    roadEdge);
+					if (!assetDrawn && !rDown)  DrawRect(new Rect2(px, py + TileSize - 2, TileSize, 2),   roadEdge);
 
 					// Avenue: draw a white center stripe to distinguish from Road
-					if (tile.Zone == ZoneType.Avenue)
+					if (tile.Zone == ZoneType.Avenue && !assetDrawn)
 					{
 						var stripeColor = new Color(1f, 1f, 1f, 0.25f);
 						// Determine if mostly horizontal or vertical road
@@ -1511,7 +1555,7 @@ public partial class TilemapRenderer : Node2D
 						bool drawH = hasHoriz || (!hasHoriz && !hasVert);
 						bool drawV = hasVert  || (!hasHoriz && !hasVert);
 
-						if (tile.Zone == ZoneType.Road)
+						if (tile.Zone == ZoneType.Road && !assetDrawn)
 						{
 							// 3 short white dashes: 6px dash, 4px gap, centered on the tile axis.
 							var dashColor = new Color(1f, 1f, 1f, 0.45f);
@@ -1540,7 +1584,7 @@ public partial class TilemapRenderer : Node2D
 							}
 							// Intersections: skip lane markings (they would overlap confusingly)
 						}
-						else if (tile.Zone == ZoneType.Avenue)
+						else if (tile.Zone == ZoneType.Avenue && !assetDrawn)
 						{
 							// Double yellow center lines, 3px apart, 2px wide each.
 							var yellowLine = new Color(1.0f, 0.88f, 0.10f, 0.55f);
