@@ -1504,15 +1504,16 @@ public partial class TilemapRenderer : Node2D
 					bool rDown  = IsSameZone(ZoneType.Road, tile.X,     tile.Y + 1) || IsSameZone(ZoneType.Avenue, tile.X, tile.Y + 1);
 					bool hasHoriz = rLeft || rRight;
 					bool hasVert = rUp || rDown;
+					int roadConnections = (rLeft ? 1 : 0) + (rRight ? 1 : 0) + (rUp ? 1 : 0) + (rDown ? 1 : 0);
 					bool assetDrawn = false;
 
 					// Use kit-authored top-down sprites only for shapes with validated orientation.
 					// Complex corners/T junctions retain the existing topology-aware renderer.
 					if (tile.Zone == ZoneType.Avenue && (hasVert ^ hasHoriz))
 						assetDrawn = TryDrawRoadAsset("avenue_median", px, py, horizontal: hasHoriz);
-					else if (tile.Zone == ZoneType.Road && hasVert && hasHoriz)
+					else if (tile.Zone == ZoneType.Road && roadConnections == 4)
 						assetDrawn = TryDrawRoadAsset("crossroads", px, py);
-					else if (tile.Zone == ZoneType.Road && (hasVert ^ hasHoriz))
+					else if (tile.Zone == ZoneType.Road && roadConnections <= 2 && (hasVert ^ hasHoriz))
 						assetDrawn = TryDrawRoadAsset("straight", px, py, horizontal: hasHoriz);
 
 					if (!assetDrawn)
