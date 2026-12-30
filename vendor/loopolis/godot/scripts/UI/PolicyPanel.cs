@@ -237,13 +237,13 @@ public partial class PolicyPanel : CanvasLayer
         row.AddChild(leftVbox);
 
         var nameLabel = new Label();
-        nameLabel.Text = def.Name;
+        nameLabel.Text = GetPolicyName(def.Type);
         nameLabel.AddThemeColorOverride("font_color", WhiteText);
         nameLabel.AddThemeFontSizeOverride("font_size", 15);
         leftVbox.AddChild(nameLabel);
 
         var descLabel = new Label();
-        descLabel.Text = def.Description;
+        descLabel.Text = GetPolicyDescription(def.Type);
         descLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         descLabel.AddThemeColorOverride("font_color", GreyText);
         descLabel.AddThemeFontSizeOverride("font_size", 11);
@@ -418,8 +418,8 @@ public partial class PolicyPanel : CanvasLayer
 
     private static string GetLockText(PolicyDefinition def) => def.UnlockAt switch
     {
-        GameState.Town => "Requires Town (500 pop)",
-        GameState.City => "Requires City (5,000 pop)",
+        GameState.Town => "Requer Cidade pequena (500 habitantes)",
+        GameState.City => "Requer Cidade (5.000 habitantes)",
         _              => "",
     };
 
