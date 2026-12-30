@@ -26,6 +26,8 @@ jobs:
           grep -q '🏘 Zonas' godot/scripts/UI/Toolbar.cs
           grep -q 'Nova cidade' godot/scripts/UI/TopBar.cs
           grep -q 'Felicidade' godot/scripts/UI/BuildingInfoPanel.cs
+          grep -q 'Casa simples' godot/scripts/UI/BuildingInfoPanel.cs
+          grep -q 'URBANYX' godot/scripts/UI/BuildingInfoPanel.cs
           grep -q 'compactLayout = viewportWidth < 520f' godot/scripts/UI/PolicyPanel.cs
           grep -q 'new Vector2(104f, 44f)' godot/scripts/UI/PolicyPanel.cs
           grep -q 'private ScrollContainer _scroll' godot/scripts/UI/EventResponsePanel.cs
