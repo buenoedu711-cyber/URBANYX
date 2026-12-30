@@ -6,6 +6,25 @@ namespace Loopolis.Core.Tests.Simulation;
 [TestFixture]
 public class SimulationEngineTests
 {
+    [Test]
+    public void UrbanyxRequiresCityHallBeforeOtherConstruction()
+    {
+        var grid = new CityGrid(8, 8);
+        var budget = new BudgetSystem(3_500);
+        var population = new PopulationSystem();
+        var engine = new SimulationEngine(grid, budget, population,
+            new PowerNetwork(), new RoadNetwork(), new DemandSystem());
+        engine.ActiveScenario = ScenarioLibrary.Find("urbanyx");
+
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Road), Is.False);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Residential), Is.False);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.CityHall), Is.True);
+
+        grid.SetZone(3, 3, ZoneType.CityHall);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Road), Is.True);
+        Assert.That(engine.CanPlaceScenarioZone(ZoneType.Residential), Is.True);
+    }
+
     private SimulationEngine BuildEngine(CityGrid? grid = null)
     {
         grid ??= new CityGrid(10, 10);
