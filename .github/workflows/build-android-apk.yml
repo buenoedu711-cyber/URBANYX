@@ -77,6 +77,12 @@ jobs:
           dotnet restore Loopolis.slnx
           dotnet build Loopolis.slnx --no-restore --configuration Release
           dotnet test Loopolis.slnx --no-build --configuration Release --logger "console;verbosity=minimal"
+          # Godot .NET export requires a classic .sln beside the Godot project.
+          dotnet new sln --name Loopolis.Godot --format sln --force
+          dotnet sln Loopolis.Godot.sln add godot/Loopolis.Godot.csproj
+          test -s godot/Loopolis.Godot.csproj
+          test -s Loopolis.Godot.sln
+          mv Loopolis.Godot.sln godot/Loopolis.Godot.sln
           "$GODOT_BIN" --headless --editor --path godot --build-solutions --quit
 
       - name: Import project and export Android ARM64 APK
@@ -92,10 +98,11 @@ jobs:
         run: |
           set -euo pipefail
           APK=/tmp/URBANYX-debug.apk
-          aapt dump badging "$APK" | tee /tmp/urbanyx-apk-badging.txt
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.1.0"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/urbanyx-apk-badging.txt
           grep -q "package: name='com.urbanyx.citybuilder'" /tmp/urbanyx-apk-badging.txt
-          zipalign -c -v 4 "$APK"
-          apksigner verify --verbose "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
           unzip -l "$APK" | grep -E 'lib/arm64-v8a/.*\.so' | head -n 20
           sha256sum "$APK"
           stat -c 'APK size: %s bytes' "$APK"
