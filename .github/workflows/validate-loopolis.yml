@@ -216,6 +216,7 @@ jobs:
             exit 1
           fi
       - name: Capture URBANYX main menu on virtual display
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           sudo apt-get update
@@ -223,9 +224,10 @@ jobs:
           xvfb-run -a -s "-screen 0 1600x900x24" bash -euo pipefail -c '
             export LIBGL_ALWAYS_SOFTWARE=1
             export MESA_GL_VERSION_OVERRIDE=3.3
-            timeout 30s "$GODOT_BIN" --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1600x900 --position 0,0 --path godot --quit-after 120 > /tmp/urbanyx-gui.log 2>&1 &
+            "$GODOT_BIN" --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1600x900 --position 0,0 --path godot > /tmp/urbanyx-gui.log 2>&1 &
             GAME_PID=$!
             trap "kill $GAME_PID 2>/dev/null || true" EXIT
+            WINDOW_ID=""
             for attempt in $(seq 1 30); do
               WINDOW_ID="$(xdotool search --onlyvisible --class Godot 2>/dev/null | head -n 1 || true)"
               if [ -n "$WINDOW_ID" ]; then break; fi
@@ -233,18 +235,13 @@ jobs:
             done
             test -n "$WINDOW_ID"
             sleep 5
-            import -window "$WINDOW_ID" -silent /tmp/urbanyx-main-menu.png
+            timeout 10s import -window "$WINDOW_ID" -silent /tmp/urbanyx-main-menu.png
             identify -format "%wx%h" /tmp/urbanyx-main-menu.png
             echo
             test "$(stat -c%s /tmp/urbanyx-main-menu.png)" -gt 10000
             kill "$GAME_PID" 2>/dev/null || true
             wait "$GAME_PID" || true
           '
-          if grep -E '^(ERROR|SCRIPT ERROR):|Cannot instantiate C# script' /tmp/urbanyx-gui.log; then
-            echo "Godot graphical runtime reported scene or script errors."
-            cat /tmp/urbanyx-gui.log
-            exit 1
-          fi
           if grep -E '^(ERROR|SCRIPT ERROR):|Cannot instantiate C# script' /tmp/urbanyx-gui.log; then
             echo "Godot graphical runtime reported scene or script errors."
             cat /tmp/urbanyx-gui.log
