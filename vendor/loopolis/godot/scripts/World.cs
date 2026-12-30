@@ -289,7 +289,7 @@ public partial class World : Node2D
 
 		// If the user explicitly launched a new game from MainMenu (PendingScenarioId is set),
 		// always run standalone — never attach to a lingering server from a previous session.
-		var forceStandalone = PendingScenarioId != null;
+		var forceStandalone = PendingScenarioId != null || LoadSavedGameOnStart;
 
 		// Clean up stale state files (older than 5 seconds) left by previous sessions
 		if (Directory.Exists(_sharedDir) && !forceStandalone)
