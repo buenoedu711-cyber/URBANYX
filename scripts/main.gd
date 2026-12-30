@@ -71,13 +71,10 @@ func _build_roads() -> void:
 				_add_asset(T_JUNCTION, Vector3(x, 0.02, z))
 			else:
 				_add_asset(ROAD, Vector3(x, 0.02, z), 0.0)
-			_add_asset(SIDEWALK, Vector3(x, 0.0, z - 6.0))
-			_add_asset(SIDEWALK, Vector3(x, 0.0, z + 6.0), PI)
+			# Road tile already includes matching sidewalks and curbs.
 	for x in nodes:
 		for z in [-2.0 * GRID, -GRID, GRID, 2.0 * GRID]:
 			_add_asset(ROAD, Vector3(x, 0.02, z), PI * 0.5)
-			_add_asset(SIDEWALK, Vector3(x - 6.0, 0.0, z), PI * 0.5)
-			_add_asset(SIDEWALK, Vector3(x + 6.0, 0.0, z), -PI * 0.5)
 
 func _place_city_assets() -> void:
 	_add_asset(CITY_HALL, Vector3(-BLOCK_STEP * 0.5, 0.0, -BLOCK_STEP * 0.5))
