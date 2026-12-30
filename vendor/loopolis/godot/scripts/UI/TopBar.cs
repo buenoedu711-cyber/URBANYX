@@ -495,7 +495,14 @@ public partial class TopBar : CanvasLayer
             if (state.ScenarioComplete)
             {
                 var (cEmoji, cColor) = GetMedalPaceStyle(state.MedalEarned);
-                _scenarioStripRight.Text = $"{cEmoji} {state.MedalEarned}!";
+                var medalName = state.MedalEarned switch
+                {
+                    "Gold" => "Ouro",
+                    "Silver" => "Prata",
+                    "Bronze" => "Bronze",
+                    _ => state.MedalEarned,
+                };
+                _scenarioStripRight.Text = $"{cEmoji} {medalName}!";
                 _scenarioStripRight.AddThemeColorOverride("font_color", cColor);
                 _scenarioStripStyle.BorderColor = cColor;
             }
