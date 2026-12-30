@@ -9,7 +9,7 @@ namespace Loopolis.Core.Persistence;
 
 public static class SaveSystem
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 6;
 
     private static readonly JsonSerializerOptions Options = new()
     {
