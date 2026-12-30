@@ -27,6 +27,11 @@ jobs:
           grep -q 'Nova cidade' godot/scripts/UI/TopBar.cs
           grep -q 'Felicidade' godot/scripts/UI/BuildingInfoPanel.cs
           grep -q 'Casa simples' godot/scripts/UI/BuildingInfoPanel.cs
+          grep -q 'width < 700 ? 128f' godot/scripts/UI/Toolbar.cs
+          grep -q 'tabBtn.CustomMinimumSize = new Vector2(0, 44)' godot/scripts/UI/Toolbar.cs
+          grep -q 'private int _mapDisplaySize = 128' godot/scripts/UI/Minimap.cs
+          grep -q 'InputEventScreenTouch touch' godot/scripts/UI/Minimap.cs
+          grep -q 'ApplyResponsiveLayout();' godot/scripts/UI/Minimap.cs
           grep -q 'URBANYX' godot/scripts/UI/BuildingInfoPanel.cs
           grep -q 'compactLayout = viewportWidth < 520f' godot/scripts/UI/PolicyPanel.cs
           grep -q 'new Vector2(104f, 44f)' godot/scripts/UI/PolicyPanel.cs
