@@ -61,10 +61,11 @@ public partial class Camera : Camera2D
         HandleKeyboardPan((float)delta);
     }
 
-    public override void _UnhandledInput(InputEvent @event)
+    // Capture touch gestures during the early input phase. World._UnhandledInput
+    // also receives these events to handle placement; keeping this observer in
+    // _Input lets the camera track both fingers without consuming world events.
+    public override void _Input(InputEvent @event)
     {
-        // Two-finger gestures are reserved for map navigation on touch devices.
-        // A single finger remains available for selecting and placing city tiles.
         if (@event is InputEventScreenTouch touch)
         {
             if (touch.Pressed)
@@ -101,31 +102,30 @@ public partial class Camera : Camera2D
 
                 _lastTouchCenter = center;
                 _lastTouchDistance = distance;
-                GetViewport().SetInputAsHandled();
             }
         }
+    }
 
+    // Mouse navigation stays in _UnhandledInput so UI controls can consume
+    // their own wheel/click events before the camera sees them.
+    public override void _UnhandledInput(InputEvent @event)
+    {
         if (@event is InputEventMouseButton mb)
         {
-            // ── Drag start/stop ──────────────────────────────────────────────
             if (mb.ButtonIndex == MouseButton.Middle || mb.ButtonIndex == MouseButton.Right)
             {
                 _dragging = mb.Pressed;
                 if (_dragging)
-                    Input.MouseMode = Input.MouseModeEnum.Visible; // keep cursor visible
+                    Input.MouseMode = Input.MouseModeEnum.Visible;
             }
-
-            // ── Scroll-to-zoom (zoom toward cursor) ──────────────────────────
-            else if (mb.ButtonIndex == MouseButton.WheelUp   && mb.Pressed)
+            else if (mb.ButtonIndex == MouseButton.WheelUp && mb.Pressed)
                 ZoomTowardCursor(mb.Position, ZoomStep);
             else if (mb.ButtonIndex == MouseButton.WheelDown && mb.Pressed)
                 ZoomTowardCursor(mb.Position, 1f / ZoomStep);
         }
 
-        // ── Middle/right drag pan ────────────────────────────────────────────
         if (@event is InputEventMouseMotion mm && _dragging)
         {
-            // Move in the opposite direction of the drag (world moves with mouse)
             Position -= mm.Relative / Zoom;
             ClampPosition();
         }
