@@ -1,5 +1,6 @@
 using Loopolis.Core.Grid;
 using Loopolis.Core.Simulation;
+using Loopolis.Core.Scenarios;
 
 namespace Loopolis.Core.Tests.Simulation;
 
