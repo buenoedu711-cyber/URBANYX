@@ -145,7 +145,7 @@ public partial class Toolbar : CanvasLayer
             tabBtn.FocusMode = Control.FocusModeEnum.None;
             tabBtn.Text = TabLabels[i];
             tabBtn.TooltipText = TabTooltips[i];
-            tabBtn.CustomMinimumSize = new Vector2(74, 44);
+            tabBtn.CustomMinimumSize = new Vector2(0, 44);
             tabBtn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             tabBtn.AddThemeFontSizeOverride("font_size", 13);
             tabBtn.Pressed += () => SwitchTab(capturedTab);
@@ -233,7 +233,7 @@ public partial class Toolbar : CanvasLayer
         foreach (var (tlabel, level, color) in TaxButtonDefs)
         {
             var taxBtn = MakeSidebarButton(tlabel, color, "");
-            taxBtn.CustomMinimumSize = new Vector2(44, 44);
+            taxBtn.CustomMinimumSize = new Vector2(36, 44);
             var capturedLevel = level;
             taxBtn.Pressed += () => SelectTaxLevel(capturedLevel);
             taxRow.AddChild(taxBtn);
@@ -264,7 +264,7 @@ public partial class Toolbar : CanvasLayer
             var btn = new Button();
             btn.FocusMode = Control.FocusModeEnum.None;
             btn.Text = slabel;
-            btn.CustomMinimumSize = new Vector2(52, 44);
+            btn.CustomMinimumSize = new Vector2(42, 44);
             btn.AddThemeFontSizeOverride("font_size", 11);
             var style = MakeSpeedButtonStyle(false);
             btn.AddThemeStyleboxOverride("normal", style);
@@ -311,15 +311,15 @@ public partial class Toolbar : CanvasLayer
 
         var width = GetWindow().Size.X;
         var compactSidebar = width < 900;
-        var sidebarWidth = width < 700 ? 152f : width < 1100 ? 168f : width < 1500 ? 176f : 190f;
+        var sidebarWidth = width < 700 ? 128f : width < 900 ? 136f : width < 1100 ? 160f : width < 1500 ? 176f : 190f;
         _sidebarPanel.CustomMinimumSize = new Vector2(sidebarWidth, 0);
 
-        var tabFontSize = compactSidebar ? 11 : 12;
+        var tabFontSize = width < 900 ? 10 : compactSidebar ? 11 : 12;
         foreach (var tab in _tabHeaders)
             if (tab != null)
                 tab.AddThemeFontSizeOverride("font_size", tabFontSize);
 
-        var toolFontSize = compactSidebar ? 11 : 12;
+        var toolFontSize = width < 700 ? 10 : compactSidebar ? 11 : 12;
         foreach (var button in _buttons.Values)
             button.AddThemeFontSizeOverride("font_size", toolFontSize);
         foreach (var button in _taxButtons.Values)
@@ -703,7 +703,7 @@ public partial class Toolbar : CanvasLayer
         btn.FocusMode = Control.FocusModeEnum.None;
         btn.Text = label;
         btn.TooltipText = tooltip;
-        btn.CustomMinimumSize = new Vector2(70, 42);
+        btn.CustomMinimumSize = new Vector2(0, 44);
         btn.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         btn.AddThemeFontSizeOverride("font_size", 12);
 
