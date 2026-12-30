@@ -80,16 +80,16 @@ public partial class World : Node2D
 		"res_house_1x1"      => "Casa simples",
 		"res_townhouse_2x2"  => "Sobrado",
 		"res_villa_2x3"      => "Vila residencial",
-		"res_villa_3x2"      => "Villa",
+		"res_villa_3x2"      => "Vila residencial",
 		"res_apartment_4x4"  => "Conjunto de apartamentos",
 		"com_shop_1x1"       => "Loja",
 		"com_strip_1x3"      => "Centro comercial",
-		"com_strip_3x1"      => "Strip Mall",
+		"com_strip_3x1"      => "Centro comercial",
 		"com_shopping_3x3"   => "Shopping",
 		"ind_factory_1x1"    => "Fábrica",
 		"ind_warehouse_2x2"  => "Armazém",
 		"ind_park_4x2"       => "Parque industrial",
-		"ind_park_2x4"       => "Industrial Park",
+		"ind_park_2x4"       => "Parque industrial",
 		"ind_mill_2x2"       => "Serraria",
 		"ind_quarry_2x2"     => "Pedreira",
 		_                    => typeId
@@ -168,7 +168,7 @@ public partial class World : Node2D
 					_             => "Crise resolvida",
 				};
 				_toastSystem.AddToast($"{label}! (-${cost:N0})", new Color(1f, 0.72f, 0.18f), 6f);
-				_eventLog?.AddEntry($"Player intervened: {label} (-${cost:N0})");
+				_eventLog?.AddEntry($"Intervenção realizada: {label} (-${cost:N0})");
 			}
 			else
 			{
@@ -231,63 +231,17 @@ public partial class World : Node2D
 	private static string FormatCrumbleText(string typeId)
 	{
 		if (string.IsNullOrEmpty(typeId)) return "⚠ Edifício desmoronou";
-
-		// Strip zone prefix
-		var s = typeId;
-		foreach (var prefix in new[] { "res_", "com_", "ind_" })
-		{
-			if (s.StartsWith(prefix)) { s = s[prefix.Length..]; break; }
-		}
-
-		// Strip trailing _WxH
-		var parts = s.Split('_');
-		var nameParts = parts;
-		if (parts.Length > 1)
-		{
-			var last = parts[^1];
-			if (last.Contains('x') && last.Length <= 5)
-				nameParts = parts[..^1];
-		}
-
-		// Title-case
-		var name = string.Join(" ", System.Array.ConvertAll(nameParts,
-			p => p.Length == 0 ? p : char.ToUpper(p[0]) + p[1..]));
-
-		return $"⚠ {name} desmoronou";
+		return $"⚠ {GetFriendlyBuildingName(typeId)} desmoronou";
 	}
 
 	/// <summary>
 	/// Converts a building TypeId to a short birth announcement string.
-	/// e.g. "res_townhouse_2x2" → "+Townhouse", "res_apartment_4x4" → "+Apartment!"
 	/// </summary>
 	private static string FormatBirthText(string typeId)
 	{
-		// Strip zone prefix
-		var s = typeId;
-		foreach (var prefix in new[] { "res_", "com_", "ind_" })
-		{
-			if (s.StartsWith(prefix)) { s = s[prefix.Length..]; break; }
-		}
-
-		// Strip trailing _WxH
-		var parts = s.Split('_');
-		var nameParts = parts;
-		if (parts.Length > 1)
-		{
-			var last = parts[^1];
-			if (last.Contains('x') && last.Length <= 5)
-				nameParts = parts[..^1];
-		}
-
-		// Title-case
-		var name = string.Join(" ", System.Array.ConvertAll(nameParts,
-			p => p.Length == 0 ? p : char.ToUpper(p[0]) + p[1..]));
-
-		// Exclamation for largest tier buildings
 		var exclaim = typeId.Contains("apartment") || typeId.Contains("shopping") || typeId.Contains("park")
 			? "!" : "";
-
-		return $"+{name}{exclaim}";
+		return $"+{GetFriendlyBuildingName(typeId)}{exclaim}";
 	}
 
 	// ── Charter selection ─────────────────────────────────────────────────────
