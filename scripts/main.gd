@@ -11,10 +11,14 @@ var road_count := 0
 var hud_label: Label
 var build_menu: PanelContainer
 var message_label: Label
+var placement_mode := ""
+const GRID_SIZE := 12.0
+var placement_marker: MeshInstance3D
 
 func _ready() -> void:
 	_setup_environment()
 	_build_ground()
+	_build_grid()
 	_setup_camera()
 	_create_mobile_hud()
 	_update_hud()
@@ -99,12 +103,23 @@ func _create_mobile_hud() -> void:
 	menu_title.add_theme_font_size_override("font_size", 19)
 	menu_column.add_child(menu_title)
 	var hall_button := _make_button("Prefeitura  •  $1.200", Color("#d69a36"))
-	hall_button.pressed.connect(_build_city_hall)
+	hall_button.pressed.connect(func(): _start_placement("city_hall"))
 	menu_column.add_child(hall_button)
 	var road_button := _make_button("Estrada  •  $100", Color("#668a9a"))
-	road_button.pressed.connect(_build_road)
+	road_button.pressed.connect(func(): _start_placement("road"))
 	menu_column.add_child(road_button)
 	build_menu.visible = false
+	placement_marker = MeshInstance3D.new()
+	var marker_mesh := BoxMesh.new()
+	marker_mesh.size = Vector3(10.8, 0.12, 10.8)
+	placement_marker.mesh = marker_mesh
+	var marker_material := StandardMaterial3D.new()
+	marker_material.albedo_color = Color(0.95, 0.72, 0.22, 0.38)
+	marker_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	marker_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	placement_marker.material_override = marker_material
+	placement_marker.visible = false
+	add_child(placement_marker)
 
 	message_label = Label.new()
 	message_label.anchor_left = 0.02
@@ -151,14 +166,14 @@ func _make_button(caption: String, color: Color) -> Button:
 func _toggle_build_menu() -> void:
 	build_menu.visible = not build_menu.visible
 
-func _build_city_hall() -> void:
+func _build_city_hall(world_position: Vector3) -> void:
 	if city_hall_built:
 		message_label.text = "A prefeitura já foi construída."
 		return
 	if money < 1200:
 		message_label.text = "Dinheiro insuficiente para construir a prefeitura."
 		return
-	if _add_asset(CITY_HALL, Vector3.ZERO):
+	if _add_asset(CITY_HALL, world_position):
 		city_hall_built = true
 		money -= 1200
 		xp += 50
@@ -167,14 +182,14 @@ func _build_city_hall() -> void:
 		_update_hud()
 		build_menu.visible = false
 
-func _build_road() -> void:
+func _build_road(world_position: Vector3) -> void:
 	if not city_hall_built:
 		message_label.text = "Construa a prefeitura primeiro para liberar as estradas."
 		return
 	if money < 100:
 		message_label.text = "Dinheiro insuficiente para construir uma estrada."
 		return
-	var road_position := Vector3(0.0, 0.02, 13.0 + float(road_count) * 11.8)
+	var road_position := world_position
 	if _add_asset(ROAD, road_position):
 		road_count += 1
 		money -= 100
@@ -195,6 +210,70 @@ func _add_asset(asset_path: String, world_position: Vector3) -> bool:
 	instance.position = world_position
 	add_child(instance)
 	return true
+
+
+func _build_grid() -> void:
+	var grid := MeshInstance3D.new()
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(216.0, 216.0)
+	mesh.subdivide_width = 18
+	mesh.subdivide_depth = 18
+	grid.mesh = mesh
+	grid.position.y = -0.105
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("#718c68")
+	material.roughness = 1.0
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	material.vertex_color_use_as_albedo = false
+	grid.material_override = material
+	add_child(grid)
+
+func _start_placement(kind: String) -> void:
+	placement_mode = kind
+	placement_marker.visible = true
+	build_menu.visible = false
+	if kind == "city_hall":
+		message_label.text = "Toque em um terreno livre para posicionar a prefeitura."
+	else:
+		message_label.text = "Toque em um terreno livre para posicionar a estrada."
+
+func _unhandled_input(event: InputEvent) -> void:
+	if placement_mode == "":
+		return
+	if event is InputEventScreenTouch and event.pressed:
+		_try_place_at_screen(event.position)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_try_place_at_screen(event.position)
+
+func _try_place_at_screen(screen_position: Vector2) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var origin := camera.project_ray_origin(screen_position)
+	var direction := camera.project_ray_normal(screen_position)
+	if absf(direction.y) < 0.0001:
+		return
+	var distance := -origin.y / direction.y
+	if distance <= 0.0:
+		return
+	var hit := origin + direction * distance
+	var snapped := Vector3(roundf(hit.x / GRID_SIZE) * GRID_SIZE, 0.02, roundf(hit.z / GRID_SIZE) * GRID_SIZE)
+	if placement_mode == "city_hall":
+		if city_hall_built:
+			message_label.text = "A prefeitura já foi construída."
+		elif money < 1200:
+			message_label.text = "Dinheiro insuficiente para construir a prefeitura."
+		else:
+			_build_city_hall(snapped)
+	elif placement_mode == "road":
+		if not city_hall_built:
+			message_label.text = "Construa a prefeitura primeiro para liberar as estradas."
+		elif money < 100:
+			message_label.text = "Dinheiro insuficiente para construir uma estrada."
+		else:
+			_build_road(snapped)
+	placement_mode = ""
+	placement_marker.visible = false
 
 func _check_level() -> void:
 	var next_level_xp := level * 100
