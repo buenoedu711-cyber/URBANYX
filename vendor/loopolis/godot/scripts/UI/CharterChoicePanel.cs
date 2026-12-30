@@ -129,8 +129,8 @@ public partial class CharterChoicePanel : CanvasLayer
     };
 
     // ── Layout constants ───────────────────────────────────────────────────────
-    private const float CardW       = 220f;
-    private const float CardH       = 220f;
+    private float _cardW = 220f;
+    private float _cardH = 220f;
     private const float CardSpacing = 20f;
 
     // ── State ─────────────────────────────────────────────────────────────────
@@ -159,8 +159,8 @@ public partial class CharterChoicePanel : CanvasLayer
         IsForCityEra       = false;
         IsForMetropolisEra = false;
         RebuildPanelContent(
-            title:    "Your Town Has a Character",
-            subtitle: "Choose a charter that defines your city forever.",
+            title:    "Sua Vila Tem uma Identidade",
+            subtitle: "Escolha uma diretriz que definirá o futuro da sua cidade.",
             cards:    TownCharterCards);
         Visible = true;
     }
@@ -241,6 +241,10 @@ public partial class CharterChoicePanel : CanvasLayer
         string subtitle,
         (string Key, string Title, string Body, string Effect, Color Border)[] cards)
     {
+        var viewportSize = GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f);
+        _cardW = viewportSize.X < 760f ? 176f : viewportSize.X < 900f ? 204f : 220f;
+        _cardH = Mathf.Clamp(viewportSize.Y - 150f, 150f, 220f);
+
         var outerVbox = new VBoxContainer();
         outerVbox.SetAnchorsPreset(Control.LayoutPreset.Center);
         outerVbox.GrowHorizontal = Control.GrowDirection.Both;
@@ -252,7 +256,7 @@ public partial class CharterChoicePanel : CanvasLayer
         titleLbl.Text = title;
         titleLbl.HorizontalAlignment = HorizontalAlignment.Center;
         titleLbl.AddThemeColorOverride("font_color", new Color(1.00f, 0.85f, 0.30f));
-        titleLbl.AddThemeFontSizeOverride("font_size", 26);
+        titleLbl.AddThemeFontSizeOverride("font_size", viewportSize.X < 760f ? 20 : 24);
         outerVbox.AddChild(titleLbl);
 
         // Subtitle
@@ -260,7 +264,7 @@ public partial class CharterChoicePanel : CanvasLayer
         subtitleLbl.Text = subtitle;
         subtitleLbl.HorizontalAlignment = HorizontalAlignment.Center;
         subtitleLbl.AddThemeColorOverride("font_color", new Color(0.65f, 0.65f, 0.70f));
-        subtitleLbl.AddThemeFontSizeOverride("font_size", 14);
+        subtitleLbl.AddThemeFontSizeOverride("font_size", viewportSize.X < 760f ? 12 : 14);
         outerVbox.AddChild(subtitleLbl);
 
         // Three cards side-by-side
@@ -278,7 +282,7 @@ public partial class CharterChoicePanel : CanvasLayer
         footerLbl.Text = "Esta escolha é permanente e não poderá ser alterada depois.";
         footerLbl.HorizontalAlignment = HorizontalAlignment.Center;
         footerLbl.AddThemeColorOverride("font_color", new Color(0.50f, 0.52f, 0.58f));
-        footerLbl.AddThemeFontSizeOverride("font_size", 12);
+        footerLbl.AddThemeFontSizeOverride("font_size", viewportSize.Y < 420f ? 10 : 12);
         outerVbox.AddChild(footerLbl);
 
         return outerVbox;
@@ -288,7 +292,7 @@ public partial class CharterChoicePanel : CanvasLayer
     {
         // Wrapper button (captures hover + click)
         var btn = new Button();
-        btn.CustomMinimumSize = new Vector2(CardW, CardH);
+        btn.CustomMinimumSize = new Vector2(_cardW, _cardH);
         btn.FocusMode         = Control.FocusModeEnum.None;
 
         // Normal style — dark background with coloured border
@@ -305,7 +309,7 @@ public partial class CharterChoicePanel : CanvasLayer
 
         // Content vbox inside the button
         var vbox = new VBoxContainer();
-        vbox.AddThemeConstantOverride("separation", 10);
+        vbox.AddThemeConstantOverride("separation", 6);
         btn.AddChild(vbox);
 
         // Charter name (coloured, bold-size)
