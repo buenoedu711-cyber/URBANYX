@@ -114,8 +114,8 @@ public class ScenarioConstraintsTests
     }
 
     [Test]
-    public void ScenarioLibrary_HasSixteenScenarios()
+    public void ScenarioLibrary_IncludesOriginalScenariosAndUrbanyx()
     {
-        Assert.That(ScenarioLibrary.All.Count, Is.EqualTo(16));
+        Assert.That(ScenarioLibrary.All.Count, Is.EqualTo(17));
     }
 }
