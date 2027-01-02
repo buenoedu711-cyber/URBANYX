@@ -118,9 +118,15 @@ func _create_mobile_hud() -> void:
 	var hall_button := _make_button("Prefeitura  •  $1.200", Color("#d69a36"))
 	hall_button.pressed.connect(_build_city_hall)
 	menu_column.add_child(hall_button)
-	var road_button := _make_button("Estrada  •  $100", Color("#8a9da4"))
+	var road_button := _make_button("Rua reta  •  $100", Color("#8a9da4"))
 	road_button.pressed.connect(_build_road)
 	menu_column.add_child(road_button)
+	var corner_button := _make_button("Curva  •  $100", Color("#8a9da4"))
+	corner_button.pressed.connect(_build_road_corner)
+	menu_column.add_child(corner_button)
+	var junction_button := _make_button("Cruzamento  •  $150", Color("#8a9da4"))
+	junction_button.pressed.connect(_build_road_intersection)
+	menu_column.add_child(junction_button)
 	var home_button := _make_button("Casa  •  $350", Color("#79a77b"))
 	home_button.pressed.connect(_build_house)
 	menu_column.add_child(home_button)
@@ -279,23 +285,33 @@ func _add_tree(parent: Node3D, pos: Vector3) -> void:
 	parent.add_child(crown)
 
 func _build_road() -> void:
+	_place_road("res://assets/kenney_city_builder/models/road-straight-lightposts.glb", "Rua reta", ROAD_COST, 0.0)
+
+func _build_road_corner() -> void:
+	_place_road("res://assets/kenney_city_builder/models/road-corner.glb", "Curva", ROAD_COST, 90.0)
+
+func _build_road_intersection() -> void:
+	_place_road("res://assets/kenney_city_builder/models/road-intersection.glb", "Cruzamento", 150, 0.0)
+
+func _place_road(model_path: String, road_label: String, cost: int, rotation_y: float) -> void:
 	if not city_hall_built:
 		message_label.text = "Primeiro construa a prefeitura."
 		return
-	if money < ROAD_COST:
-		message_label.text = "Dinheiro insuficiente para a estrada."
+	if money < cost:
+		message_label.text = "Dinheiro insuficiente para construir."
 		return
+	# Grid spacing keeps modular road pieces aligned and leaves room for blocks.
 	var road := Node3D.new()
-	road.name = "Estrada_%02d" % (road_count + 1)
-	var z := 18.0 + float(road_count) * ROAD_LENGTH
-	road.position = Vector3(0, 0, z)
+	road.name = "Rua_%02d_%s" % [road_count + 1, road_label.replace(" ", "_")]
+	var grid_x := 0.0
+	var grid_z := 24.0 + float(road_count) * ROAD_LENGTH
+	if road_count > 0 and road_count % 4 == 3:
+		grid_x = ROAD_LENGTH
+		grid_z = 24.0 + float(road_count / 4) * ROAD_LENGTH
+	road.position = Vector3(grid_x, 0.0, grid_z)
+	road.rotation_degrees.y = rotation_y
 	add_child(road)
-	var road_model_added := _add_kenney_model(
-		road,
-		"res://assets/kenney_city_builder/models/road-straight-lightposts.glb",
-		Vector3(0, 0, 0),
-		Vector3(ROAD_WIDTH, 1.0, ROAD_LENGTH)
-	)
+	var road_model_added := _add_kenney_model(road, model_path, Vector3.ZERO, Vector3(ROAD_WIDTH, 1.0, ROAD_LENGTH))
 	if not road_model_added:
 		_add_box(road, Vector3(0, 0.04, 0), Vector3(ROAD_WIDTH, 0.22, ROAD_LENGTH), Color("#343d42"))
 		_add_box(road, Vector3(-3.35, 0.18, 0), Vector3(0.3, 0.12, ROAD_LENGTH), Color("#c5c0a9"), false)
@@ -304,9 +320,9 @@ func _build_road() -> void:
 			_add_box(road, Vector3(0, 0.18, -4.8 + float(mark) * 2.4), Vector3(0.16, 0.04, 1.25), Color("#e6d9a6"), false)
 	road_nodes.append(road)
 	road_count += 1
-	money -= ROAD_COST
+	money -= cost
 	xp += 10
-	message_label.text = "Trecho de estrada construído. +10 XP."
+	message_label.text = "%s construída! +10 XP." % road_label
 	_check_level()
 	_update_hud()
 
