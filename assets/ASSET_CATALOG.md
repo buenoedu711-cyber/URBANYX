@@ -143,7 +143,7 @@ Before any binary is added:
 6. Import into Godot 4.8 and inspect materials, scale, orientation and warnings.
 7. Test mobile rendering and memory before promotion to approved assets.
 
-**Current truth:** this catalog and folder structure are staged in GitHub. No third-party binary asset has been downloaded or integrated yet.
+**Current truth:** Kenney binary assets have now been committed to GitHub in the `assets/kenney_city_builder/` folder. Other third-party sources listed above remain unacquired unless explicitly marked otherwise.
 
 
 ## 7. Kenney asset library — selected free packs
@@ -190,3 +190,20 @@ Committed under `assets/kenney_city_builder/`:
 
 
 **Current truth after this catalog update:** the three user-provided archives are available in the conversation runtime and their embedded CC0 notices have been inspected. They have not yet been copied into this GitHub repository or wired into game scenes. The additional Kenney packs above are verified sources, not downloaded binaries.
+
+
+### 7.2 Kenney traffic and environment models — additional source files committed
+
+**Status: SOURCE FILES COMMITTED / GODOT IMPORT AND DEVICE TEST PENDING**
+
+Source: https://github.com/KenneyNL/Starter-Kit-Racing  
+Upstream README states that the included 3D models and asset content are CC0 1.0. The racing starter-kit gameplay code is MIT and was not copied.
+
+Added under `assets/kenney_city_builder/models/`:
+- Vehicles: red, green and yellow trucks; motorcycle.
+- Environment: forest decoration and tent decoration.
+- Track pieces: straight and corner modules.
+- Shared colormap texture.
+- Source and license notes in `traffic-assets/`.
+
+These are asset source files only. No traffic AI, vehicle physics or racing gameplay system was imported. They are available for future city traffic/decoration scenes, but have not yet been placed in the live city scene or validated in Godot 4.8. Model scale, orientation, materials and Android performance remain unverified.
