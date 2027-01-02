@@ -170,4 +170,23 @@ Before any binary is added:
 
 **Integration policy:** do not dump every format into the runtime. Keep one original archive/source notice, select glTF/GLB where present, inspect materials and scale, and make a small Godot 4.8 scene test before marking a pack INTEGRATED. Kenney's packs have a distinct low-poly style; compare against the chosen primary URBANYX building set before mixing assets. UI Pack is 2D UI artwork and must not be mistaken for 3D building assets.
 
+### 7.1 Kenney City Builder Starter Kit — imported into the repository
+
+**Status: SOURCE FILES COMMITTED / GODOT IMPORT AND DEVICE TEST PENDING**
+
+Source: https://github.com/KenneyNL/Starter-Kit-City-Builder  
+Upstream engine: Godot 4.6; URBANYX target remains Godot 4.8.  
+Upstream README states that the included 3D models and textures are CC0 1.0 Universal. The starter-kit code itself is MIT; URBANYX did not copy its gameplay scripts or scene.  
+
+Committed under `assets/kenney_city_builder/`:
+- Buildings: garage and small building variants A, B, C and D.
+- Roads: straight, straight with lightposts, corner, split and intersection.
+- Nature/decoration: grass, grass with trees, tall grass with trees, pavement and pavement fountain.
+- Shared colormap texture, plus upstream attribution and license notes.
+
+**Game hookup:** `scripts/main.gd` now attempts to instantiate Kenney GLB models for road segments and residential buildings. If a model cannot be loaded, the existing procedural mesh fallback remains, so missing imports do not prevent the scene from opening. The road model is scaled to the current road footprint; houses use four model variants. Scale, orientation, texture appearance and mobile performance still require an actual Godot 4.8 editor/device test.
+
+**Important distinction:** these are 15 models copied from Kenney's official starter-kit repository, not the complete separate Kenney packs listed in section 7. The three ZIP archives supplied by the user (Modular Buildings, Holiday Kit, Coaster Kit) are still only in the conversation upload area and have not been committed to the game repository. The additional standalone Kenney packs also remain unacquired.
+
+
 **Current truth after this catalog update:** the three user-provided archives are available in the conversation runtime and their embedded CC0 notices have been inspected. They have not yet been copied into this GitHub repository or wired into game scenes. The additional Kenney packs above are verified sources, not downloaded binaries.
