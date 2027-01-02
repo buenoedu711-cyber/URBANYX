@@ -207,6 +207,22 @@ func _add_cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, c
 	item.material_override = material
 	parent.add_child(item)
 
+func _add_kenney_model(parent: Node3D, scene_path: String, local_position: Vector3, model_scale: Vector3) -> bool:
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_warning("URBANYX: modelo Kenney indisponível: " + scene_path)
+		return false
+	var instance := packed.instantiate()
+	if not instance is Node3D:
+		instance.queue_free()
+		push_warning("URBANYX: o modelo não possui raiz Node3D: " + scene_path)
+		return false
+	var model := instance as Node3D
+	model.position = local_position
+	model.scale = model_scale
+	parent.add_child(model)
+	return true
+
 func _toggle_build_menu() -> void:
 	build_menu.visible = not build_menu.visible
 
@@ -274,11 +290,18 @@ func _build_road() -> void:
 	var z := 18.0 + float(road_count) * ROAD_LENGTH
 	road.position = Vector3(0, 0, z)
 	add_child(road)
-	_add_box(road, Vector3(0, 0.04, 0), Vector3(ROAD_WIDTH, 0.22, ROAD_LENGTH), Color("#343d42"))
-	_add_box(road, Vector3(-3.35, 0.18, 0), Vector3(0.3, 0.12, ROAD_LENGTH), Color("#c5c0a9"), false)
-	_add_box(road, Vector3(3.35, 0.18, 0), Vector3(0.3, 0.12, ROAD_LENGTH), Color("#c5c0a9"), false)
-	for mark in range(5):
-		_add_box(road, Vector3(0, 0.18, -4.8 + float(mark) * 2.4), Vector3(0.16, 0.04, 1.25), Color("#e6d9a6"), false)
+	var road_model_added := _add_kenney_model(
+		road,
+		"res://assets/kenney_city_builder/models/road-straight-lightposts.glb",
+		Vector3(0, 0, 0),
+		Vector3(ROAD_WIDTH, 1.0, ROAD_LENGTH)
+	)
+	if not road_model_added:
+		_add_box(road, Vector3(0, 0.04, 0), Vector3(ROAD_WIDTH, 0.22, ROAD_LENGTH), Color("#343d42"))
+		_add_box(road, Vector3(-3.35, 0.18, 0), Vector3(0.3, 0.12, ROAD_LENGTH), Color("#c5c0a9"), false)
+		_add_box(road, Vector3(3.35, 0.18, 0), Vector3(0.3, 0.12, ROAD_LENGTH), Color("#c5c0a9"), false)
+		for mark in range(5):
+			_add_box(road, Vector3(0, 0.18, -4.8 + float(mark) * 2.4), Vector3(0.16, 0.04, 1.25), Color("#e6d9a6"), false)
 	road_nodes.append(road)
 	road_count += 1
 	money -= ROAD_COST
@@ -300,10 +323,18 @@ func _build_house() -> void:
 	house.position = Vector3(-15.0 if index % 2 == 0 else 15.0, 0, 25.0 + float(index / 2) * 13.0)
 	add_child(house)
 	house.add_to_group("residential")
-	_add_box(house, Vector3(0, 2.0, 0), Vector3(9, 4, 8), Color("#e5d3b7"))
-	_add_box(house, Vector3(0, 4.8, 0), Vector3(10, 1.5, 9), Color("#a64f42"))
-	_add_box(house, Vector3(0, 1.5, -4.1), Vector3(1.5, 2.4, 0.15), Color("#6d9eaa"), false)
-	_add_box(house, Vector3(0, 1.2, 4.1), Vector3(1.4, 2.4, 0.15), Color("#6d9eaa"), false)
+	var house_models: Array[String] = [
+		"res://assets/kenney_city_builder/models/building-small-a.glb",
+		"res://assets/kenney_city_builder/models/building-small-b.glb",
+		"res://assets/kenney_city_builder/models/building-small-c.glb",
+		"res://assets/kenney_city_builder/models/building-small-d.glb"
+	]
+	var selected_model := house_models[index % house_models.size()]
+	if not _add_kenney_model(house, selected_model, Vector3.ZERO, Vector3(8.0, 8.0, 8.0)):
+		_add_box(house, Vector3(0, 2.0, 0), Vector3(9, 4, 8), Color("#e5d3b7"))
+		_add_box(house, Vector3(0, 4.8, 0), Vector3(10, 1.5, 9), Color("#a64f42"))
+		_add_box(house, Vector3(0, 1.5, -4.1), Vector3(1.5, 2.4, 0.15), Color("#6d9eaa"), false)
+		_add_box(house, Vector3(0, 1.2, 4.1), Vector3(1.4, 2.4, 0.15), Color("#6d9eaa"), false)
 	_add_tree(house, Vector3(6, 0, 5))
 	money -= 350
 	xp += 20
