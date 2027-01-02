@@ -300,15 +300,12 @@ func _place_road(model_path: String, road_label: String, cost: int, rotation_y: 
 	if money < cost:
 		message_label.text = "Dinheiro insuficiente para construir."
 		return
-	# Grid spacing keeps modular road pieces aligned and leaves room for blocks.
+	# Each module snaps to the same centerline and 12 m grid interval.
+	# This keeps a continuous starter avenue until free placement is implemented.
 	var road := Node3D.new()
 	road.name = "Rua_%02d_%s" % [road_count + 1, road_label.replace(" ", "_")]
-	var grid_x := 0.0
 	var grid_z := 24.0 + float(road_count) * ROAD_LENGTH
-	if road_count > 0 and road_count % 4 == 3:
-		grid_x = ROAD_LENGTH
-		grid_z = 24.0 + float(road_count / 4) * ROAD_LENGTH
-	road.position = Vector3(grid_x, 0.0, grid_z)
+	road.position = Vector3(0.0, 0.0, grid_z)
 	road.rotation_degrees.y = rotation_y
 	add_child(road)
 	var road_model_added := _add_kenney_model(road, model_path, Vector3.ZERO, Vector3(ROAD_WIDTH, 1.0, ROAD_LENGTH))
