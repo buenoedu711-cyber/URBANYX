@@ -144,3 +144,30 @@ Before any binary is added:
 7. Test mobile rendering and memory before promotion to approved assets.
 
 **Current truth:** this catalog and folder structure are staged in GitHub. No third-party binary asset has been downloaded or integrated yet.
+
+
+## 7. Kenney asset library — selected free packs
+
+**Source hub:** https://kenney-assets.itch.io/ — individual packs are free/name-your-price; do not purchase the paid All-in-1 bundle for this free-only project.
+
+**License:** each selected pack page below explicitly states CC0 1.0. Preserve its included License.txt when importing. Formats are imported selectively; prefer glTF/GLB for Godot.
+
+| Pack | Scope | Official source | State in URBANYX |
+|---|---|---|---|
+| Building Kit | 80+ modular walls, floors, doors and windows; OBJ/FBX/glTF | https://kenney-assets.itch.io/building-kit | NOT DOWNLOADED |
+| City Kit (Roads) | 65+ roads, highways, barriers, lights and construction details; OBJ/FBX/DAE/STL/glTF | https://kenney-assets.itch.io/city-kit-roads | NOT DOWNLOADED |
+| City Kit (Suburban) | 35+ houses, fences, trees and driveways; OBJ/FBX/DAE/STL/glTF | https://kenney-assets.itch.io/city-kit-suburban | NOT DOWNLOADED |
+| Car Kit | 40+ vehicle models | https://kenney-assets.itch.io/car-kit | NOT DOWNLOADED |
+| Nature Kit | Trees, rocks, plants and nature props | https://kenney.nl/assets/nature-kit | NOT DOWNLOADED |
+| UI Pack | 400+ interface sprites in five color variants | https://kenney-assets.itch.io/ui-pack | NOT DOWNLOADED |
+| Prototype Textures | 75+ development textures | https://kenney-assets.itch.io/prototype-textures | NOT DOWNLOADED; prototype use only |
+| Watercraft Kit | 40+ boat/watercraft models | https://kenney-assets.itch.io/watercraft-kit | OPTIONAL / NOT DOWNLOADED |
+
+**Already provided in this conversation (archives inspected, not yet committed to the repository):**
+- Modular Buildings 2.1 — 324 model files across included formats; embedded License.txt confirms CC0 1.0.
+- Holiday Kit 2.0 — 297 model files across included formats; embedded License.txt confirms CC0 1.0. Use selectively for parks/seasonal decorations.
+- Coaster Kit 1.0 — 549 model files across included formats; embedded License.txt confirms CC0 1.0. Reserve for a future amusement-park feature; not part of the first city district.
+
+**Integration policy:** do not dump every format into the runtime. Keep one original archive/source notice, select glTF/GLB where present, inspect materials and scale, and make a small Godot 4.8 scene test before marking a pack INTEGRATED. Kenney's packs have a distinct low-poly style; compare against the chosen primary URBANYX building set before mixing assets. UI Pack is 2D UI artwork and must not be mistaken for 3D building assets.
+
+**Current truth after this catalog update:** the three user-provided archives are available in the conversation runtime and their embedded CC0 notices have been inspected. They have not yet been copied into this GitHub repository or wired into game scenes. The additional Kenney packs above are verified sources, not downloaded binaries.
