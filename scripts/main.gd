@@ -349,7 +349,7 @@ func _begin_placement(kind: String) -> void:
 	placement_preview.material_override = preview_material
 	placement_preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(placement_preview)
-	message_label.text = "Toque no terreno para posicionar. Toque novamente para confirmar."
+	message_label.text = "Casas encaixam ao lado de ruas. Toque para escolher e novamente para confirmar." if kind == "house" else "Toque no terreno para posicionar. Toque novamente para confirmar."
 
 func _update_placement_preview(screen_position: Vector2) -> void:
 	if placement_preview == null or camera == null:
@@ -362,12 +362,48 @@ func _update_placement_preview(screen_position: Vector2) -> void:
 		return
 	var point: Vector3 = hit
 	var grid_size := 1.5 if placement_kind != "house" else 3.0
-	placement_world_position = Vector3(roundf(point.x / grid_size) * grid_size, 0.16, roundf(point.z / grid_size) * grid_size)
+	var snapped := Vector3(roundf(point.x / grid_size) * grid_size, 0.16, roundf(point.z / grid_size) * grid_size)
+	placement_valid = true
+	if placement_kind == "house":
+		var house_spot := _find_house_spot(snapped)
+		placement_valid = bool(house_spot.get("valid", false))
+		if placement_valid:
+			snapped = house_spot.position
+	placement_world_position = snapped
 	placement_preview.position = placement_world_position
 	placement_preview.rotation_degrees.y = placement_rotation
-	placement_valid = _is_placement_valid(placement_world_position, placement_kind, placement_rotation)
+	if placement_kind != "house":
+		placement_valid = _is_placement_valid(placement_world_position, placement_kind, placement_rotation)
 	var mat := placement_preview.material_override as StandardMaterial3D
 	mat.albedo_color = Color(0.25, 0.95, 0.55, 0.48) if placement_valid else Color(1.0, 0.2, 0.2, 0.5)
+
+func _find_house_spot(near_position: Vector3) -> Dictionary:
+	var best_position := Vector3.ZERO
+	var best_distance := INF
+	var found := false
+	var house_size := Vector2(9.0, 9.0)
+	for footprint in placed_footprints:
+		if str(footprint.get("kind", "")) != "road":
+			continue
+		var road_pos: Vector3 = footprint.position
+		var road_size: Vector2 = footprint.size
+		var candidates: Array[Vector3] = [
+			Vector3(road_pos.x - (road_size.x + house_size.x) * 0.5 - 1.5, 0.16, road_pos.z),
+			Vector3(road_pos.x + (road_size.x + house_size.x) * 0.5 + 1.5, 0.16, road_pos.z),
+			Vector3(road_pos.x, 0.16, road_pos.z - (road_size.y + house_size.y) * 0.5 - 1.5),
+			Vector3(road_pos.x, 0.16, road_pos.z + (road_size.y + house_size.y) * 0.5 + 1.5)
+		]
+		for candidate in candidates:
+			candidate.x = roundf(candidate.x / 3.0) * 3.0
+			candidate.z = roundf(candidate.z / 3.0) * 3.0
+			if not _is_placement_valid(candidate, "house", placement_rotation):
+				continue
+			var distance := Vector2(candidate.x, candidate.z).distance_to(Vector2(near_position.x, near_position.z))
+			if distance < best_distance:
+				best_distance = distance
+				best_position = candidate
+				found = true
+	return {"valid": found, "position": best_position}
 
 func _placement_size(kind: String, rotation_y: float) -> Vector2:
 	var size := Vector2(9.0, 9.0) if kind == "house" else Vector2(ROAD_WIDTH, ROAD_LENGTH)
