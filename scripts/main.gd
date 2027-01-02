@@ -23,6 +23,10 @@ var camera: Camera3D
 var dragging := false
 var last_pointer := Vector2.ZERO
 var touch_points: Dictionary = {}
+var placement_kind := ""
+var placement_preview: MeshInstance3D
+var placement_world_position := Vector3.ZERO
+var pointer_position := Vector2.ZERO
 
 func _ready() -> void:
 	_setup_environment()
@@ -31,6 +35,10 @@ func _ready() -> void:
 	_create_mobile_hud()
 	_update_hud()
 	message_label.text = "Seu território está vazio. Comece construindo a prefeitura."
+
+func _process(_delta: float) -> void:
+	if not placement_kind.is_empty():
+		_update_placement_preview(pointer_position)
 
 func _setup_environment() -> void:
 	var environment := Environment.new()
@@ -285,31 +293,101 @@ func _add_tree(parent: Node3D, pos: Vector3) -> void:
 	parent.add_child(crown)
 
 func _build_road() -> void:
-	_place_road("res://assets/kenney_city_builder/models/road-straight-lightposts.glb", "Rua reta", ROAD_COST, 0.0)
+	_begin_placement("road_straight")
 
 func _build_road_corner() -> void:
-	_place_road("res://assets/kenney_city_builder/models/road-corner.glb", "Curva", ROAD_COST, 90.0)
+	_begin_placement("road_corner")
 
 func _build_road_intersection() -> void:
-	_place_road("res://assets/kenney_city_builder/models/road-intersection.glb", "Cruzamento", 150, 0.0)
+	_begin_placement("road_intersection")
 
-func _place_road(model_path: String, road_label: String, cost: int, rotation_y: float) -> void:
+func _build_house() -> void:
+	_begin_placement("house")
+
+func _begin_placement(kind: String) -> void:
 	if not city_hall_built:
 		message_label.text = "Primeiro construa a prefeitura."
 		return
+	var cost := 350 if kind == "house" else (150 if kind == "road_intersection" else ROAD_COST)
 	if money < cost:
 		message_label.text = "Dinheiro insuficiente para construir."
 		return
-	# Each module snaps to the same centerline and 12 m grid interval.
-	# This keeps a continuous starter avenue until free placement is implemented.
+	_cancel_placement()
+	placement_kind = kind
+	build_menu.visible = false
+	placement_preview = MeshInstance3D.new()
+	var preview_mesh := BoxMesh.new()
+	preview_mesh.size = Vector3(9.0, 0.18, 9.0) if kind == "house" else Vector3(ROAD_WIDTH, 0.2, ROAD_LENGTH)
+	placement_preview.mesh = preview_mesh
+	var preview_material := StandardMaterial3D.new()
+	preview_material.albedo_color = Color(0.25, 0.95, 0.55, 0.48)
+	preview_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	preview_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	placement_preview.material_override = preview_material
+	placement_preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(placement_preview)
+	message_label.text = "Toque no terreno para posicionar. Toque novamente para confirmar."
+
+func _update_placement_preview(screen_position: Vector2) -> void:
+	if placement_preview == null or camera == null:
+		return
+	var ray_origin := camera.project_ray_origin(screen_position)
+	var ray_direction := camera.project_ray_normal(screen_position)
+	var ground_plane := Plane(Vector3.UP, 0.0)
+	var hit = ground_plane.intersects_ray(ray_origin, ray_direction)
+	if hit == null:
+		return
+	var point: Vector3 = hit
+	var grid_size := 3.0
+	placement_world_position = Vector3(roundf(point.x / grid_size) * grid_size, 0.16, roundf(point.z / grid_size) * grid_size)
+	placement_preview.position = placement_world_position
+	var allowed := absf(placement_world_position.x) < 52.0 and absf(placement_world_position.z) < 52.0
+	var mat := placement_preview.material_override as StandardMaterial3D
+	mat.albedo_color = Color(0.25, 0.95, 0.55, 0.48) if allowed else Color(1.0, 0.2, 0.2, 0.5)
+
+func _confirm_placement() -> void:
+	if placement_kind.is_empty() or placement_preview == null:
+		return
+	var target := placement_world_position
+	if absf(target.x) >= 52.0 or absf(target.z) >= 52.0:
+		message_label.text = "Escolha um local dentro do terreno da cidade."
+		return
+	var kind := placement_kind
+	_cancel_placement()
+	if kind == "house":
+		_commit_house(target)
+	else:
+		var model_path := "res://assets/kenney_city_builder/models/road-straight-lightposts.glb"
+		var label := "Rua reta"
+		var cost := ROAD_COST
+		var rotation := 0.0
+		if kind == "road_corner":
+			model_path = "res://assets/kenney_city_builder/models/road-corner.glb"
+			label = "Curva"
+			rotation = 90.0
+		elif kind == "road_intersection":
+			model_path = "res://assets/kenney_city_builder/models/road-intersection.glb"
+			label = "Cruzamento"
+			cost = 150
+		_commit_road(model_path, label, cost, rotation, target)
+
+func _cancel_placement() -> void:
+	placement_kind = ""
+	if is_instance_valid(placement_preview):
+		placement_preview.queue_free()
+	placement_preview = null
+
+func _commit_road(model_path: String, road_label: String, cost: int, rotation_y: float, target: Vector3) -> void:
+	if money < cost:
+		message_label.text = "Dinheiro insuficiente para construir."
+		return
 	var road := Node3D.new()
 	road.name = "Rua_%02d_%s" % [road_count + 1, road_label.replace(" ", "_")]
-	var grid_z := 24.0 + float(road_count) * ROAD_LENGTH
-	road.position = Vector3(0.0, 0.0, grid_z)
+	road.position = Vector3(target.x, 0.0, target.z)
 	road.rotation_degrees.y = rotation_y
 	add_child(road)
-	var road_model_added := _add_kenney_model(road, model_path, Vector3.ZERO, Vector3(ROAD_WIDTH, 1.0, ROAD_LENGTH))
-	if not road_model_added:
+	var added := _add_kenney_model(road, model_path, Vector3.ZERO, Vector3(ROAD_WIDTH, 1.0, ROAD_LENGTH))
+	if not added:
 		_add_box(road, Vector3(0, 0.04, 0), Vector3(ROAD_WIDTH, 0.22, ROAD_LENGTH), Color("#343d42"))
 		_add_box(road, Vector3(-3.35, 0.18, 0), Vector3(0.3, 0.12, ROAD_LENGTH), Color("#c5c0a9"), false)
 		_add_box(road, Vector3(3.35, 0.18, 0), Vector3(0.3, 0.12, ROAD_LENGTH), Color("#c5c0a9"), false)
@@ -323,17 +401,14 @@ func _place_road(model_path: String, road_label: String, cost: int, rotation_y: 
 	_check_level()
 	_update_hud()
 
-func _build_house() -> void:
-	if not city_hall_built:
-		message_label.text = "Construa a prefeitura antes de abrir seu bairro."
-		return
+func _commit_house(target: Vector3) -> void:
 	if money < 350:
 		message_label.text = "Dinheiro insuficiente para construir uma casa."
 		return
 	var house := Node3D.new()
-	house.name = "Casa_%02d" % (get_tree().get_nodes_in_group("residential").size() + 1)
 	var index := get_tree().get_nodes_in_group("residential").size()
-	house.position = Vector3(-15.0 if index % 2 == 0 else 15.0, 0, 25.0 + float(index / 2) * 13.0)
+	house.name = "Casa_%02d" % (index + 1)
+	house.position = Vector3(target.x, 0.0, target.z)
 	add_child(house)
 	house.add_to_group("residential")
 	var house_models: Array[String] = [
@@ -372,20 +447,36 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
 			camera.position.z = minf(150.0, camera.position.z + 8.0)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
-			dragging = event.pressed
+			if event.pressed and not placement_kind.is_empty():
+				pointer_position = event.position
+				_update_placement_preview(pointer_position)
+				_confirm_placement()
+			else:
+				dragging = event.pressed
+				last_pointer = event.position
+	elif event is InputEventMouseMotion:
+		if not placement_kind.is_empty():
+			pointer_position = event.position
+			_update_placement_preview(pointer_position)
+		elif dragging:
+			_pan_camera(event.position - last_pointer)
 			last_pointer = event.position
-	elif event is InputEventMouseMotion and dragging:
-		_pan_camera(event.position - last_pointer)
-		last_pointer = event.position
 	elif event is InputEventScreenTouch:
 		if event.pressed:
+			if not placement_kind.is_empty() and touch_points.is_empty():
+				pointer_position = event.position
+				_update_placement_preview(pointer_position)
+				_confirm_placement()
 			touch_points[event.index] = event.position
 		else:
 			touch_points.erase(event.index)
 			if touch_points.is_empty():
 				dragging = false
 	elif event is InputEventScreenDrag:
-		if touch_points.size() == 1:
+		if not placement_kind.is_empty() and touch_points.size() == 1:
+			pointer_position = event.position
+			_update_placement_preview(pointer_position)
+		elif touch_points.size() == 1:
 			var previous: Vector2 = touch_points.get(event.index, event.position)
 			_pan_camera(event.position - previous)
 			touch_points[event.index] = event.position
