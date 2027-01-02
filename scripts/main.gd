@@ -28,6 +28,10 @@ var placement_preview: MeshInstance3D
 var placement_world_position := Vector3.ZERO
 var pointer_position := Vector2.ZERO
 var placement_armed := false
+var placement_rotation := 0.0
+var placed_footprints: Array[Dictionary] = []
+var placement_valid := false
+var placement_controls: HBoxContainer
 
 func _ready() -> void:
 	_setup_environment()
@@ -140,6 +144,21 @@ func _create_mobile_hud() -> void:
 	home_button.pressed.connect(_build_house)
 	menu_column.add_child(home_button)
 	build_menu.visible = false
+
+	placement_controls = HBoxContainer.new()
+	placement_controls.anchor_left = 0.62
+	placement_controls.anchor_top = 0.76
+	placement_controls.anchor_right = 0.98
+	placement_controls.anchor_bottom = 0.86
+	placement_controls.add_theme_constant_override("separation", 8)
+	root.add_child(placement_controls)
+	var rotate_button := _make_button("GIRAR 90°", Color("#e4a83d"))
+	rotate_button.pressed.connect(_rotate_placement)
+	placement_controls.add_child(rotate_button)
+	var cancel_button := _make_button("CANCELAR", Color("#bd7770"))
+	cancel_button.pressed.connect(_cancel_placement)
+	placement_controls.add_child(cancel_button)
+	placement_controls.visible = false
 
 	message_label = Label.new()
 	message_label.anchor_left = 0.02
@@ -316,7 +335,9 @@ func _begin_placement(kind: String) -> void:
 	_cancel_placement()
 	placement_kind = kind
 	placement_armed = false
+	placement_rotation = 0.0
 	build_menu.visible = false
+	placement_controls.visible = true
 	placement_preview = MeshInstance3D.new()
 	var preview_mesh := BoxMesh.new()
 	preview_mesh.size = Vector3(9.0, 0.18, 9.0) if kind == "house" else Vector3(ROAD_WIDTH, 0.2, ROAD_LENGTH)
@@ -343,21 +364,49 @@ func _update_placement_preview(screen_position: Vector2) -> void:
 	var grid_size := 3.0
 	placement_world_position = Vector3(roundf(point.x / grid_size) * grid_size, 0.16, roundf(point.z / grid_size) * grid_size)
 	placement_preview.position = placement_world_position
-	var allowed := absf(placement_world_position.x) < 52.0 and absf(placement_world_position.z) < 52.0
+	placement_preview.rotation_degrees.y = placement_rotation
+	placement_valid = _is_placement_valid(placement_world_position, placement_kind, placement_rotation)
 	var mat := placement_preview.material_override as StandardMaterial3D
-	mat.albedo_color = Color(0.25, 0.95, 0.55, 0.48) if allowed else Color(1.0, 0.2, 0.2, 0.5)
+	mat.albedo_color = Color(0.25, 0.95, 0.55, 0.48) if placement_valid else Color(1.0, 0.2, 0.2, 0.5)
+
+func _placement_size(kind: String, rotation_y: float) -> Vector2:
+	var size := Vector2(9.0, 9.0) if kind == "house" else Vector2(ROAD_WIDTH, ROAD_LENGTH)
+	if kind != "house" and int(roundf(rotation_y / 90.0)) % 2 != 0:
+		size = Vector2(size.y, size.x)
+	return size
+
+func _is_placement_valid(target: Vector3, kind: String, rotation_y: float) -> bool:
+	var size := _placement_size(kind, rotation_y)
+	if absf(target.x) + size.x * 0.5 > 52.0 or absf(target.z) + size.y * 0.5 > 52.0:
+		return false
+	if absf(target.x) < (size.x + 25.0) * 0.5 and absf(target.z) < (size.y + 21.0) * 0.5:
+		return false
+	for footprint in placed_footprints:
+		var other_pos: Vector3 = footprint.position
+		var other_size: Vector2 = footprint.size
+		if absf(target.x - other_pos.x) < (size.x + other_size.x) * 0.5 and absf(target.z - other_pos.z) < (size.y + other_size.y) * 0.5:
+			return false
+	return true
+
+func _rotate_placement() -> void:
+	if placement_kind.is_empty():
+		return
+	placement_rotation = fposmod(placement_rotation + 90.0, 360.0)
+	_update_placement_preview(pointer_position)
+	message_label.text = "Rotação: %d°" % int(placement_rotation)
 
 func _confirm_placement() -> void:
 	if placement_kind.is_empty() or placement_preview == null:
 		return
 	var target := placement_world_position
-	if absf(target.x) >= 52.0 or absf(target.z) >= 52.0:
-		message_label.text = "Escolha um local dentro do terreno da cidade."
+	if not placement_valid:
+		message_label.text = "Local ocupado ou fora do terreno. Escolha outra posição."
 		return
 	var kind := placement_kind
+	var rotation := placement_rotation
 	_cancel_placement()
 	if kind == "house":
-		_commit_house(target)
+		_commit_house(target, rotation)
 	else:
 		var model_path := "res://assets/kenney_city_builder/models/road-straight-lightposts.glb"
 		var label := "Rua reta"
@@ -376,6 +425,8 @@ func _confirm_placement() -> void:
 func _cancel_placement() -> void:
 	placement_kind = ""
 	placement_armed = false
+	if is_instance_valid(placement_controls):
+		placement_controls.visible = false
 	if is_instance_valid(placement_preview):
 		placement_preview.queue_free()
 	placement_preview = null
@@ -388,6 +439,7 @@ func _commit_road(model_path: String, road_label: String, cost: int, rotation_y:
 	road.name = "Rua_%02d_%s" % [road_count + 1, road_label.replace(" ", "_")]
 	road.position = Vector3(target.x, 0.0, target.z)
 	road.rotation_degrees.y = rotation_y
+	placed_footprints.append({"position": road.position, "size": _placement_size("road", rotation_y)})
 	add_child(road)
 	var added := _add_kenney_model(road, model_path, Vector3.ZERO, Vector3(ROAD_WIDTH, 1.0, ROAD_LENGTH))
 	if not added:
@@ -404,7 +456,7 @@ func _commit_road(model_path: String, road_label: String, cost: int, rotation_y:
 	_check_level()
 	_update_hud()
 
-func _commit_house(target: Vector3) -> void:
+func _commit_house(target: Vector3, rotation_y: float) -> void:
 	if money < 350:
 		message_label.text = "Dinheiro insuficiente para construir uma casa."
 		return
@@ -412,6 +464,8 @@ func _commit_house(target: Vector3) -> void:
 	var index := get_tree().get_nodes_in_group("residential").size()
 	house.name = "Casa_%02d" % (index + 1)
 	house.position = Vector3(target.x, 0.0, target.z)
+	house.rotation_degrees.y = rotation_y
+	placed_footprints.append({"position": house.position, "size": _placement_size("house", rotation_y)})
 	add_child(house)
 	house.add_to_group("residential")
 	var house_models: Array[String] = [
