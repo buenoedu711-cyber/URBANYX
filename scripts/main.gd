@@ -1,16 +1,28 @@
 extends Node3D
 
-const CITY_HALL := "res://assets/buildings/city-hall-light.glb"
-const ROAD := "res://assets/roads/road-segment-straight.glb"
+# URBANYX — first playable 3D foundation.
+# All starter structures are generated from real 3D meshes so the project
+# remains runnable even before external GLB packs are imported.
+
+const ROAD_COST := 100
+const HALL_COST := 1200
+const ROAD_LENGTH := 12.0
+const ROAD_WIDTH := 7.0
 
 var money := 5000
 var xp := 0
 var level := 1
 var city_hall_built := false
 var road_count := 0
+var road_nodes: Array[Node3D] = []
 var hud_label: Label
 var build_menu: PanelContainer
 var message_label: Label
+var camera_rig: Node3D
+var camera: Camera3D
+var dragging := false
+var last_pointer := Vector2.ZERO
+var touch_points: Dictionary = {}
 
 func _ready() -> void:
 	_setup_environment()
@@ -18,7 +30,7 @@ func _ready() -> void:
 	_setup_camera()
 	_create_mobile_hud()
 	_update_hud()
-	print("URBANYX: new city ready — empty land, $5000, level 1.")
+	message_label.text = "Seu território está vazio. Comece construindo a prefeitura."
 
 func _setup_environment() -> void:
 	var environment := Environment.new()
@@ -32,30 +44,35 @@ func _setup_environment() -> void:
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#82918a")
-	environment.ambient_light_energy = 0.32
+	environment.ambient_light_color = Color("#a4b3a8")
+	environment.ambient_light_energy = 0.65
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	$WorldEnvironment.environment = environment
+	$Sun.light_energy = 1.1
+	$Sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
 
 func _build_ground() -> void:
 	var ground := MeshInstance3D.new()
 	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(220.0, 220.0)
-	mesh.subdivide_width = 80
-	mesh.subdivide_depth = 80
+	mesh.size = Vector2(260.0, 260.0)
 	ground.mesh = mesh
-	ground.position.y = -0.12
+	ground.position.y = -0.18
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#64845b")
+	material.albedo_color = Color("#66875b")
 	material.roughness = 1.0
 	ground.material_override = material
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ground)
+	# A subtle boundary gives the player a readable buildable territory.
+	_add_box(self, Vector3(0, -0.08, 0), Vector3(110, 0.12, 110), Color("#78966a"), false)
 
 func _setup_camera() -> void:
-	$CameraRig.position = Vector3(0.0, 92.0, 112.0)
-	$CameraRig.rotation_degrees = Vector3(-39.0, 0.0, 0.0)
-	$CameraRig/Camera3D.fov = 48.0
+	camera_rig = $CameraRig
+	camera = $CameraRig/Camera3D
+	camera_rig.position = Vector3(0.0, 76.0, 90.0)
+	camera_rig.rotation_degrees = Vector3(-43.0, 0.0, 0.0)
+	camera.fov = 48.0
+	camera.current = true
 
 func _create_mobile_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -67,18 +84,18 @@ func _create_mobile_hud() -> void:
 	layer.add_child(root)
 
 	var top := PanelContainer.new()
-	top.anchor_left = 0.02
-	top.anchor_top = 0.025
-	top.anchor_right = 0.98
-	top.anchor_bottom = 0.14
-	top.add_theme_stylebox_override("panel", _panel_style(Color("#172b32"), 0.94))
+	top.anchor_left = 0.015
+	top.anchor_top = 0.02
+	top.anchor_right = 0.985
+	top.anchor_bottom = 0.135
+	top.add_theme_stylebox_override("panel", _panel_style(Color("#172b32"), 0.96))
 	root.add_child(top)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 24)
+	row.add_theme_constant_override("separation", 18)
 	top.add_child(row)
 	hud_label = Label.new()
 	hud_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud_label.add_theme_font_size_override("font_size", 22)
+	hud_label.add_theme_font_size_override("font_size", 21)
 	row.add_child(hud_label)
 	var build_button := _make_button("CONSTRUIR", Color("#e4a83d"))
 	build_button.pressed.connect(_toggle_build_menu)
@@ -86,35 +103,49 @@ func _create_mobile_hud() -> void:
 
 	build_menu = PanelContainer.new()
 	build_menu.anchor_left = 0.02
-	build_menu.anchor_top = 0.17
-	build_menu.anchor_right = 0.36
-	build_menu.anchor_bottom = 0.55
-	build_menu.add_theme_stylebox_override("panel", _panel_style(Color("#172b32"), 0.97))
+	build_menu.anchor_top = 0.16
+	build_menu.anchor_right = 0.38
+	build_menu.anchor_bottom = 0.53
+	build_menu.add_theme_stylebox_override("panel", _panel_style(Color("#172b32"), 0.98))
 	root.add_child(build_menu)
 	var menu_column := VBoxContainer.new()
-	menu_column.add_theme_constant_override("separation", 12)
+	menu_column.add_theme_constant_override("separation", 10)
 	build_menu.add_child(menu_column)
 	var menu_title := Label.new()
-	menu_title.text = "PRIMEIRAS CONSTRUÇÕES"
-	menu_title.add_theme_font_size_override("font_size", 19)
+	menu_title.text = "CONSTRUÇÕES"
+	menu_title.add_theme_font_size_override("font_size", 20)
 	menu_column.add_child(menu_title)
 	var hall_button := _make_button("Prefeitura  •  $1.200", Color("#d69a36"))
 	hall_button.pressed.connect(_build_city_hall)
 	menu_column.add_child(hall_button)
-	var road_button := _make_button("Estrada  •  $100", Color("#668a9a"))
+	var road_button := _make_button("Estrada  •  $100", Color("#8a9da4"))
 	road_button.pressed.connect(_build_road)
 	menu_column.add_child(road_button)
+	var home_button := _make_button("Casa  •  $350", Color("#79a77b"))
+	home_button.pressed.connect(_build_house)
+	menu_column.add_child(home_button)
 	build_menu.visible = false
 
 	message_label = Label.new()
 	message_label.anchor_left = 0.02
-	message_label.anchor_top = 0.88
-	message_label.anchor_right = 0.75
-	message_label.anchor_bottom = 0.96
-	message_label.add_theme_font_size_override("font_size", 20)
-	message_label.add_theme_color_override("font_color", Color("#ffffff"))
-	message_label.text = "Um novo território espera por você. Construa sua cidade do zero!"
+	message_label.anchor_top = 0.87
+	message_label.anchor_right = 0.82
+	message_label.anchor_bottom = 0.97
+	message_label.add_theme_font_size_override("font_size", 19)
+	message_label.add_theme_color_override("font_color", Color.WHITE)
+	message_label.text = "Seu território está vazio."
 	root.add_child(message_label)
+
+	var hint := Label.new()
+	hint.anchor_left = 0.70
+	hint.anchor_top = 0.91
+	hint.anchor_right = 0.98
+	hint.anchor_bottom = 0.98
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint.add_theme_font_size_override("font_size", 13)
+	hint.add_theme_color_override("font_color", Color("#e4eee8"))
+	hint.text = "Arraste para mover • pinça/roda para zoom"
+	root.add_child(hint)
 
 func _panel_style(color: Color, alpha: float) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -123,30 +154,58 @@ func _panel_style(color: Color, alpha: float) -> StyleBoxFlat:
 	style.corner_radius_top_right = 14
 	style.corner_radius_bottom_left = 14
 	style.corner_radius_bottom_right = 14
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
 	return style
 
 func _make_button(caption: String, color: Color) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(0, 54)
-	button.add_theme_font_size_override("font_size", 18)
+	button.custom_minimum_size = Vector2(0, 50)
+	button.add_theme_font_size_override("font_size", 17)
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = color
 	normal.corner_radius_top_left = 10
 	normal.corner_radius_top_right = 10
 	normal.corner_radius_bottom_left = 10
 	normal.corner_radius_bottom_right = 10
-	normal.content_margin_left = 12
-	normal.content_margin_right = 12
+	normal.content_margin_left = 10
+	normal.content_margin_right = 10
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", normal)
 	button.add_theme_stylebox_override("pressed", normal)
 	button.add_theme_color_override("font_color", Color("#17232a"))
 	return button
+
+func _add_box(parent: Node3D, pos: Vector3, dimensions: Vector3, color: Color, shadow := true) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	item.mesh = mesh
+	item.position = pos
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.82
+	item.material_override = material
+	if not shadow:
+		item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(item)
+	return item
+
+func _add_cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color) -> void:
+	var item := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	item.mesh = mesh
+	item.position = pos
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	item.material_override = material
+	parent.add_child(item)
 
 func _toggle_build_menu() -> void:
 	build_menu.visible = not build_menu.visible
@@ -155,55 +214,143 @@ func _build_city_hall() -> void:
 	if city_hall_built:
 		message_label.text = "A prefeitura já foi construída."
 		return
-	if money < 1200:
-		message_label.text = "Dinheiro insuficiente para construir a prefeitura."
+	if money < HALL_COST:
+		message_label.text = "Dinheiro insuficiente para a prefeitura."
 		return
-	if _add_asset(CITY_HALL, Vector3.ZERO):
-		city_hall_built = true
-		money -= 1200
-		xp += 50
-		message_label.text = "Prefeitura construída! Sua cidade começou a existir."
-		_check_level()
-		_update_hud()
-		build_menu.visible = false
+	_create_city_hall(Vector3.ZERO)
+	city_hall_built = true
+	money -= HALL_COST
+	xp += 50
+	message_label.text = "Prefeitura inaugurada! Agora você pode abrir ruas e bairros."
+	_check_level()
+	_update_hud()
+	build_menu.visible = false
+
+func _create_city_hall(origin: Vector3) -> void:
+	var building := Node3D.new()
+	building.name = "Prefeitura"
+	building.position = origin
+	add_child(building)
+	_add_box(building, Vector3(0, 0.35, 0), Vector3(25, 0.7, 21), Color("#c8c3b2"))
+	_add_box(building, Vector3(0, 5.1, 0), Vector3(18, 9.0, 15), Color("#e2d8c2"))
+	_add_box(building, Vector3(0, 9.8, 0), Vector3(19, 0.7, 16), Color("#4e6269"))
+	_add_box(building, Vector3(0, 11.0, 0), Vector3(8, 2.0, 7), Color("#d5c7a9"))
+	_add_box(building, Vector3(0, 12.5, 0), Vector3(9, 0.45, 8), Color("#465b61"))
+	_add_box(building, Vector3(0, 14.2, 0), Vector3(0.25, 3.0, 0.25), Color("#d8d5c8"))
+	_add_box(building, Vector3(0, 15.8, 0), Vector3(0.2, 0.8, 0.2), Color("#d6a63e"))
+	for x in [-6.0, -2.0, 2.0, 6.0]:
+		_add_box(building, Vector3(x, 4.8, -7.62), Vector3(1.5, 5.7, 0.22), Color("#6e9ca5"), false)
+		_add_box(building, Vector3(x, 4.8, 7.62), Vector3(1.5, 5.7, 0.22), Color("#6e9ca5"), false)
+	_add_box(building, Vector3(0, 1.8, -10.7), Vector3(10, 2.5, 0.35), Color("#b5ad9d"))
+	_add_box(building, Vector3(0, 3.2, -10.9), Vector3(5, 0.35, 0.15), Color("#d5a83e"))
+	_add_box(building, Vector3(0, 0.3, 13.5), Vector3(36, 0.35, 8), Color("#b8b6a8"), false)
+	_add_tree(building, Vector3(-16, 0, 12))
+	_add_tree(building, Vector3(16, 0, 12))
+	_add_tree(building, Vector3(-16, 0, -12))
+	_add_tree(building, Vector3(16, 0, -12))
+
+func _add_tree(parent: Node3D, pos: Vector3) -> void:
+	_add_cylinder(parent, pos + Vector3(0, 2.0, 0), 0.55, 4.0, Color("#76533b"))
+	var crown := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 3.0
+	mesh.height = 6.0
+	crown.mesh = mesh
+	crown.position = pos + Vector3(0, 5.5, 0)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("#397a48")
+	crown.material_override = material
+	parent.add_child(crown)
 
 func _build_road() -> void:
 	if not city_hall_built:
-		message_label.text = "Construa a prefeitura primeiro para liberar as estradas."
+		message_label.text = "Primeiro construa a prefeitura."
 		return
-	if money < 100:
-		message_label.text = "Dinheiro insuficiente para construir uma estrada."
+	if money < ROAD_COST:
+		message_label.text = "Dinheiro insuficiente para a estrada."
 		return
-	var road_position := Vector3(0.0, 0.02, 13.0 + float(road_count) * 11.8)
-	if _add_asset(ROAD, road_position):
-		road_count += 1
-		money -= 100
-		xp += 10
-		message_label.text = "Estrada construída! +10 XP."
-		_check_level()
-		_update_hud()
+	var road := Node3D.new()
+	road.name = "Estrada_%02d" % (road_count + 1)
+	var z := 18.0 + float(road_count) * ROAD_LENGTH
+	road.position = Vector3(0, 0, z)
+	add_child(road)
+	_add_box(road, Vector3(0, 0.04, 0), Vector3(ROAD_WIDTH, 0.22, ROAD_LENGTH), Color("#343d42"))
+	_add_box(road, Vector3(-3.35, 0.18, 0), Vector3(0.3, 0.12, ROAD_LENGTH), Color("#c5c0a9"), false)
+	_add_box(road, Vector3(3.35, 0.18, 0), Vector3(0.3, 0.12, ROAD_LENGTH), Color("#c5c0a9"), false)
+	for mark in range(5):
+		_add_box(road, Vector3(0, 0.18, -4.8 + float(mark) * 2.4), Vector3(0.16, 0.04, 1.25), Color("#e6d9a6"), false)
+	road_nodes.append(road)
+	road_count += 1
+	money -= ROAD_COST
+	xp += 10
+	message_label.text = "Trecho de estrada construído. +10 XP."
+	_check_level()
+	_update_hud()
 
-func _add_asset(asset_path: String, world_position: Vector3) -> bool:
-	var packed := load(asset_path) as PackedScene
-	if packed == null:
-		push_error("URBANYX: asset unavailable: %s" % asset_path)
-		message_label.text = "Não foi possível carregar este edifício."
-		return false
-	var instance := packed.instantiate()
-	if instance == null:
-		return false
-	instance.position = world_position
-	add_child(instance)
-	return true
+func _build_house() -> void:
+	if not city_hall_built:
+		message_label.text = "Construa a prefeitura antes de abrir seu bairro."
+		return
+	if money < 350:
+		message_label.text = "Dinheiro insuficiente para construir uma casa."
+		return
+	var house := Node3D.new()
+	house.name = "Casa_%02d" % (get_tree().get_nodes_in_group("residential").size() + 1)
+	var index := get_tree().get_nodes_in_group("residential").size()
+	house.position = Vector3(-15.0 if index % 2 == 0 else 15.0, 0, 25.0 + float(index / 2) * 13.0)
+	add_child(house)
+	house.add_to_group("residential")
+	_add_box(house, Vector3(0, 2.0, 0), Vector3(9, 4, 8), Color("#e5d3b7"))
+	_add_box(house, Vector3(0, 4.8, 0), Vector3(10, 1.5, 9), Color("#a64f42"))
+	_add_box(house, Vector3(0, 1.5, -4.1), Vector3(1.5, 2.4, 0.15), Color("#6d9eaa"), false)
+	_add_box(house, Vector3(0, 1.2, 4.1), Vector3(1.4, 2.4, 0.15), Color("#6d9eaa"), false)
+	_add_tree(house, Vector3(6, 0, 5))
+	money -= 350
+	xp += 20
+	message_label.text = "Casa construída! Seu bairro está crescendo. +20 XP."
+	_check_level()
+	_update_hud()
 
 func _check_level() -> void:
-	var next_level_xp := level * 100
-	while xp >= next_level_xp:
+	while xp >= level * 100:
 		level += 1
 		money += 500
-		message_label.text = "NÍVEL %d! Você recebeu $500 de recompensa." % level
-		next_level_xp = level * 100
+		message_label.text = "NÍVEL %d! Recompensa de $500 recebida." % level
 
 func _update_hud() -> void:
 	if hud_label:
-		hud_label.text = "URBANYX     NÍVEL %d     XP %d     DINHEIRO  $%d" % [level, xp, money]
+		hud_label.text = "URBANYX    NÍVEL %d    XP %d    $%d" % [level, xp, money]
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			camera.position.z = maxf(24.0, camera.position.z - 8.0)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			camera.position.z = minf(150.0, camera.position.z + 8.0)
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			dragging = event.pressed
+			last_pointer = event.position
+	elif event is InputEventMouseMotion and dragging:
+		_pan_camera(event.position - last_pointer)
+		last_pointer = event.position
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			touch_points[event.index] = event.position
+		else:
+			touch_points.erase(event.index)
+			if touch_points.is_empty():
+				dragging = false
+	elif event is InputEventScreenDrag:
+		if touch_points.size() == 1:
+			var previous: Vector2 = touch_points.get(event.index, event.position)
+			_pan_camera(event.position - previous)
+			touch_points[event.index] = event.position
+		elif touch_points.size() >= 2:
+			touch_points[event.index] = event.position
+
+func _pan_camera(delta: Vector2) -> void:
+	var speed := maxf(0.035, camera.position.z * 0.0012)
+	camera_rig.position.x -= delta.x * speed
+	camera_rig.position.z -= delta.y * speed
+	camera_rig.position.x = clampf(camera_rig.position.x, -105.0, 105.0)
+	camera_rig.position.z = clampf(camera_rig.position.z, -105.0, 105.0)
