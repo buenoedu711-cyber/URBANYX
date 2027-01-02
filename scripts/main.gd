@@ -139,9 +139,14 @@ func _create_mobile_hud() -> void:
 	build_menu.anchor_bottom = 0.94
 	build_menu.add_theme_stylebox_override("panel", _panel_style(Color("#172b32"), 0.98))
 	root.add_child(build_menu)
+	var menu_scroll := ScrollContainer.new()
+	menu_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	build_menu.add_child(menu_scroll)
 	var menu_column := VBoxContainer.new()
-	menu_column.add_theme_constant_override("separation", 10)
-	build_menu.add_child(menu_column)
+	menu_column.add_theme_constant_override("separation", 8)
+	menu_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_scroll.add_child(menu_column)
 	var menu_title := Label.new()
 	menu_title.text = "CONSTRUÇÕES"
 	menu_title.add_theme_font_size_override("font_size", 20)
