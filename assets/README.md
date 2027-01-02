@@ -13,6 +13,7 @@ This directory is the staging area for third-party resources selected for URBANY
 
 ## Folders
 - buildings/ — residential, commercial, civic and industrial buildings
+- kenney_city_builder/ — imported Kenney city-builder GLB models and colormap (see its README and license)
 - roads/ — road tiles, intersections, sidewalks and markings
 - vehicles/ — cars, buses, trucks and service vehicles
 - nature/ — trees, plants, parks, terrain and water
