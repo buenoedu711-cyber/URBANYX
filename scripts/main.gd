@@ -27,6 +27,7 @@ var placement_kind := ""
 var placement_preview: MeshInstance3D
 var placement_world_position := Vector3.ZERO
 var pointer_position := Vector2.ZERO
+var placement_armed := false
 
 func _ready() -> void:
 	_setup_environment()
@@ -314,6 +315,7 @@ func _begin_placement(kind: String) -> void:
 		return
 	_cancel_placement()
 	placement_kind = kind
+	placement_armed = false
 	build_menu.visible = false
 	placement_preview = MeshInstance3D.new()
 	var preview_mesh := BoxMesh.new()
@@ -373,6 +375,7 @@ func _confirm_placement() -> void:
 
 func _cancel_placement() -> void:
 	placement_kind = ""
+	placement_armed = false
 	if is_instance_valid(placement_preview):
 		placement_preview.queue_free()
 	placement_preview = null
@@ -466,7 +469,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not placement_kind.is_empty() and touch_points.is_empty():
 				pointer_position = event.position
 				_update_placement_preview(pointer_position)
-				_confirm_placement()
+				if placement_armed:
+					_confirm_placement()
+				else:
+					placement_armed = true
+					message_label.text = "Local selecionado. Toque novamente para confirmar."
 			touch_points[event.index] = event.position
 		else:
 			touch_points.erase(event.index)
