@@ -23,4 +23,4 @@ Godot 4.8 stable is the initial production baseline. Development releases are no
 5. Traffic, zoning, economy, services and progression.
 6. Save/load, mobile UX, optimization and Android release validation.
 
-No asset or feature is considered integrated until it is committed and tested.
+Asset source files may be committed before runtime validation; they are not considered game-integrated until tested in Godot and on Android. Current committed source assets are listed in `assets/ASSET_CATALOG.md`.
