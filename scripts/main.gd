@@ -377,6 +377,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pan_camera(event.position - previous)
 			touch_points[event.index] = event.position
 		elif touch_points.size() >= 2:
+			# Pinch zoom: compare this finger's previous position with the
+			# other finger's last known position before updating the touch map.
+			var previous: Vector2 = touch_points.get(event.index, event.position)
+			var other_position := Vector2.ZERO
+			var found_other := false
+			for touch_index in touch_points.keys():
+				if int(touch_index) != event.index:
+					other_position = touch_points[touch_index]
+					found_other = true
+					break
+			if found_other:
+				var old_distance := previous.distance_to(other_position)
+				var new_distance := event.position.distance_to(other_position)
+				var pinch_delta := new_distance - old_distance
+				camera.position.z = clampf(camera.position.z - pinch_delta * 0.18, 24.0, 150.0)
 			touch_points[event.index] = event.position
 
 func _pan_camera(delta: Vector2) -> void:
