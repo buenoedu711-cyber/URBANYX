@@ -18,6 +18,11 @@ var population := 0
 var jobs := 0
 var employed_population := 0
 var commercial_count := 0
+var power_capacity := 0
+var water_capacity := 0
+var health_capacity := 0
+var waste_capacity := 0
+var service_counts := {"power": 0, "water": 0, "health": 0, "waste": 0}
 var simulation_timer := 0.0
 const TAX_INTERVAL := 15.0
 const TAX_PER_RESIDENT := 2
@@ -131,7 +136,7 @@ func _create_mobile_hud() -> void:
 	build_menu.anchor_left = 0.02
 	build_menu.anchor_top = 0.16
 	build_menu.anchor_right = 0.38
-	build_menu.anchor_bottom = 0.62
+	build_menu.anchor_bottom = 0.94
 	build_menu.add_theme_stylebox_override("panel", _panel_style(Color("#172b32"), 0.98))
 	root.add_child(build_menu)
 	var menu_column := VBoxContainer.new()
@@ -159,6 +164,18 @@ func _create_mobile_hud() -> void:
 	var shop_button := _make_button("Comércio  •  $700", Color("#6eabc0"))
 	shop_button.pressed.connect(_build_commercial)
 	menu_column.add_child(shop_button)
+	var power_button := _make_button("Usina elétrica • $900", Color("#e2c45b"))
+	power_button.pressed.connect(_build_power)
+	menu_column.add_child(power_button)
+	var water_button := _make_button("Estação de água • $800", Color("#65a9d1"))
+	water_button.pressed.connect(_build_water)
+	menu_column.add_child(water_button)
+	var health_button := _make_button("Posto de saúde • $1.000", Color("#d77f83"))
+	health_button.pressed.connect(_build_health)
+	menu_column.add_child(health_button)
+	var waste_button := _make_button("Coleta de lixo • $750", Color("#8eb18a"))
+	waste_button.pressed.connect(_build_waste)
+	menu_column.add_child(waste_button)
 	build_menu.visible = false
 
 	placement_controls = HBoxContainer.new()
@@ -343,11 +360,23 @@ func _build_house() -> void:
 func _build_commercial() -> void:
 	_begin_placement("commercial")
 
+func _build_power() -> void:
+	_begin_placement("power")
+
+func _build_water() -> void:
+	_begin_placement("water")
+
+func _build_health() -> void:
+	_begin_placement("health")
+
+func _build_waste() -> void:
+	_begin_placement("waste")
+
 func _begin_placement(kind: String) -> void:
 	if not city_hall_built:
 		message_label.text = "Primeiro construa a prefeitura."
 		return
-	var cost := 350 if kind == "house" else (700 if kind == "commercial" else (150 if kind == "road_intersection" else ROAD_COST))
+	var cost := _construction_cost(kind)
 	if money < cost:
 		message_label.text = "Dinheiro insuficiente para construir."
 		return
@@ -359,7 +388,7 @@ func _begin_placement(kind: String) -> void:
 	placement_controls.visible = true
 	placement_preview = MeshInstance3D.new()
 	var preview_mesh := BoxMesh.new()
-	preview_mesh.size = Vector3(12.0, 0.18, 9.0) if kind == "commercial" else (Vector3(9.0, 0.18, 9.0) if kind == "house" else Vector3(ROAD_WIDTH, 0.2, ROAD_LENGTH))
+	preview_mesh.size = Vector3(12.0, 0.18, 9.0) if kind == "commercial" or _is_service_kind(kind) else (Vector3(9.0, 0.18, 9.0) if kind == "house" else Vector3(ROAD_WIDTH, 0.2, ROAD_LENGTH))
 	placement_preview.mesh = preview_mesh
 	var preview_material := StandardMaterial3D.new()
 	preview_material.albedo_color = Color(0.25, 0.95, 0.55, 0.48)
@@ -383,7 +412,7 @@ func _update_placement_preview(screen_position: Vector2) -> void:
 	var grid_size := 1.5 if placement_kind != "house" else 3.0
 	var snapped := Vector3(roundf(point.x / grid_size) * grid_size, 0.16, roundf(point.z / grid_size) * grid_size)
 	placement_valid = true
-	if placement_kind == "house" or placement_kind == "commercial":
+	if placement_kind == "house" or placement_kind == "commercial" or _is_service_kind(placement_kind):
 		var building_spot := _find_house_spot(snapped, placement_kind)
 		placement_valid = bool(building_spot.get("valid", false))
 		if placement_valid:
@@ -391,7 +420,7 @@ func _update_placement_preview(screen_position: Vector2) -> void:
 	placement_world_position = snapped
 	placement_preview.position = placement_world_position
 	placement_preview.rotation_degrees.y = placement_rotation
-	if placement_kind != "house":
+	if placement_kind != "house" and placement_kind != "commercial" and not _is_service_kind(placement_kind):
 		placement_valid = _is_placement_valid(placement_world_position, placement_kind, placement_rotation)
 	var mat := placement_preview.material_override as StandardMaterial3D
 	mat.albedo_color = Color(0.25, 0.95, 0.55, 0.48) if placement_valid else Color(1.0, 0.2, 0.2, 0.5)
@@ -400,7 +429,7 @@ func _find_house_spot(near_position: Vector3, kind: String) -> Dictionary:
 	var best_position := Vector3.ZERO
 	var best_distance := INF
 	var found := false
-	var house_size := Vector2(12.0, 9.0) if kind == "commercial" else Vector2(9.0, 9.0)
+	var house_size := Vector2(12.0, 9.0) if kind == "commercial" or _is_service_kind(kind) else Vector2(9.0, 9.0)
 	for footprint in placed_footprints:
 		if str(footprint.get("kind", "")) != "road":
 			continue
@@ -425,7 +454,7 @@ func _find_house_spot(near_position: Vector3, kind: String) -> Dictionary:
 	return {"valid": found, "position": best_position}
 
 func _placement_size(kind: String, rotation_y: float) -> Vector2:
-	var size := Vector2(12.0, 9.0) if kind == "commercial" else (Vector2(9.0, 9.0) if kind == "house" else Vector2(ROAD_WIDTH, ROAD_LENGTH))
+	var size := Vector2(12.0, 9.0) if kind == "commercial" or _is_service_kind(kind) else (Vector2(9.0, 9.0) if kind == "house" else Vector2(ROAD_WIDTH, ROAD_LENGTH))
 	if kind != "house" and int(roundf(rotation_y / 90.0)) % 2 != 0:
 		size = Vector2(size.y, size.x)
 	return size
@@ -481,6 +510,8 @@ func _confirm_placement() -> void:
 		_commit_house(target, rotation)
 	elif kind == "commercial":
 		_commit_commercial(target, rotation)
+	elif _is_service_kind(kind):
+		_commit_service(target, rotation, kind)
 	else:
 		var model_path := "res://assets/kenney_city_builder/models/road-straight-lightposts.glb"
 		var label := "Rua reta"
@@ -582,14 +613,84 @@ func _commit_commercial(target: Vector3, rotation_y: float) -> void:
 	_check_level()
 	_update_hud()
 
+func _is_service_kind(kind: String) -> bool:
+	return kind == "power" or kind == "water" or kind == "health" or kind == "waste"
+
+func _construction_cost(kind: String) -> int:
+	match kind:
+		"house": return 350
+		"commercial": return 700
+		"power": return 900
+		"water": return 800
+		"health": return 1000
+		"waste": return 750
+		"road_intersection": return 150
+		_: return ROAD_COST
+
+func _commit_service(target: Vector3, rotation_y: float, kind: String) -> void:
+	var cost := _construction_cost(kind)
+	if money < cost:
+		message_label.text = "Dinheiro insuficiente para este serviço."
+		return
+	var service := Node3D.new()
+	var label := ""
+	var tint := Color("#d8c66b")
+	var capacity := 40
+	match kind:
+		"power":
+			label = "Usina_Eletrica"
+			tint = Color("#d8c66b")
+			power_capacity += 40
+		"water":
+			label = "Estacao_de_Agua"
+			tint = Color("#62a9d4")
+			water_capacity += 40
+		"health":
+			label = "Posto_de_Saude"
+			tint = Color("#d77f83")
+			capacity = 80
+			health_capacity += capacity
+		"waste":
+			label = "Coleta_de_Lixo"
+			tint = Color("#8eb18a")
+			capacity = 80
+			waste_capacity += capacity
+	service.name = "%s_%02d" % [label, int(service_counts[kind]) + 1]
+	service.position = Vector3(target.x, 0.0, target.z)
+	service.rotation_degrees.y = rotation_y
+	placed_footprints.append({"position": service.position, "size": _placement_size(kind, rotation_y), "kind": "service"})
+	add_child(service)
+	_add_box(service, Vector3(0, 2.2, 0), Vector3(11.0, 4.4, 8.0), tint)
+	_add_box(service, Vector3(0, 4.6, 0), Vector3(12.0, 0.6, 9.0), Color("#52666a"))
+	if kind == "power":
+		_add_box(service, Vector3(-3.0, 6.0, 0), Vector3(1.2, 3.0, 1.2), Color("#e0d6b4"))
+		_add_box(service, Vector3(3.0, 6.0, 0), Vector3(1.2, 3.0, 1.2), Color("#e0d6b4"))
+	elif kind == "water":
+		_add_cylinder(service, Vector3(0, 6.0, 0), 2.4, 3.0, Color("#8fc5d9"))
+	elif kind == "health":
+		_add_box(service, Vector3(0, 5.1, -4.2), Vector3(2.0, 1.2, 0.2), Color("#f3e9e5"))
+		_add_box(service, Vector3(0, 5.1, -4.35), Vector3(0.5, 2.0, 0.25), Color("#c34e54"))
+	elif kind == "waste":
+		for bin_x in [-3.0, 0.0, 3.0]:
+			_add_box(service, Vector3(bin_x, 1.2, 5.0), Vector3(1.8, 2.4, 1.8), Color("#526b59"))
+	service_counts[kind] = int(service_counts[kind]) + 1
+	jobs += 4
+	money -= cost
+	xp += 35
+	message_label.text = "%s construído! Capacidade de atendimento ampliada." % label.replace("_", " ")
+	_check_level()
+	_update_hud()
+
 func _simulate_city_cycle() -> void:
 	var housing_capacity := get_tree().get_nodes_in_group("residential").size() * RESIDENTS_PER_HOUSE
-	if population < housing_capacity:
-		population = mini(population + maxi(1, int(ceil(float(housing_capacity - population) / 3.0))), housing_capacity)
+	var service_capacity := mini(mini(power_capacity, water_capacity), mini(health_capacity, waste_capacity))
+	var supported_population := mini(housing_capacity, service_capacity)
+	if population < supported_population:
+		population = mini(population + maxi(1, int(ceil(float(supported_population - population) / 3.0))), supported_population)
 	employed_population = mini(population, jobs)
 	var tax_income := population * TAX_PER_RESIDENT + commercial_count * 25
 	money += tax_income
-	message_label.text = "Impostos: $%d | Empregados: %d/%d | Vagas: %d." % [tax_income, employed_population, population, jobs]
+	message_label.text = "Impostos: $%d | Moradores: %d/%d | Empregados: %d/%d." % [tax_income, population, supported_population, employed_population, population]
 	_update_hud()
 
 func _check_level() -> void:
@@ -601,7 +702,8 @@ func _check_level() -> void:
 func _update_hud() -> void:
 	if hud_label:
 		var housing_capacity := get_tree().get_nodes_in_group("residential").size() * RESIDENTS_PER_HOUSE
-		hud_label.text = "URBANYX   NÍV %d   XP %d   POP %d/%d   EMP %d   $%d" % [level, xp, population, housing_capacity, employed_population, money]
+		var service_capacity := mini(mini(power_capacity, water_capacity), mini(health_capacity, waste_capacity))
+		hud_label.text = "URBANYX   NÍV %d   XP %d   POP %d/%d   SERV %d   EMP %d   $%d" % [level, xp, population, housing_capacity, service_capacity, employed_population, money]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
