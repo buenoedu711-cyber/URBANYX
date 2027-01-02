@@ -14,6 +14,11 @@ var xp := 0
 var level := 1
 var city_hall_built := false
 var road_count := 0
+var population := 0
+var simulation_timer := 0.0
+const TAX_INTERVAL := 15.0
+const TAX_PER_RESIDENT := 2
+const RESIDENTS_PER_HOUSE := 4
 var road_nodes: Array[Node3D] = []
 var hud_label: Label
 var build_menu: PanelContainer
@@ -41,9 +46,14 @@ func _ready() -> void:
 	_update_hud()
 	message_label.text = "Seu território está vazio. Comece construindo a prefeitura."
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not placement_kind.is_empty():
 		_update_placement_preview(pointer_position)
+	if city_hall_built and get_tree().get_nodes_in_group("residential").size() > 0:
+		simulation_timer += delta
+		if simulation_timer >= TAX_INTERVAL:
+			simulation_timer -= TAX_INTERVAL
+			_simulate_city_cycle()
 
 func _setup_environment() -> void:
 	var environment := Environment.new()
@@ -534,8 +544,17 @@ func _commit_house(target: Vector3, rotation_y: float) -> void:
 	_add_tree(house, Vector3(6, 0, 5))
 	money -= 350
 	xp += 20
-	message_label.text = "Casa construída! Seu bairro está crescendo. +20 XP."
+	message_label.text = "Casa construída! Capacidade residencial: %d moradores. +20 XP." % (get_tree().get_nodes_in_group("residential").size() * RESIDENTS_PER_HOUSE)
 	_check_level()
+	_update_hud()
+
+func _simulate_city_cycle() -> void:
+	var housing_capacity := get_tree().get_nodes_in_group("residential").size() * RESIDENTS_PER_HOUSE
+	if population < housing_capacity:
+		population = mini(population + maxi(1, int(ceil(float(housing_capacity - population) / 3.0))), housing_capacity)
+	var tax_income := population * TAX_PER_RESIDENT
+	money += tax_income
+	message_label.text = "Arrecadação: $%d em impostos. População: %d/%d." % [tax_income, population, housing_capacity]
 	_update_hud()
 
 func _check_level() -> void:
@@ -546,7 +565,8 @@ func _check_level() -> void:
 
 func _update_hud() -> void:
 	if hud_label:
-		hud_label.text = "URBANYX    NÍVEL %d    XP %d    $%d" % [level, xp, money]
+		var housing_capacity := get_tree().get_nodes_in_group("residential").size() * RESIDENTS_PER_HOUSE
+		hud_label.text = "URBANYX   NÍV %d   XP %d   POP %d/%d   $%d" % [level, xp, population, housing_capacity, money]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
