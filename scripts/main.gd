@@ -361,7 +361,7 @@ func _update_placement_preview(screen_position: Vector2) -> void:
 	if hit == null:
 		return
 	var point: Vector3 = hit
-	var grid_size := 3.0
+	var grid_size := 1.5 if placement_kind != "house" else 3.0
 	placement_world_position = Vector3(roundf(point.x / grid_size) * grid_size, 0.16, roundf(point.z / grid_size) * grid_size)
 	placement_preview.position = placement_world_position
 	placement_preview.rotation_degrees.y = placement_rotation
@@ -386,7 +386,24 @@ func _is_placement_valid(target: Vector3, kind: String, rotation_y: float) -> bo
 		var other_size: Vector2 = footprint.size
 		if absf(target.x - other_pos.x) < (size.x + other_size.x) * 0.5 and absf(target.z - other_pos.z) < (size.y + other_size.y) * 0.5:
 			return false
+	if kind != "house" and not _road_has_connection(target, size):
+		return false
 	return true
+
+func _rectangles_touch(a_pos: Vector3, a_size: Vector2, b_pos: Vector3, b_size: Vector2) -> bool:
+	var overlap_x := (a_size.x + b_size.x) * 0.5 - absf(a_pos.x - b_pos.x)
+	var overlap_z := (a_size.y + b_size.y) * 0.5 - absf(a_pos.z - b_pos.z)
+	return (absf(overlap_x) <= 1.6 and overlap_z >= -0.1) or (absf(overlap_z) <= 1.6 and overlap_x >= -0.1)
+
+func _road_has_connection(target: Vector3, size: Vector2) -> bool:
+	if _rectangles_touch(target, size, Vector3.ZERO, Vector2(25.0, 21.0)):
+		return true
+	for footprint in placed_footprints:
+		if str(footprint.get("kind", "")) != "road":
+			continue
+		if _rectangles_touch(target, size, footprint.position, footprint.size):
+			return true
+	return false
 
 func _rotate_placement() -> void:
 	if placement_kind.is_empty():
@@ -411,11 +428,9 @@ func _confirm_placement() -> void:
 		var model_path := "res://assets/kenney_city_builder/models/road-straight-lightposts.glb"
 		var label := "Rua reta"
 		var cost := ROAD_COST
-		var rotation := 0.0
 		if kind == "road_corner":
 			model_path = "res://assets/kenney_city_builder/models/road-corner.glb"
 			label = "Curva"
-			rotation = 90.0
 		elif kind == "road_intersection":
 			model_path = "res://assets/kenney_city_builder/models/road-intersection.glb"
 			label = "Cruzamento"
@@ -439,7 +454,7 @@ func _commit_road(model_path: String, road_label: String, cost: int, rotation_y:
 	road.name = "Rua_%02d_%s" % [road_count + 1, road_label.replace(" ", "_")]
 	road.position = Vector3(target.x, 0.0, target.z)
 	road.rotation_degrees.y = rotation_y
-	placed_footprints.append({"position": road.position, "size": _placement_size("road", rotation_y)})
+	placed_footprints.append({"position": road.position, "size": _placement_size("road", rotation_y), "kind": "road"})
 	add_child(road)
 	var added := _add_kenney_model(road, model_path, Vector3.ZERO, Vector3(ROAD_WIDTH, 1.0, ROAD_LENGTH))
 	if not added:
@@ -465,7 +480,7 @@ func _commit_house(target: Vector3, rotation_y: float) -> void:
 	house.name = "Casa_%02d" % (index + 1)
 	house.position = Vector3(target.x, 0.0, target.z)
 	house.rotation_degrees.y = rotation_y
-	placed_footprints.append({"position": house.position, "size": _placement_size("house", rotation_y)})
+	placed_footprints.append({"position": house.position, "size": _placement_size("house", rotation_y), "kind": "house"})
 	add_child(house)
 	house.add_to_group("residential")
 	var house_models: Array[String] = [
